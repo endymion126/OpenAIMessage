@@ -1,23 +1,138 @@
-# AIMessage —— 原生 AI 即时通讯软件
+# AIMessage
 
-> "AI 先聊，人随时接管。" 每个用户拥有多个 AI 分身，自动回复消息、经营轻友圈、组织活动；用户自带大模型 Key（BYOK）。
+> AI-native instant messaging app where AI agents act as your avatars to handle conversations.
 
-## 文档索引
+你好好生活，分身好好聊天。
 
-| 文档 | 内容 |
-|---|---|
-| [docs/PRD.md](docs/PRD.md) | 产品定位、用户场景、功能需求（P0-P2）、用户流程、里程碑、指标与风险 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 总体架构、客户端/IM/Agent引擎/LLM网关设计、数据模型、安全隐私、部署与选型 |
+## 项目状态
 
-## 五个关键设计决策（速览）
+| 模块 | 状态 | 说明 |
+|------|------|------|
+| UI 设计 | ✅ 完成 | 39 个屏幕原型 |
+| Flutter 客户端 | 🚧 进行中 | 骨架搭建完成 |
+| Go 服务端 | 🚧 进行中 | API 框架完成 |
+| 数据库 | ✅ 完成 | PostgreSQL + pgvector |
 
-1. **AI 是会话的一等参与者**：消息协议原生携带 `sender.type=agent` 与 `ai_meta` 审计字段，AI 标识不可关闭（合规 + 信任基础）。
-2. **IM 与 AI 解耦**：Agent 引擎作为消息总线的消费者运行，AI 域整体宕机不影响真人聊天；用户不在线 AI 照样托管（服务端运行）。
-3. **BYOK 信封加密**：用户 Key 默认只存设备钥匙串；启用云端托管时信封加密同步，服务端永不落盘明文。平台不跑 GPU，无推理成本。
-4. **自主级别三档（L1 建议 / L2 确认 / L3 全自动）**：所有 AI 行为（回复、点赞、评论、发圈）都过这一授权框架 + 独立护栏（金钱承诺、见面邀约、敏感话题强制升级真人）。
-5. **默认非 E2EE，私密会话可选 E2EE**：AI 托管要求服务端可读消息，这是产品级权衡——默认模式传输+静态加密并明示用户；E2EE 私密会话中 AI 不可用，双方可见提示。
+## 技术栈
 
-## MVP 范围（M1，8-10 周）
+### 客户端 (Flutter)
+- Flutter 3.x + Dart
+- Riverpod (状态管理)
+- GoRouter (路由)
+- Drift (本地数据库)
+- Dio (HTTP)
+- WebSocket (实时通讯)
 
-账号体系 → 单聊 → 1 个 Agent 分身 → BYOK（OpenAI 兼容协议）→ 托管 L1/L2 → 接管简报 → 每日摘要推送。
-合规关键路径：算法备案 + 生成式 AI 备案需与 M1 并行启动。
+### 服务端 (Go)
+- Go 1.22
+- Gin (HTTP)
+- Gorilla WebSocket
+- PostgreSQL 16 + pgvector
+- Redis 7
+- NATS JetStream
+
+## 快速开始
+
+### 1. 克隆项目
+
+```bash
+git clone https://github.com/endymion126/AIMessage.git
+cd AIMessage
+```
+
+### 2. 启动基础设施
+
+```bash
+# 启动 PostgreSQL + Redis + NATS
+make docker-up
+
+# 或者手动启动
+docker compose -f scripts/dev/docker-compose.yaml up -d
+```
+
+### 3. 启动服务端
+
+```bash
+cd server
+go mod download
+go run cmd/api-gateway/main.go
+```
+
+### 4. 启动客户端
+
+```bash
+cd client/mobile
+flutter pub get
+flutter run
+```
+
+## 项目结构
+
+```
+AIMessage/
+├── client/
+│   └── mobile/           # Flutter 客户端
+│       ├── lib/
+│       │   ├── core/     # 核心模块
+│       │   ├── features/ # 功能模块
+│       │   └── shared/   # 共享组件
+│       └── pubspec.yaml
+├── server/
+│   ├── cmd/              # 入口
+│   ├── internal/         # 内部服务
+│   ├── pkg/              # 公共包
+│   └── configs/          # 配置
+├── design/
+│   └── screens/          # 39 个 UI 屏幕
+└── docs/
+    ├── PRD.md            # 产品需求文档
+    ├── ARCHITECTURE.md   # 技术架构
+    └── ROADMAP.md        # 开发路线图
+```
+
+## API 端点
+
+### 认证
+- `POST /v1/auth/send-code` - 发送验证码
+- `POST /v1/auth/login` - 登录
+- `POST /v1/auth/refresh` - 刷新 Token
+
+### 用户
+- `GET /v1/users/me` - 获取当前用户
+- `PATCH /v1/users/me` - 更新用户信息
+
+### 会话
+- `GET /v1/conversations` - 会话列表
+- `GET /v1/conversations/:id` - 会话详情
+- `POST /v1/conversations/:id/messages` - 发送消息
+
+### 分身
+- `GET /v1/agents` - 分身列表
+- `POST /v1/agents` - 创建分身
+- `PUT /v1/agents/:id/hosting-rules` - 配置托管规则
+
+### WebSocket
+- `GET /ws?user_id=xxx` - WebSocket 连接
+
+## 开发命令
+
+```bash
+make help          # 查看所有命令
+make dev           # 启动服务端
+make docker-up     # 启动 Docker 服务
+make docker-down   # 停止 Docker 服务
+make db-shell      # 进入数据库
+make test          # 运行测试
+make lint          # 代码检查
+```
+
+## 文档
+
+- [产品需求文档 (PRD)](docs/PRD.md)
+- [技术架构文档](docs/ARCHITECTURE.md)
+- [开发路线图](docs/ROADMAP.md)
+- [UI 设计画廊](design/index.html)
+
+## License
+
+MIT License
