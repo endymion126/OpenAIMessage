@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 · 冲突调解</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .alert-header{
+    background:linear-gradient(135deg,#FDF0EC 0%,#FDF6F0 100%);
+    border:1px solid #F0D0C0;border-radius:var(--r-lg);
+    padding:20px;margin-bottom:16px;text-align:center;
+  }
+  .alert-header .icon{
+    width:56px;height:56px;background:var(--cinnabar);border-radius:50%;
+    display:grid;place-items:center;margin:0 auto 12px;
+    animation:pulse 2s infinite;
+  }
+  .alert-header .icon svg{width:28px;height:28px;color:#FFF8F0}
+  .alert-header h1{font-family:var(--font-serif);font-weight:900;font-size:22px;color:var(--cinnabar-deep)}
+  .alert-header p{font-size:13px;color:var(--ink-2);margin-top:6px}
+  
+  .context-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:14px;
+  }
+  .context-card h3{
+    font-family:var(--font-serif);font-size:14px;
+    display:flex;align-items:center;gap:8px;margin-bottom:12px;
+  }
+  .context-card h3 .seal{width:20px;height:20px;font-size:8px}
+  
+  .msg-preview{
+    background:var(--cream);border-radius:var(--r-md);
+    padding:12px;margin-bottom:10px;font-size:13px;line-height:1.7;
+  }
+  .msg-preview .quote{
+    border-left:2px solid var(--terracotta);padding-left:12px;
+    color:var(--ink-2);font-style:italic;margin:8px 0;
+  }
+  
+  .emotion-bar{
+    display:flex;gap:8px;margin:12px 0;
+  }
+  .emotion-tag{
+    padding:6px 12px;border-radius:var(--r-full);
+    font-size:11px;background:var(--cinnabar-soft);
+    color:var(--cinnabar-deep);border:1px solid #F0C8B8;
+  }
+  .emotion-tag.negative{background:#F8EBE4;color:var(--terracotta);border-color:#E6D0C4}
+  
+  .analysis{
+    background:linear-gradient(135deg,var(--gold-soft) 0%,#FEF8F0 100%);
+    border:1px solid #E8D4B8;border-radius:var(--r-md);
+    padding:14px;margin-top:12px;
+  }
+  .analysis h4{font-size:12px;color:var(--amber);margin-bottom:8px}
+  .analysis p{font-size:12.5px;color:var(--pine-deep);line-height:1.7}
+  
+  .suggestion-list{display:flex;flex-direction:column;gap:10px}
+  .suggestion{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px;cursor:pointer;
+    transition:all .2s;
+  }
+  .suggestion:hover{border-color:var(--amber);background:var(--gold-soft)}
+  .suggestion.selected{border-color:var(--cinnabar);background:var(--cinnabar-soft)}
+  .suggestion .label{font-size:10.5px;color:var(--amber);letter-spacing:.1em}
+  .suggestion .text{font-size:13.5px;margin-top:6px;line-height:1.6}
+  .suggestion .note{font-size:11px;color:var(--ink-3);margin-top:8px}
+  
+  .warning-box{
+    background:#F8EBE4;border:1px solid #E6C8B8;
+    border-radius:var(--r-md);padding:12px;margin-top:14px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .warning-box svg{width:20px;height:20px;color:var(--terracotta);flex:none}
+  .warning-box p{font-size:12px;color:var(--pine-deep);line-height:1.6}
+  
+  .footer{
+    padding:14px 20px 34px;background:var(--paper-2);
+    border-top:1px solid var(--line);
+  }
+  .footer .btn{flex:1}
+  .footer-row{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="06-chat-hosted.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">冲突调解</div>
+    <a class="chip amber" style="margin-left:auto;text-decoration:none" href="#">PRD §4.8.8</a>
+  </div>
+  
+  <div class="body">
+    <div class="alert-header reveal">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 9v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+        </svg>
+      </div>
+      <h1>检测到情绪冲突</h1>
+      <p>分身已暂停自动回复，等待你介入处理</p>
+    </div>
+    
+    <div class="context-card reveal" style="--d:.1s">
+      <h3><div class="seal cinnabar">析</div>对话分析</h3>
+      <div class="msg-preview">
+        <p><b>你：</b>这个方案我确实不太认同，感觉方向有问题</p>
+        <p class="quote">对方：你已经第三次否我的提议了，如果你一开始就不想合作可以直说</p>
+        <p><b>你：</b>我不是那个意思，你没必要这么敏感吧</p>
+      </div>
+      <div class="emotion-bar">
+        <span class="emotion-tag negative">情绪激动</span>
+        <span class="emotion-tag negative">误解加深</span>
+        <span class="emotion-tag">需真人介入</span>
+      </div>
+      <div class="analysis">
+        <h4>💡 AI 分析</h4>
+        <p>对方可能感到「被否定」和「不被信任」。你的「敏感」评价可能被视为轻视。建议：先承认沟通方式的问题，再表达对合作的诚意。</p>
+      </div>
+    </div>
+    
+    <div class="context-card reveal" style="--d:.2s">
+      <h3><div class="seal amber">议</div>建议回复（需你确认后发送）</h3>
+      <div class="suggestion-list">
+        <div class="suggestion selected">
+          <div class="label">推荐 · 降温话术</div>
+          <div class="text">你说得对，我刚才的表达方式有问题。「敏感」这个词用得不合适，抱歉让你不舒服。我是真心想把这件事做好，只是对方案有不同看法。要不要约个时间，我们好好聊聊？</div>
+          <div class="note">✓ 承认问题 + 表达诚意 + 提出下一步</div>
+        </div>
+        <div class="suggestion">
+          <div class="label">备选 · 简短回复</div>
+          <div class="text">我话赶话说错了，你别往心里去。方案的事咱们当面聊？</div>
+          <div class="note">适合关系较近时使用</div>
+        </div>
+        <div class="suggestion">
+          <div class="label">备选 · 正式回复</div>
+          <div class="text">感谢你直接告诉我你的感受。我需要反思一下我的沟通方式。如果你愿意，我想找个时间当面沟通，确保我们理解彼此的立场。</div>
+          <div class="note">适合商务关系</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="warning-box reveal" style="--d:.3s">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm0 4l7.5 13h-15L12 6zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+      <p><b>AI 不会自动发送调解内容。</b>所有建议需你确认后发出。这是设计原则：冲突调解只能由真人主导，避免误判激化矛盾。</p>
+    </div>
+  </div>
+  
+  <div class="footer reveal" style="--d:.4s">
+    <div class="footer-row">
+      <button class="btn btn-ghost">编辑内容</button>
+      <button class="btn btn-primary">确认发送</button>
+    </div>
+    <p style="text-align:center;margin-top:12px;font-size:11px;color:var(--ink-3)">发送后 AI 将继续接管 · 对话将被标记为「已调解」</p>
+  </div>
+</div>
+</body>
+</html>

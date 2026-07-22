@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28 · 分身市场</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .hero{
+    background:linear-gradient(135deg,#C97B5D 0%,#8B5A42 50%,#5C3D2E 100%);
+    border-radius:var(--r-lg);padding:24px 20px;color:#FDF8F3;
+    position:relative;overflow:hidden;margin-bottom:20px;
+  }
+  .hero::after{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%}
+  .hero h1{font-family:var(--font-serif);font-size:24px;margin-bottom:8px}
+  .hero p{font-size:13px;color:rgba(253,248,243,.8);line-height:1.6}
+  .hero .badge{display:inline-block;background:rgba(255,248,240,.2);padding:6px 14px;border-radius:var(--r-full);font-size:11px;margin-top:12px}
+  
+  .section-title{font-family:var(--font-serif);font-size:15px;display:flex;align-items:center;gap:8px;margin:18px 4px 14px}
+  .section-title .seal{width:22px;height:22px;font-size:8px}
+  
+  .categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .categories::-webkit-scrollbar{display:none}
+  .cat{flex:none;padding:8px 16px;border-radius:var(--r-full);font-size:12px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);cursor:pointer}
+  .cat.on{background:var(--amber);color:#FFF8F0;border-color:var(--amber)}
+  
+  .agent-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:12px;
+    display:flex;gap:14px;align-items:flex-start;
+  }
+  .agent-card .face{
+    width:56px;height:56px;border-radius:16px;
+    display:grid;place-items:center;font-family:var(--font-serif);
+    font-size:22px;color:#FFF9F0;flex:none;
+  }
+  .agent-card .info{flex:1;min-width:0}
+  .agent-card .name{font-family:var(--font-serif);font-size:16px;font-weight:600}
+  .agent-card .author{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .agent-card .desc{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+  .agent-card .stats{display:flex;gap:12px;margin-top:10px}
+  .agent-card .stat{font-size:10.5px;color:var(--ink-3)}
+  .agent-card .stat b{color:var(--amber)}
+  .agent-card .price{
+    background:linear-gradient(135deg,var(--gold) 0%,var(--amber) 100%);
+    color:#FFF8F0;padding:6px 12px;border-radius:var(--r-full);
+    font-size:12px;font-weight:600;flex:none;
+  }
+  .agent-card .free{background:var(--success)}
+  
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .tags span{font-size:10px;padding:3px 8px;border-radius:var(--r-full);background:var(--cream);color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="10-agents.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">分身市场</div>
+  </div>
+  
+  <div class="body">
+    <div class="hero reveal">
+      <h1>精选分身模板</h1>
+      <p>达人设计的人设模板，一键导入到你自己的分身。省去调试提示词的时间，直接获得好用的分身。</p>
+      <div class="badge">🧡 PRD §4.1.7 · 商业化入口</div>
+    </div>
+    
+    <div class="categories reveal" style="--d:.1s">
+      <span class="cat on">推荐</span>
+      <span class="cat">商务</span>
+      <span class="cat">生活</span>
+      <span class="cat">兴趣</span>
+      <span class="cat">学习</span>
+      <span class="cat">情感</span>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.15s"><div class="seal coral">热</div>本周热门</div>
+    
+    <div class="agent-card reveal" style="--d:.18s">
+      <div class="face" style="background:var(--coral)">商</div>
+      <div class="info">
+        <div class="name">商务精英</div>
+        <div class="author">by 产品经理小张 · 认证创作者</div>
+        <div class="desc">专业、高效、得体。适合客户跟进、商务对接、合作洽谈。已内置 CRM 对接模板。</div>
+        <div class="tags">
+          <span>商务</span><span>专业</span><span>客户关系</span>
+        </div>
+        <div class="stats">
+          <span class="stat"><b>12,847</b> 次下载</span>
+          <span class="stat">评分 <b>4.9</b></span>
+        </div>
+      </div>
+      <div class="price">¥18</div>
+    </div>
+    
+    <div class="agent-card reveal" style="--d:.25s">
+      <div class="face" style="background:var(--amber)">暖</div>
+      <div class="info">
+        <div class="name">暖心好友</div>
+        <div class="author">by 心理咨询师小林</div>
+        <div class="desc">温柔、共情、会倾听。适合维护亲密关系，能识别情绪变化，给出温暖的回应。</div>
+        <div class="tags">
+          <span>生活</span><span>温柔</span><span>情感支持</span>
+        </div>
+        <div class="stats">
+          <span class="stat"><b>8,234</b> 次下载</span>
+          <span class="stat">评分 <b>4.8</b></span>
+        </div>
+      </div>
+      <div class="price free">免费</div>
+    </div>
+    
+    <div class="agent-card reveal" style="--d:.32s">
+      <div class="face" style="background:var(--gold)">摄</div>
+      <div class="info">
+        <div class="name">摄影搭子</div>
+        <div class="author">by 独立摄影师阿光</div>
+        <div class="desc">懂器材、会构图、能聊后期。适合摄影群、户外摄影组织的日常交流。</div>
+        <div class="tags">
+          <span>兴趣</span><span>摄影</span><span>技术交流</span>
+        </div>
+        <div class="stats">
+          <span class="stat"><b>3,562</b> 次下载</span>
+          <span class="stat">评分 <b>4.7</b></span>
+        </div>
+      </div>
+      <div class="price">¥12</div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.4s"><div class="seal amber">新</div>最新上架</div>
+    
+    <div class="agent-card reveal" style="--d:.42s">
+      <div class="face" style="background:#7A8FB0">学</div>
+      <div class="info">
+        <div class="name">学术助手</div>
+        <div class="author">by 博士生小王</div>
+        <div class="desc">学术讨论、文献推荐、论文润色建议。适合同行交流、学术群讨论。</div>
+        <div class="stats">
+          <span class="stat"><b>892</b> 次下载</span>
+          <span class="stat">评分 <b>4.6</b></span>
+        </div>
+      </div>
+      <div class="price free">免费</div>
+    </div>
+    
+    <div class="agent-card reveal" style="--d:.48s">
+      <div class="face" style="background:var(--terracotta)">萌</div>
+      <div class="info">
+        <div class="name">萌宠语者</div>
+        <div class="author">by 猫咖店主小美</div>
+        <div class="desc">爱猫爱狗人士必备，能聊养宠心得、识别宠物话题、分享萌宠知识。</div>
+        <div class="stats">
+          <span class="stat"><b>1,234</b> 次下载</span>
+          <span class="stat">评分 <b>4.9</b></span>
+        </div>
+      </div>
+      <div class="price">¥8</div>
+    </div>
+  </div>
+  
+  <div class="tabbar">
+    <a class="tab" href="04-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg><span>消息</span></a>
+    <a class="tab" href="18-health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>关系</span></a>
+    <a class="tab" href="14-moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>轻友圈</span></a>
+    <a class="tab on" href="10-agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.3 4.5 1.3 6 0"/></svg><span>分身</span></a>
+    <a class="tab" href="26-settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>我的</span></a>
+  </div>
+</div>
+</body>
+</html>

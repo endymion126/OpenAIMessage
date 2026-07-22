@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09 · 托管与自主级别</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .target{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+  .target .avatar{width:46px;height:46px;font-size:17px}
+  .target b{font-size:15.5px}
+  .target p{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+  .toggle{margin-left:auto;width:50px;height:29px;border-radius:999px;background:var(--pine);position:relative;flex:none}
+  .toggle::after{content:"";position:absolute;top:2.5px;right:2.5px;width:24px;height:24px;border-radius:50%;background:#FFFDF7;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+  .sec{font-family:var(--font-serif);font-weight:700;font-size:15px;margin:20px 2px 10px}
+  .lvls{display:flex;flex-direction:column;gap:11px}
+  .lvl{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;position:relative;cursor:pointer}
+  .lvl.on{border-color:var(--cinnabar)}
+  .lvl.on::after{content:"";position:absolute;top:14px;right:14px;width:19px;height:19px;border-radius:50%;background:var(--cinnabar);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF6EC' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E");background-size:11px;background-position:center;background-repeat:no-repeat}
+  .lvl .lname{display:flex;align-items:center;gap:9px;font-family:var(--font-serif);font-weight:700;font-size:15px}
+  .lvl .lno{font-family:var(--font-num);font-style:italic;font-size:13px;color:var(--cinnabar)}
+  .lvl p{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.6;padding-right:30px}
+  .opts{display:flex;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+  .opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+  .opt:last-child{border-bottom:none}
+  .opt b{font-size:14px;font-weight:500}
+  .opt p{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .opt .val{margin-left:auto;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:4px}
+  .guard{background:#F9E7E1;border:1px solid #EFCDBF;border-radius:var(--r-md);padding:13px 15px;display:flex;gap:11px;margin-top:18px}
+  .guard p{font-size:11.5px;color:#8A3626;line-height:1.65}
+  .foot{padding:14px 20px 34px}
+  .foot .btn{width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="05-chat.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">托管设置</div></div>
+  <div class="body">
+    <div class="target reveal">
+      <div class="avatar" style="background:#4C5B7A">野</div>
+      <div><b>周野</b><p>由「小满 · 生活分身」托管</p></div>
+      <div class="toggle"></div>
+    </div>
+    <div class="sec reveal" style="--d:.08s">自主级别</div>
+    <div class="lvls">
+      <div class="lvl reveal" style="--d:.12s"><div class="lname"><span class="lno">L1</span>建议模式</div><p>分身只写草稿，每条都由你亲手点发送。适合刚开始建立信任。</p></div>
+      <div class="lvl on reveal" style="--d:.18s"><div class="lname"><span class="lno">L2</span>确认模式</div><p>分身生成回复并推送通知，<b>10 分钟内</b>你不否决就自动发出。兼顾省心与掌控。</p></div>
+      <div class="lvl reveal" style="--d:.24s"><div class="lname"><span class="lno">L3</span>全自动</div><p>分身直接发送，你事后可见、24h 内可撤回纠正。适合密友与纯闲聊。</p></div>
+    </div>
+    <div class="sec reveal" style="--d:.3s">细项</div>
+    <div class="opts reveal" style="--d:.34s">
+      <div class="opt"><div><b>托管时段</b><p>时段外消息正常提醒你</p></div><span class="val">全天<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></div>
+      <div class="opt"><div><b>AI 勿扰时段</b><p>此期间分身也休息</p></div><span class="val">23:30 – 8:00</span></div>
+      <div class="opt"><div><b>对方可见的 AI 标识</b><p>合规要求，不可完全关闭</p></div><span class="val">印章角标</span></div>
+      <div class="opt"><div><b>升级接管的信号</b><p>金额/邀约/敏感话题/对方要真人</p></div><span class="val">4 项已开</span></div>
+    </div>
+    <div class="guard reveal" style="--d:.4s">
+      <div class="seal sm">栏</div>
+      <p><b>护栏永远在线：</b>无论哪个级别，分身都不会代你承诺金钱、合同与见面；对方明确要求真人时，分身会立刻停下来找你。</p>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.46s"><a class="btn btn-primary" href="06-chat-hosted.html">保存并开启托管</a></div>
+</div>
+</body>
+</html>

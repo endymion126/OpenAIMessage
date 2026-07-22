@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18 · 关系健康</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .hero{background:var(--ink);border-radius:var(--r-lg);padding:20px;color:#F5EFE4;position:relative;overflow:hidden}
+  .hero::after{content:"系";position:absolute;right:-8px;bottom:-30px;font-family:var(--font-serif);font-weight:900;font-size:110px;color:rgba(245,240,230,.05)}
+  .hero .lab{font-size:11.5px;color:#B9AC9A;letter-spacing:.15em}
+  .hero .row{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+  .hero .big{font-family:var(--font-num);font-size:46px;font-weight:600}
+  .hero .trend{font-size:12px;color:#7BC79F}
+  .hero p{font-size:12px;color:#B9AC9A;margin-top:8px;line-height:1.6;max-width:280px}
+  .hero .dist{display:flex;gap:7px;margin-top:14px}
+  .hero .dist div{flex:1;text-align:center;background:rgba(245,239,228,.07);border-radius:10px;padding:9px 4px}
+  .hero .dist .num{font-size:19px;font-weight:600}
+  .hero .dist p{font-size:10px;color:#B9AC9A;margin-top:2px}
+  .sec{display:flex;align-items:center;margin:18px 2px 10px;font-family:var(--font-serif);font-weight:700;font-size:15px}
+  .sec a{margin-left:auto;font-size:11.5px;color:var(--cinnabar);text-decoration:none;font-weight:400}
+  .rel{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 15px;margin-bottom:10px}
+  .rel .avatar{width:44px;height:44px;font-size:16px}
+  .rel .mid{flex:1;min-width:0}
+  .rel .nm{display:flex;align-items:center;gap:7px}
+  .rel .nm b{font-size:14.5px;font-weight:500}
+  .rel .why{font-size:11.5px;color:var(--ink-2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gauge{flex:none;width:52px;text-align:center;position:relative}
+  .gauge .num{font-size:21px;font-weight:600}
+  .gauge .bar{height:4px;border-radius:2px;background:var(--line-soft);margin-top:4px;overflow:hidden}
+  .gauge .bar i{display:block;height:100%;border-radius:2px}
+  .gauge .lbl{font-size:9.5px;margin-top:3px;letter-spacing:.1em}
+  .rel .go{flex:none}
+  .sug{background:var(--gold-soft);border:1px solid #E7D5AE;border-radius:var(--r-lg);padding:15px 16px;display:flex;gap:12px;align-items:flex-start}
+  .sug b{font-family:var(--font-serif);font-size:14px;color:#7A5E22;display:block}
+  .sug p{font-size:12px;color:#9A7E3E;line-height:1.65;margin-top:4px}
+  .sug .btn{flex:none;padding:9px 15px;font-size:12px;align-self:center}
+  .onlyme{text-align:center;font-size:10.5px;color:var(--ink-3);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><div class="nav-title" style="font-size:21px">关系资产</div><a class="chip gold" href="19-calendar.html" style="margin-left:auto;text-decoration:none">社交日历 →</a></div>
+  <div class="body">
+    <div class="hero reveal">
+      <div class="lab">RELATIONSHIP PORTFOLIO · 仅自己可见</div>
+      <div class="row"><div class="big">82</div><div class="trend">▲ 较上月 +4</div><div class="seal" style="background:#E8C87E;color:var(--ink);margin-left:auto">检</div></div>
+      <p>你的关系网络整体健康。2 段关系正在悄悄变淡，1 段需要你的关注。</p>
+      <div class="dist"><div><div class="num" style="color:#7BC79F">12</div><p>🟢 亲密</p></div><div><div class="num" style="color:#E8C87E">9</div><p>🟡 变淡</p></div><div><div class="num" style="color:#E09A5B">2</div><p>🟠 待关注</p></div><div><div class="num" style="color:#D97B6C">1</div><p>🔴 预警</p></div></div>
+    </div>
+    <div class="sec reveal" style="--d:.1s">建议本周维护 · 3 人<a href="19-calendar.html">体检周报</a></div>
+    <div class="rel reveal" style="--d:.14s">
+      <div class="avatar" style="background:#7A4C5B">晴</div>
+      <div class="mid"><div class="nm"><b>苏晚晴</b><span class="chip red" style="font-size:10px;padding:2px 7px">🔴 预警</span></div><div class="why">18 天未深聊 · 上周她生日，只留了表情祝福</div></div>
+      <div class="gauge"><div class="num" style="color:var(--cinnabar)">41</div><div class="bar"><i style="width:41%;background:var(--cinnabar)"></i></div><div class="lbl" style="color:var(--cinnabar)">下滑中</div></div>
+      <a class="go chip red" href="05-chat.html" style="text-decoration:none">去聊聊</a>
+    </div>
+    <div class="rel reveal" style="--d:.2s">
+      <div class="avatar" style="background:#3E6B6B">陈</div>
+      <div class="mid"><div class="nm"><b>陈默</b><span class="chip gold" style="font-size:10px;padding:2px 7px">🟠 待关注</span></div><div class="why">他提过的新项目上周上线，还没道贺</div></div>
+      <div class="gauge"><div class="num" style="color:#C98A3B">58</div><div class="bar"><i style="width:58%;background:#C98A3B"></i></div><div class="lbl" style="color:#C98A3B">持平</div></div>
+      <a class="go chip gold" href="05-chat.html" style="text-decoration:none">去道贺</a>
+    </div>
+    <div class="rel reveal" style="--d:.26s">
+      <div class="avatar" style="background:#8A6A3B">老</div>
+      <div class="mid"><div class="nm"><b>老白</b><span class="chip" style="font-size:10px;padding:2px 7px">🟡 变淡</span></div><div class="why">互动从每周 3 次降到 1 次 · 他新店开业中</div></div>
+      <div class="gauge"><div class="num" style="color:var(--ink-2)">62</div><div class="bar"><i style="width:62%;background:#B9A77E"></i></div><div class="lbl" style="color:var(--ink-2)">缓降</div></div>
+      <a class="go chip" href="05-chat.html" style="text-decoration:none">去捧场</a>
+    </div>
+    <div class="sec reveal" style="--d:.32s">AI 维护建议</div>
+    <div class="sug reveal" style="--d:.36s">
+      <div class="seal gold sm">议</div>
+      <div style="flex:1"><b>给晚晴补一份「迟到的认真」</b><p>分身已起草一段结合你们 6 年友情的祝福，比生日当天的群发更打动人。或约她下周看展——她提过想看《山海经》主题展。</p></div>
+      <a class="btn btn-primary" href="05-chat.html">起草</a>
+    </div>
+    <p class="onlyme reveal" style="--d:.4s">分数仅自己可见 · 不做好友排名 · 趋势比绝对分更重要</p>
+  </div>
+  <div class="tabbar">
+    <a class="tab" href="04-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg><span>消息</span></a>
+    <a class="tab on" href="18-health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>关系</span></a>
+    <a class="tab" href="14-moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>轻友圈</span></a>
+    <a class="tab" href="10-agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.3 4.5 1.3 6 0"/></svg><span>分身</span></a>
+    <a class="tab" href="26-settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>我的</span></a>
+  </div>
+</div>
+</body>
+</html>

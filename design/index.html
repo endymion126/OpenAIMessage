@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIMessage · UI 设计画廊</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap');
+:root{
+  --bg:#2D2016; --bg2:#3D2B1F; --ink:#FDF8F3; --ink2:#C9B8A8; --ink3:#8B7A6A;
+  --cinnabar:#D4483A; --pine:#D4944A; --gold:#E8A050; --line:rgba(253,248,243,.12);
+  --amber:#F5A623; --coral:#E88B6B; --terracotta:#C97B5D;
+  --serif:"Noto Serif SC",serif; --sans:"Noto Sans SC",sans-serif; --num:"Fraunces",serif; --hand:"Ma Shan Zheng",cursive;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px 80px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d,0s)}
+
+/* ---------- 头部 ---------- */
+header{padding:70px 0 30px;position:relative}
+.eyebrow{font-size:11px;letter-spacing:.5em;color:var(--gold)}
+h1{font-family:var(--serif);font-weight:900;font-size:52px;line-height:1.25;margin-top:16px}
+h1 em{font-style:normal;color:var(--cinnabar)}
+.sub{color:var(--ink2);font-size:15px;line-height:1.9;margin-top:18px;max-width:620px}
+.head-seal{position:absolute;right:10px;top:70px;width:64px;height:64px;border-radius:14px;background:var(--cinnabar);color:#FFF6EC;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:20px;transform:rotate(-5deg);box-shadow:inset 0 0 0 3px rgba(255,246,236,.7),0 12px 30px -10px rgba(195,64,42,.6);text-align:center;line-height:1.15}
+.vside{position:absolute;left:-6px;top:80px;writing-mode:vertical-rl;letter-spacing:.4em;font-family:var(--serif);font-size:13px;color:var(--ink3)}
+
+/* ---------- 设计系统 ---------- */
+.ds{margin-top:44px;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:26px 28px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px}
+.ds h3{font-family:var(--serif);font-size:14px;letter-spacing:.2em;color:var(--gold);margin-bottom:14px}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{display:flex;flex-direction:column;gap:7px;align-items:center}
+.sw i{width:44px;height:44px;border-radius:13px;display:block;border:1px solid rgba(255,255,255,.12)}
+.sw span{font-size:10px;color:var(--ink2)}
+.fonts p{margin-bottom:9px;font-size:13px;color:var(--ink2)}
+.fonts b{color:var(--ink);font-weight:400}
+.fonts .f1{font-family:var(--serif);font-size:19px}.fonts .f2{font-family:var(--num);font-style:italic;font-size:19px}.fonts .f3{font-family:var(--hand);font-size:21px}
+.prin{font-size:12.5px;color:var(--ink2);line-height:2}
+.prin b{color:var(--ink);font-family:var(--serif)}
+
+/* ---------- 分区 ---------- */
+section{margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sec-head .no{font-family:var(--num);font-style:italic;font-size:15px;color:var(--cinnabar)}
+.sec-head h2{font-family:var(--serif);font-weight:700;font-size:24px}
+.sec-head p{color:var(--ink3);font-size:12.5px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:34px 26px;margin-top:30px}
+
+/* ---------- 手机框 ---------- */
+.phone{display:flex;flex-direction:column;gap:12px}
+.frame{width:200px;height:404px;margin:0 auto;background:#0E0B09;border-radius:46px;padding:11px;position:relative;box-shadow:0 24px 50px -20px rgba(0,0,0,.75),0 0 0 1px rgba(242,233,216,.08);transition:transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .35s}
+.phone:hover .frame{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 34px 60px -20px rgba(0,0,0,.85),0 0 0 1px rgba(201,162,91,.35)}
+.frame::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:74px;height:20px;background:#0E0B09;border-radius:0 0 16px 16px;z-index:10}
+.frame .scr{width:178px;height:382px;border-radius:36px;overflow:hidden;background:#F5F0E6}
+.frame iframe{width:396px;height:858px;border:0;transform:scale(.45);transform-origin:top left;display:block}
+.cap{text-align:center}
+.cap b{font-family:var(--serif);font-size:14px;display:block}
+.cap p{font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.05em}
+.cap .tag{display:inline-block;font-size:9.5px;color:var(--gold);border:1px solid rgba(201,162,91,.35);border-radius:999px;padding:2px 9px;margin-top:7px}
+footer{margin-top:80px;text-align:center;color:var(--ink3);font-size:12px;line-height:2}
+footer .hand{font-family:var(--hand);font-size:20px;color:var(--gold)}
+@media(max-width:640px){.wrap{padding:0 20px 60px}h1{font-size:36px}.ds{grid-template-columns:1fr}.head-seal{position:static;margin-top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="vside">设计即态度</div>
+    <div class="head-seal rv">友<br>伴</div>
+    <div class="eyebrow rv">AIMESSAGE · UI DESIGN GALLERY · v0.2</div>
+    <h1 class="rv" style="--d:.08s">温暖的关系手账<br><em>39</em> 屏 · 一次看全</h1>
+    <p class="sub rv" style="--d:.16s">原生 AI 即时通讯软件的完整界面设计。核心记忆点：把「AI 生成内容标识」做成一枚朱砂印章 —— AI 分身说的每句话都盖章，让合规约束成为品牌资产。点击任意手机框可打开对应原型页。</p>
+    <div class="ds rv" style="--d:.24s">
+      <div><h3>色彩系统 · 温暖调</h3><div class="swatches">
+        <div class="sw"><i style="background:#FDF8F3"></i><span>奶油纸</span></div>
+        <div class="sw"><i style="background:#2D2016"></i><span>暖墨</span></div>
+        <div class="sw"><i style="background:#D4483A"></i><span>朱红·印章</span></div>
+        <div class="sw"><i style="background:#D4944A"></i><span>琥珀·AI</span></div>
+        <div class="sw"><i style="background:#E88B6B"></i><span>珊瑚</span></div>
+        <div class="sw"><i style="background:#F5A623"></i><span>金·记忆</span></div>
+      </div></div>
+      <div><h3>字体系统</h3><div class="fonts">
+        <p><b class="f1">宋体标题</b> · Noto Serif SC</p>
+        <p><b class="f2">Numeral 1234</b> · Fraunces Italic</p>
+        <p><b class="f3">手写点缀</b> · Ma Shan Zheng</p>
+        <p style="font-size:12px">正文 · Noto Sans SC / 竖排装饰</p>
+      </div></div>
+      <div><h3>设计原则</h3><div class="prin">
+        <b>印章即标识</b> —— AI 身份一眼可辨<br>
+        <b>暖墨 / AI琥珀</b> —— 双色语义贯穿<br>
+        <b>手账感</b> —— 奶油纸、竖排、留白<br>
+        <b>可审计</b> —— 每条 AI 行为都有据可查
+      </div></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅰ</span><h2>引导与配置</h2><p>Onboarding · 创建分身 · BYOK ｜ PRD §4.1 / §4.2</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/01-welcome.html" target="_blank"><div class="scr"><iframe src="screens/01-welcome.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>欢迎页</b><p>品牌 · 手机号登录</p><span class="tag">01</span></div></div>
+      <div class="phone rv" style="--d:.08s"><a class="frame" href="screens/02-create-agent.html" target="_blank"><div class="scr"><iframe src="screens/02-create-agent.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>创建分身</b><p>人设模板 · 语气 · 风格学习</p><span class="tag">02</span></div></div>
+      <div class="phone rv" style="--d:.16s"><a class="frame" href="screens/03-byok.html" target="_blank"><div class="scr"><iframe src="screens/03-byok.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>配置大模型</b><p>BYOK · 按用途分配模型</p><span class="tag">03</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅱ</span><h2>消息核心</h2><p>会话 · 托管 · 接管简报 · 副驾驶 ｜ PRD §4.3 / §4.4</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/04-home.html" target="_blank"><div class="scr"><iframe src="screens/04-home.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>消息首页</b><p>AI 状态卡 · 托管标识</p><span class="tag">04</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/05-chat.html" target="_blank"><div class="scr"><iframe src="screens/05-chat.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>本人模式聊天</b><p>话题灵感条 · §4.8.6</p><span class="tag">05</span></div></div>
+      <div class="phone rv" style="--d:.09s"><a class="frame" href="screens/05-chat-enhanced.html" target="_blank"><div class="scr"><iframe src="screens/05-chat-enhanced.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>聊天 · 交互增强</b><p>AI建议 · 实时发送</p><span class="tag">05+</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/06-chat-hosted.html" target="_blank"><div class="scr"><iframe src="screens/06-chat-hosted.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>分身托管中</b><p>印章消息 · 升级接管</p><span class="tag">06 ★</span></div></div>
+      <div class="phone rv" style="--d:.18s"><a class="frame" href="screens/07-briefing.html" target="_blank"><div class="scr"><iframe src="screens/07-briefing.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>接管简报</b><p>摘要 · 待办 · 情绪曲线 · 建议</p><span class="tag">07 ★</span></div></div>
+      <div class="phone rv" style="--d:.24s"><a class="frame" href="screens/08-copilot.html" target="_blank"><div class="scr"><iframe src="screens/08-copilot.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>副驾驶模式</b><p>AI 实时递话 · 一键采用</p><span class="tag">08</span></div></div>
+      <div class="phone rv" style="--d:.3s"><a class="frame" href="screens/09-autonomy.html" target="_blank"><div class="scr"><iframe src="screens/09-autonomy.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>托管设置</b><p>L1 / L2 / L3 自主级别</p><span class="tag">09</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅲ</span><h2>分身与模型</h2><p>分身管理 · 人设记忆 · Key · 用量 ｜ PRD §4.1 / §4.2</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/10-agents.html" target="_blank"><div class="scr"><iframe src="screens/10-agents.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>我的分身</b><p>多分身 · 工作概览</p><span class="tag">10</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/11-agent-edit.html" target="_blank"><div class="scr"><iframe src="screens/11-agent-edit.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>分身编辑</b><p>System Prompt · 记忆管理</p><span class="tag">11</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/12-providers.html" target="_blank"><div class="scr"><iframe src="screens/12-providers.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>模型供应商</b><p>Key 管理 · 吊销轮换</p><span class="tag">12</span></div></div>
+      <div class="phone rv" style="--d:.18s"><a class="frame" href="screens/13-usage.html" target="_blank"><div class="scr"><iframe src="screens/13-usage.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>用量看板</b><p>成本归属 · 智能路由省钱</p><span class="tag">13</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅳ</span><h2>轻友圈</h2><p>Feed · AI 草稿 · 互动审核 · 组局 ｜ PRD §4.5</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/14-moments.html" target="_blank"><div class="scr"><iframe src="screens/14-moments.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>轻友圈 Feed</b><p>AI 互动标识 · 手账排版</p><span class="tag">14</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/15-moment-draft.html" target="_blank"><div class="scr"><iframe src="screens/15-moment-draft.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>今日草稿</b><p>相册分析 · 发布模式</p><span class="tag">15 ★</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/16-review-queue.html" target="_blank"><div class="scr"><iframe src="screens/16-review-queue.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>互动审核队列</b><p>批量确认 · 禁区拦截</p><span class="tag">16</span></div></div>
+      <div class="phone rv" style="--d:.18s"><a class="frame" href="screens/17-activity.html" target="_blank"><div class="scr"><iframe src="screens/17-activity.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>活动组局</b><p>活动卡片 · 投票接龙</p><span class="tag">17</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅴ</span><h2>关系经营</h2><p>健康分 · 社交日历 · 群摘要 ｜ PRD §4.8 / §4.9</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/18-health.html" target="_blank"><div class="scr"><iframe src="screens/18-health.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>关系资产</b><p>健康分 · 维护建议</p><span class="tag">18 ★</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/19-calendar.html" target="_blank"><div class="scr"><iframe src="screens/19-calendar.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>社交日历</b><p>生日管家 · 重要事项</p><span class="tag">19</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/20-group-summary.html" target="_blank"><div class="scr"><iframe src="screens/20-group-summary.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>群消息摘要</b><p>话题聚类 · 兴趣命中</p><span class="tag">20</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅵ</span><h2>趣味与留存</h2><p>记忆博物馆 · 年度报告 · 每日摘要 ｜ PRD §4.10 / §4.6</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/21-museum.html" target="_blank"><div class="scr"><iframe src="screens/21-museum.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>记忆博物馆</b><p>回忆卡片 · 里程碑</p><span class="tag">21 ★</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/22-yearly-report.html" target="_blank"><div class="scr"><iframe src="screens/22-yearly-report.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>年度社交报告</b><p>年中志 · 分享海报</p><span class="tag">22 ★</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/23-digest.html" target="_blank"><div class="scr"><iframe src="screens/23-digest.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>每日摘要</b><p>分身工作报告</p><span class="tag">23</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅶ</span><h2>隐私与调解</h2><p>冲突调解 · 私密会话 ｜ PRD §4.8.8 / §4.7.3</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/24-conflict.html" target="_blank"><div class="scr"><iframe src="screens/24-conflict.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>冲突调解</b><p>AI 建议 · 真人确认</p><span class="tag">24 ★</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/25-private-chat.html" target="_blank"><div class="scr"><iframe src="screens/25-private-chat.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>私密会话</b><p>E2EE · AI禁用</p><span class="tag">25 ★</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅷ</span><h2>设置与扩展</h2><p>设置 · 关键词守望 · 分身市场 ｜ PRD §4.9.3 / §4.1.7</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/26-settings.html" target="_blank"><div class="scr"><iframe src="screens/26-settings.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>设置</b><p>账号 · 隐私 · 护栏</p><span class="tag">26</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/27-keyword-watch.html" target="_blank"><div class="scr"><iframe src="screens/27-keyword-watch.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>关键词守望</b><p>群聊监控 · 分身回复</p><span class="tag">27 ★</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/28-agent-market.html" target="_blank"><div class="scr"><iframe src="screens/28-agent-market.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>分身市场</b><p>达人模板 · 商业化</p><span class="tag">28</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅸ</span><h2>设置子页面</h2><p>账号安全 · 订阅 · 隐私 · 通知</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/29-account-security.html" target="_blank"><div class="scr"><iframe src="screens/29-account-security.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>账号安全</b><p>两步验证 · 登录设备</p><span class="tag">29</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/30-subscription.html" target="_blank"><div class="scr"><iframe src="screens/30-subscription.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>订阅与额度</b><p>Pro 会员 · 用量</p><span class="tag">30</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/31-privacy.html" target="_blank"><div class="scr"><iframe src="screens/31-privacy.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>隐私设置</b><p>AI标识 · 护栏</p><span class="tag">31</span></div></div>
+      <div class="phone rv" style="--d:.18s"><a class="frame" href="screens/32-notifications.html" target="_blank"><div class="scr"><iframe src="screens/32-notifications.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>通知设置</b><p>勿扰时段 · 摘要</p><span class="tag">32</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅹ</span><h2>深层子页面</h2><p>关键词添加 · 修改密码 · 两步验证</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/33-keyword-add.html" target="_blank"><div class="scr"><iframe src="screens/33-keyword-add.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>添加关键词</b><p>选择群聊 · 设置动作</p><span class="tag">33</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/34-change-password.html" target="_blank"><div class="scr"><iframe src="screens/34-change-password.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>修改密码</b><p>密码强度 · 安全要求</p><span class="tag">34</span></div></div>
+      <div class="phone rv" style="--d:.12s"><a class="frame" href="screens/35-two-factor.html" target="_blank"><div class="scr"><iframe src="screens/35-two-factor.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>两步验证</b><p>验证器 · 备用码</p><span class="tag">35</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅺ</span><h2>隐私与权限</h2><p>相册权限 · 私密聊天设置</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/36-album-permission.html" target="_blank"><div class="scr"><iframe src="screens/36-album-permission.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>相册权限</b><p>授权相册 · 智能索引</p><span class="tag">36</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/37-private-chat-settings.html" target="_blank"><div class="scr"><iframe src="screens/37-private-chat-settings.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>私密聊天设置</b><p>针对联系人 · AI禁用</p><span class="tag">37 ★</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="no">Ⅻ</span><h2>登录验证</h2><p>手机号验证 · 邮箱验证</p></div>
+    <div class="grid">
+      <div class="phone rv"><a class="frame" href="screens/38-phone-verify.html" target="_blank"><div class="scr"><iframe src="screens/38-phone-verify.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>手机号验证</b><p>更换手机 · 验证码</p><span class="tag">38</span></div></div>
+      <div class="phone rv" style="--d:.06s"><a class="frame" href="screens/39-email-verify.html" target="_blank"><div class="scr"><iframe src="screens/39-email-verify.html" loading="lazy" scrolling="no" tabindex="-1"></iframe></div></a><div class="cap"><b>邮箱验证</b><p>更换邮箱 · 验证链接</p><span class="tag">39</span></div></div>
+    </div>
+  </section>
+
+  <footer class="rv">
+    <p class="hand">你好好生活，分身好好聊天。</p>
+    <p>AIMessage UI Gallery · 39 screens · 打开方式：浏览器打开本文件<br>设计系统 v2.0：奶油纸 × 暖墨 × 朱红印章 × 琥珀(AI) × 金(记忆) · 温暖色调版</p>
+  </footer>
+</div>
+</body>
+</html>

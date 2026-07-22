@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22 · 年度社交报告</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .app{background:#1D1712}
+  .report{flex:1;overflow-y:auto;color:#F2E9D8;position:relative}
+  .glow{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,91,.22),transparent 65%);pointer-events:none}
+  .r-head{text-align:center;padding:64px 30px 10px;position:relative}
+  .r-head .eyebrow{font-size:10.5px;letter-spacing:.5em;color:#C9A25B}
+  .r-head h1{font-family:var(--font-serif);font-weight:900;font-size:34px;margin-top:14px;line-height:1.4}
+  .r-head h1 em{font-style:normal;color:#E8C87E}
+  .r-head .sub{font-size:12.5px;color:rgba(242,233,216,.6);margin-top:12px;letter-spacing:.1em}
+  .r-seal{position:absolute;right:26px;top:60px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:24px 24px 0}
+  .stat{background:rgba(242,233,216,.05);border:1px solid rgba(232,200,126,.18);border-radius:18px;padding:17px 16px;position:relative;overflow:hidden}
+  .stat .num{font-size:33px;font-weight:600;font-style:italic;color:#E8C87E;line-height:1.1}
+  .stat p{font-size:11px;color:rgba(242,233,216,.6);margin-top:5px;line-height:1.5}
+  .stat .sub2{font-size:10px;color:#C9A25B;margin-top:3px}
+  .sec-h{padding:26px 26px 12px;font-family:var(--font-serif);font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}
+  .sec-h::after{content:"";flex:1;height:1px;background:rgba(232,200,126,.2)}
+  .top-person{margin:0 24px;background:rgba(232,200,126,.08);border:1px solid rgba(232,200,126,.28);border-radius:20px;padding:18px;display:flex;align-items:center;gap:15px}
+  .top-person .avatar{width:56px;height:56px;font-size:21px;background:#7A5C3E;box-shadow:0 0 0 2px #1D1712,0 0 0 4px rgba(232,200,126,.5)}
+  .top-person b{font-family:var(--font-serif);font-size:18px;display:block}
+  .top-person p{font-size:11.5px;color:rgba(242,233,216,.65);margin-top:4px;line-height:1.6}
+  .top-person .cnt{margin-left:auto;text-align:right;flex:none}
+  .top-person .cnt .num{font-size:26px;font-style:italic;color:#E8C87E}
+  .top-person .cnt p{font-size:9.5px}
+  .rank{margin:12px 24px 0;display:flex;flex-direction:column;gap:8px}
+  .rrow{display:flex;align-items:center;gap:11px;font-size:12.5px;padding:9px 13px;border-radius:12px;background:rgba(242,233,216,.04)}
+  .rrow .no{font-family:var(--font-num);font-style:italic;color:#C9A25B;width:16px}
+  .rrow .n{flex:1}
+  .rrow .bar{width:90px;height:4px;border-radius:2px;background:rgba(242,233,216,.1);overflow:hidden}
+  .rrow .bar i{display:block;height:100%;background:#C9A25B;border-radius:2px}
+  .rrow .c{font-family:var(--font-num);color:rgba(242,233,216,.6);font-size:11px;width:40px;text-align:right}
+  .kw{margin:0 24px;display:flex;flex-wrap:wrap;gap:9px}
+  .kw span{font-family:var(--font-serif);border:1px solid rgba(232,200,126,.3);border-radius:999px;padding:7px 15px;font-size:13px;color:#E8C87E}
+  .kw span:nth-child(2){font-size:17px}
+  .kw span:nth-child(1){font-size:21px}
+  .mood-line{margin:4px 24px 0;font-size:12px;color:rgba(242,233,216,.65);line-height:1.8}
+  .mood-line b{color:#E8C87E}
+  .share{padding:26px 24px 40px;text-align:center}
+  .share .btn{background:#E8C87E;color:#1D1712;font-weight:600;padding:15px 34px;font-size:15px}
+  .share p{font-size:10.5px;color:rgba(242,233,216,.45);margin-top:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar" style="color:#F2E9D8"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i style="background:#F2E9D8"></i><i style="background:#F2E9D8"></i><i style="background:#F2E9D8"></i><i style="background:#F2E9D8"></i></div><div class="sb-batt" style="border-color:#F2E9D8"></div></div></div>
+  <div class="report">
+    <div class="glow"></div>
+    <div class="r-head reveal">
+      <div class="r-seal seal gold stamp">鉴</div>
+      <div class="eyebrow">2026 · MID-YEAR SOCIAL REPORT</div>
+      <h1>澄的<br><em>年中社交志</em></h1>
+      <p class="sub">01.01 – 07.21 · 由你的分身们共同记录</p>
+    </div>
+    <div class="stats">
+      <div class="stat reveal" style="--d:.1s"><div class="num">18,472</div><p>条消息往来</p><p class="sub2">其中分身代聊 4,201 条</p></div>
+      <div class="stat reveal" style="--d:.16s"><div class="num">37</div><p>位保持联系的朋友</p><p class="sub2">比去年多 6 位</p></div>
+      <div class="stat reveal" style="--d:.22s"><div class="num">23:41</div><p>你的社交高峰时刻</p><p class="sub2">深夜哲学家实锤</p></div>
+      <div class="stat reveal" style="--d:.28s"><div class="num">5 月</div><p>情绪最高涨的月份</p><p class="sub2">那个月你露营了 3 次</p></div>
+    </div>
+    <div class="sec-h reveal" style="--d:.34s">聊得最多的人</div>
+    <div class="top-person reveal" style="--d:.38s">
+      <div class="avatar">满</div>
+      <div><b>林小满</b><p>5,214 条 · 几乎每天都在<br>你们的年度词：露营、猫、晚霞</p></div>
+      <div class="cnt"><div class="num">No.1</div><p>灵魂聊伴</p></div>
+    </div>
+    <div class="rank reveal" style="--d:.44s">
+      <div class="rrow"><span class="no">2</span><span class="n">周野</span><span class="bar"><i style="width:72%"></i></span><span class="c">3,755</span></div>
+      <div class="rrow"><span class="no">3</span><span class="n">沈知遥</span><span class="bar"><i style="width:48%"></i></span><span class="c">2,510</span></div>
+      <div class="rrow"><span class="no">4</span><span class="n">苏晚晴</span><span class="bar"><i style="width:35%"></i></span><span class="c">1,822</span></div>
+    </div>
+    <div class="sec-h reveal" style="--d:.5s">你的年度关键词</div>
+    <div class="kw reveal" style="--d:.54s"><span>露营</span><span>晚霞</span><span>欧冠</span><span>年糕</span><span>搞钱</span><span>咖啡</span></div>
+    <p class="mood-line reveal" style="--d:.58s">最活跃群组：<b>周末露营小分队</b>（1,204 条）<br>分身为你避免的「已读忘回」：<b>217 次</b> · 替你记住的重要日子：<b>31 个</b></p>
+    <div class="share reveal" style="--d:.64s">
+      <a class="btn" href="21-museum.html">生成海报 · 分享我的年中志</a>
+      <p>海报将隐去具体人名与数据细节，可自定义可见范围<br>好友可通过海报找到你 · AI 生成内容已带标识</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

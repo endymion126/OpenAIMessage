@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25 · 私密会话</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .app{background:linear-gradient(180deg,#1A1814 0%,#242018 100%)}
+  
+  .private-header{
+    background:linear-gradient(135deg,#2D261E 0%,#3A3028 100%);
+    border-bottom:1px solid rgba(253,248,243,.1);
+    padding:14px 20px;
+  }
+  .private-header .lock{
+    display:flex;align-items:center;gap:8px;
+    color:var(--gold);font-size:12px;margin-bottom:8px;
+  }
+  .private-header .lock svg{width:16px;height:16px}
+  .private-header h1{font-family:var(--font-serif);font-size:17px;color:#FDF8F3}
+  .private-header .status{font-size:11px;color:var(--ink-3);margin-top:4px}
+  
+  .notice-bar{
+    background:linear-gradient(135deg,rgba(212,148,74,.15) 0%,rgba(232,160,80,.1) 100%);
+    border-bottom:1px solid rgba(212,148,74,.2);
+    padding:12px 20px;display:flex;gap:10px;align-items:center;
+  }
+  .notice-bar svg{width:18px;height:18px;color:var(--gold);flex:none}
+  .notice-bar p{font-size:12px;color:var(--cream);line-height:1.5}
+  
+  .chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:8px 18px 14px}
+  .day{align-self:center;font-size:11px;color:var(--ink-3);background:rgba(253,248,243,.08);border:1px solid rgba(253,248,243,.1);padding:3px 12px;border-radius:999px}
+  .msgrow{display:flex;gap:9px;align-items:flex-end}
+  .msgrow .avatar{width:34px;height:34px;font-size:13px;background:#4A4035}
+  
+  .bubble{
+    max-width:76%;padding:11px 15px;border-radius:19px;
+    font-size:14.5px;line-height:1.6;
+    animation:rise .5s var(--ease-out) both;animation-delay:var(--d,0s);
+  }
+  .bubble.peer{
+    background:#3A3428;border:1px solid rgba(253,248,243,.08);
+    border-bottom-left-radius:6px;align-self:flex-start;color:#FDF8F3;
+  }
+  .bubble.me{
+    background:linear-gradient(135deg,var(--gold) 0%,var(--amber) 100%);
+    color:#FFF8F0;border-bottom-right-radius:6px;align-self:flex-end;
+  }
+  
+  .encrypted-badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:9px;color:var(--gold);margin-top:4px;
+  }
+  .encrypted-badge svg{width:10px;height:10px}
+  
+  .ai-disabled{
+    background:rgba(253,248,243,.04);border:1px dashed rgba(253,248,243,.15);
+    border-radius:var(--r-lg);padding:14px;margin:14px 18px;
+    text-align:center;
+  }
+  .ai-disabled .icon{font-size:24px;margin-bottom:8px}
+  .ai-disabled p{font-size:12px;color:var(--ink-3);line-height:1.6}
+  .ai-disabled b{color:var(--gold)}
+  
+  .inputbar{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 16px 26px;background:#1A1814;
+    border-top:1px solid rgba(253,248,243,.1);
+  }
+  .inputbar .box{
+    flex:1;background:#2D261E;border:1px solid rgba(253,248,243,.15);
+    border-radius:999px;padding:11px 17px;font-size:14.5px;color:#FDF8F3;
+  }
+  .round{
+    width:40px;height:40px;border-radius:50%;
+    display:grid;place-items:center;background:#2D261E;
+    border:1px solid rgba(253,248,243,.15);flex:none;color:#FDF8F3;
+  }
+  .send{
+    background:linear-gradient(135deg,var(--gold) 0%,var(--amber) 100%);
+    border:none;color:#FFF8F0;
+  }
+  
+  .end-chat{
+    position:absolute;right:8px;top:8px;
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(253,248,243,.08);border:1px solid rgba(253,248,243,.1);
+    display:grid;place-items:center;color:var(--ink-3);cursor:pointer;
+  }
+  .end-chat:hover{background:rgba(253,248,243,.12)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="private-header">
+    <div class="lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+      </svg>
+      端到端加密会话
+    </div>
+    <h1>苏晚晴</h1>
+    <div class="status">私密模式 · 仅双方可见 · 消息不留服务器</div>
+    <div class="end-chat" title="结束私密会话">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+  </div>
+  
+  <div class="notice-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+    </svg>
+    <p>私密会话中，AI 分身托管功能已禁用。消息使用端到端加密，只有你和对方能读取。</p>
+  </div>
+  
+  <div class="chat">
+    <div class="day fade">今天 22:15</div>
+    
+    <div class="msgrow">
+      <div class="avatar">晴</div>
+      <div>
+        <div class="bubble peer" style="--d:.05s">有些话想跟你说，但不想让分身知道</div>
+        <div class="encrypted-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>已加密</div>
+      </div>
+    </div>
+    
+    <div class="msgrow" style="flex-direction:row-reverse">
+      <div class="bubble me" style="--d:.12s">明白了，我切换到私密模式了</div>
+    </div>
+    
+    <div class="msgrow" style="flex-direction:row-reverse">
+      <div class="bubble me" style="--d:.18s">这里只有我们两个人，放心说</div>
+    </div>
+    
+    <div class="msgrow">
+      <div class="avatar">晴</div>
+      <div>
+        <div class="bubble peer" style="--d:.24s">其实最近我和老白的关系有点问题……</div>
+        <div class="encrypted-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>已加密</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="ai-disabled fade" style="--d:.3s">
+    <div class="icon">🔒</div>
+    <p>私密会话中<br><b>AI 分身无法读取或代聊</b><br>保护敏感对话的隐私</p>
+  </div>
+  
+  <div class="inputbar">
+    <div class="round">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v10m0 0a3 3 0 003-3V6a3 3 0 10-6 0v4a3 3 0 003 3zm-6 0a6 6 0 0012 0M12 19v2"/></svg>
+    </div>
+    <div class="box">加密消息…</div>
+    <div class="round">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+    </div>
+    <div class="round send">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>

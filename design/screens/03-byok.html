@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 配置大模型</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{padding:8px 24px 0;flex:1;overflow-y:auto}
+  .q{font-family:var(--font-serif);font-weight:900;font-size:25px;line-height:1.4;margin:12px 0 6px}
+  .hint{font-size:13px;color:var(--ink-2);margin-bottom:18px}
+  .provs{display:flex;flex-direction:column;gap:10px}
+  .prov{display:flex;align-items:center;gap:13px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 15px}
+  .prov.on{border-color:var(--pine);background:linear-gradient(0deg,rgba(46,90,76,.05),rgba(46,90,76,.05)),var(--card)}
+  .prov .mk{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--font-num);font-weight:700;font-size:15px;color:#fff;flex:none}
+  .prov b{font-size:14.5px;display:block}
+  .prov p{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .prov .state{margin-left:auto;font-size:11px;color:var(--ink-3)}
+  .prov .state.ok{color:var(--pine);display:flex;align-items:center;gap:4px;font-weight:500}
+  .keybox{margin-top:16px;background:var(--card);border:1.5px solid var(--pine);border-radius:var(--r-lg);padding:16px}
+  .keybox label{font-size:12px;color:var(--ink-2);letter-spacing:.08em;display:block;margin-bottom:8px}
+  .keyrow{display:flex;gap:8px}
+  .keyrow input{flex:1;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;font-family:var(--font-num);font-size:13px;letter-spacing:.04em;outline:none;color:var(--ink)}
+  .keyrow .btn{padding:11px 18px;font-size:13px}
+  .okline{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:12px;color:var(--pine);font-weight:500}
+  .models{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .assign{margin-top:18px}
+  .assign h3{font-family:var(--font-serif);font-size:15px;margin-bottom:10px}
+  .arow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+  .arow:last-child{border-bottom:none}
+  .arow .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px}
+  .arow b{font-size:13.5px}
+  .arow p{font-size:11px;color:var(--ink-3)}
+  .arow .sel{margin-left:auto;font-size:12px;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;display:flex;gap:5px;align-items:center}
+  .safe{margin-top:16px;display:flex;gap:11px;align-items:flex-start;background:var(--gold-soft);border-radius:var(--r-md);padding:13px 15px}
+  .safe p{font-size:11.5px;color:#7A5E22;line-height:1.6}
+  .foot{padding:16px 24px 36px}
+  .foot .btn{width:100%}
+  .skip{display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--ink-2)}
+  .skip u{color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><div class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="nav-title">配置大模型</div><span class="chip gold" style="margin-left:auto">BYOK</span></div>
+  <div class="body">
+    <div class="q reveal">你的分身，<br>用谁的「大脑」？</div>
+    <p class="hint reveal" style="--d:.06s">自带 Key（BYOK），平台永不锁定供应商。Key 只保存在本机钥匙串。</p>
+    <div class="provs">
+      <div class="prov on reveal" style="--d:.1s"><div class="mk" style="background:#4D3BE0">DS</div><div><b>DeepSeek</b><p>deepseek-chat · 高性价比</p></div><span class="state ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>已连接</span></div>
+      <div class="prov reveal" style="--d:.16s"><div class="mk" style="background:#111">OA</div><div><b>OpenAI</b><p>gpt-4o · gpt-4o-mini</p></div><span class="state">添加 Key</span></div>
+      <div class="prov reveal" style="--d:.22s"><div class="mk" style="background:#C15B2E">AN</div><div><b>Anthropic</b><p>claude-sonnet-4</p></div><span class="state">添加 Key</span></div>
+      <div class="prov reveal" style="--d:.28s"><div class="mk" style="background:linear-gradient(135deg,#2E5A4C,#6FA08E)">兼</div><div><b>OpenAI 兼容接口</b><p>通义 / 智谱 / Moonshot / Ollama 自建</p></div><span class="state">自定义</span></div>
+    </div>
+    <div class="keybox reveal" style="--d:.34s">
+      <label>DEEPSEEK API KEY</label>
+      <div class="keyrow"><input value="sk-••••••••••••••••••••••3f9a"><a class="btn btn-pine" href="#">重新验证</a></div>
+      <div class="okline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>校验通过，已加密存入本机钥匙串</div>
+      <div class="models"><span class="chip pine">deepseek-chat</span><span class="chip">deepseek-reasoner</span></div>
+    </div>
+    <div class="assign reveal" style="--d:.4s">
+      <h3>按用途分配模型</h3>
+      <div class="arow"><div class="ic" style="background:var(--pine-soft);color:var(--pine)">聊</div><div><b>对话模型</b><p>分身日常回复</p></div><span class="sel">deepseek-chat<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="arow"><div class="ic" style="background:#FBEBDD;color:var(--persimmon)">视</div><div><b>视觉模型</b><p>分析相册素材、生成轻友圈</p></div><span class="sel">gpt-4o<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="arow"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">摘</div><div><b>摘要模型</b><p>简报 / 摘要，建议用小模型省钱</p></div><span class="sel">deepseek-chat<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+    </div>
+    <div class="safe reveal" style="--d:.46s">
+      <div class="seal gold sm">密</div>
+      <p><b>钥匙串级安全</b>：Key 默认仅存本机。若启用「云端 AI 托管」，Key 将信封加密后同步，服务端永不落盘明文，可随时一键吊销。</p>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.52s">
+    <a class="btn btn-primary" href="04-home.html">完成，进入 AIMessage</a>
+    <a class="skip" href="04-home.html">先逛逛，使用<u>平台体验额度</u>（每日 20 次）</a>
+  </div>
+</div>
+</body>
+</html>

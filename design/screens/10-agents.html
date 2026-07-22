@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 · 我的分身</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .hero{padding:10px 4px 18px;display:flex;align-items:flex-end;justify-content:space-between}
+  .hero h1{font-family:var(--font-serif);font-weight:900;font-size:27px}
+  .hero p{font-size:12px;color:var(--ink-2);margin-top:5px}
+  .agent{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:13px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .agent .top{display:flex;gap:13px;align-items:center}
+  .agent .face{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-family:var(--font-serif);font-size:21px;color:#FFF9F0;flex:none;position:relative}
+  .agent b{font-family:var(--font-serif);font-size:16.5px;display:block}
+  .agent .role{font-size:11px;color:var(--ink-2);margin-top:3px}
+  .agent .stats{display:flex;gap:0;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  .agent .stat{flex:1;text-align:center}
+  .agent .stat .num{font-size:19px;font-weight:600}
+  .agent .stat p{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+  .agent .stat + .stat{border-left:1px solid var(--line-soft)}
+  .scope{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .working{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--amber)}
+  .working .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .rest{position:absolute;top:14px;right:14px;font-size:10.5px;color:var(--ink-3)}
+  .add{border:1.5px dashed var(--ink-3);border-radius:var(--r-lg);padding:20px;text-align:center;color:var(--ink-2);font-size:14px}
+  .add b{font-family:var(--font-serif);color:var(--cinnabar)}
+  .pro-tip{margin-top:14px;text-align:center;font-size:11.5px;color:var(--ink-3)}
+  .pro-tip u{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="body">
+    <div class="hero reveal"><div><h1>我的分身</h1><p>3 / 5 个分身 · Pro 不限量</p></div><div class="seal stamp">班</div></div>
+    <div class="agent reveal" style="--d:.08s" onclick="location.href='11-agent-edit.html'">
+      <div class="working"><span class="dot"></span>托管 5 人</div>
+      <div class="top"><div class="face" style="background:var(--coral)">闲</div><div><b>小满 · 生活分身</b><div class="role">松弛幽默 · 闲聊日常 · DeepSeek</div></div></div>
+      <div class="stats"><div class="stat"><div class="num">27</div><p>今日代聊</p></div><div class="stat"><div class="num">96%</div><p>未被撤回</p></div><div class="stat"><div class="num">L2</div><p>默认级别</p></div></div>
+      <div class="scope"><span class="chip coral-light">林小满</span><span class="chip coral-light">周野</span><span class="chip coral-light">苏晚晴</span><span class="chip">+2</span></div>
+    </div>
+    <div class="agent reveal" style="--d:.16s">
+      <div class="working"><span class="dot"></span>托管 3 人</div>
+      <div class="top"><div class="face" style="background:var(--amber)">程</div><div><b>程 · 商务分身</b><div class="role">稳重得体 · 客户跟进 · GPT-4o</div></div></div>
+      <div class="stats"><div class="stat"><div class="num">9</div><p>今日代聊</p></div><div class="stat"><div class="num">1</div><p>升级接管</p></div><div class="stat"><div class="num">L3</div><p>默认级别</p></div></div>
+      <div class="scope"><span class="chip amber">沈知遥</span><span class="chip amber">陈默</span><span class="chip">+1</span></div>
+    </div>
+    <div class="agent reveal" style="--d:.24s">
+      <div class="rest">休息中</div>
+      <div class="top"><div class="face" style="background:var(--gold)">趣</div><div><b>阿澈 · 兴趣分身</b><div class="role">摄影徒步 · 同好群 · DeepSeek</div></div></div>
+      <div class="stats"><div class="stat"><div class="num">0</div><p>今日代聊</p></div><div class="stat"><div class="num">—</div><p>未被撤回</p></div><div class="stat"><div class="num">L1</div><p>默认级别</p></div></div>
+      <div class="scope"><span class="chip">城市光影群</span><span class="chip">周末露营小分队</span></div>
+    </div>
+    <div class="add reveal" style="--d:.32s;cursor:pointer" onclick="location.href='28-agent-market.html'">＋ 创建新分身 · 或从<b onclick="event.stopPropagation();location.href='28-agent-market.html'">分身市场</b>挑选达人同款</div>
+    <p class="pro-tip reveal" style="--d:.38s">托管规则按联系人/群配置，支持分时段切换 · <u>了解多分身协作</u></p>
+  </div>
+  <div class="tabbar">
+    <a class="tab" href="04-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg><span>消息</span></a>
+    <a class="tab" href="18-health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>关系</span></a>
+    <a class="tab" href="14-moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>轻友圈</span></a>
+    <a class="tab on" href="10-agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.3 4.5 1.3 6 0"/></svg><span>分身</span></a>
+    <a class="tab" href="26-settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>我的</span></a>
+  </div>
+</div>
+</body>
+</html>

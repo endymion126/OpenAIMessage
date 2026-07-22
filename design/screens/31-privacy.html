@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>31 · 隐私设置</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .intro-card{
+    background:linear-gradient(135deg,var(--gold-soft) 0%,#FEF8EC 100%);
+    border:1px solid #E8D4B8;border-radius:var(--r-lg);
+    padding:16px;margin-bottom:20px;
+  }
+  .intro-card h2{font-family:var(--font-serif);font-size:16px;margin-bottom:8px}
+  .intro-card p{font-size:12px;color:var(--ink-2);line-height:1.6}
+  
+  .section-title{font-family:var(--font-serif);font-size:13px;color:var(--ink-3);letter-spacing:.15em;margin:18px 4px 12px}
+  
+  .toggle-item{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px 16px;
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+  }
+  .toggle-item b{font-size:14px}
+  .toggle-item p{font-size:11px;color:var(--ink-3);margin-top:2px;flex:1}
+  .toggle-item .switch{flex:none}
+  
+  .menu-item{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px 16px;
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+    cursor:pointer;
+  }
+  .menu-item:hover{border-color:var(--amber)}
+  .menu-item .icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+  .menu-item b{font-size:14px}
+  .menu-item p{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .menu-item .arrow{margin-left:auto;color:var(--ink-3)}
+  
+  .sensitive-list{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:8px;
+  }
+  .sensitive-list .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sensitive-list h3{font-family:var(--font-serif);font-size:14px}
+  .sensitive-list .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .sensitive-list .tags span{
+    font-size:11px;padding:6px 12px;border-radius:var(--r-full);
+    background:var(--cream);color:var(--ink-2);border:1px solid var(--line);
+  }
+  .sensitive-list .tags span.on{background:var(--cinnabar-soft);color:var(--cinnabar);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="26-settings.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">隐私设置</div>
+  </div>
+  
+  <div class="body">
+    <div class="intro-card reveal">
+      <h2>🛡️ 你的隐私，你说了算</h2>
+      <p>控制 AI 分身能访问什么、别人能看到什么。私密会话完全绕过 AI，端到端加密。</p>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.1s">AI 标识显示</div>
+    
+    <div class="toggle-item reveal" style="--d:.12s">
+      <div class="switch on"></div>
+      <div><b>显示「分身代聊」标识</b><p>对方会看到消息由 AI 分身发送</p></div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.18s">
+      <div class="switch on"></div>
+      <div><b>显示「AI 建议内容」标签</b><p>副驾驶模式下的 AI 建议会标记</p></div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.24s">状态与在线</div>
+    
+    <div class="toggle-item reveal" style="--d:.26s">
+      <div class="switch on"></div>
+      <div><b>显示在线状态</b><p>好友可见你的在线/离线状态</p></div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.32s">
+      <div class="switch"></div>
+      <div><b>显示已读状态</b><p>对方可见消息是否已读</p></div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.38s">分身权限</div>
+    
+    <div class="sensitive-list reveal" style="--d:.4s">
+      <div class="head">
+        <h3>敏感话题禁区</h3>
+        <span style="font-size:10px;color:var(--amber);margin-left:auto">点击可编辑</span>
+      </div>
+      <div class="tags">
+        <span class="on">金额承诺</span>
+        <span class="on">见面邀约</span>
+        <span class="on">负面情绪</span>
+        <span class="on">争议话题</span>
+        <span>+ 添加</span>
+      </div>
+    </div>
+    
+    <div class="menu-item reveal" style="--d:.46s">
+      <div class="icon" style="background:var(--coral)">🧠</div>
+      <div>
+        <b>分身记忆管理</b>
+        <p>查看/编辑/删除分身记住的关于你的事实</p>
+      </div>
+      <span class="arrow">›</span>
+    </div>
+    
+    <div class="menu-item reveal" style="--d:.52s">
+      <div class="icon" style="background:var(--gold)">📷</div>
+      <div>
+        <b>相册权限</b>
+        <p>控制分身能访问哪些相册 · 智能索引开关</p>
+      </div>
+      <span class="arrow">›</span>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.58s">私密会话</div>
+    
+    <a class="menu-item" href="37-private-chat-settings.html">
+      <div class="icon" style="background:var(--ink)">🔒</div>
+      <div>
+        <b>私密聊天设置</b>
+        <p>针对联系人开启私密模式 · AI 完全禁用</p>
+      </div>
+      <span class="arrow">›</span>
+    </a>
+    
+    <p style="text-align:center;font-size:11px;color:var(--ink-3);margin-top:20px" class="reveal" style="--d:.66s">
+      隐私政策 · 数据处理说明<br>我们承诺不将你的聊天内容用于模型训练
+    </p>
+  </div>
+</div>
+</body>
+</html>

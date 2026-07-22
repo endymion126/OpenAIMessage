@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 · 用量与成本</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .total{background:var(--ink);border-radius:var(--r-lg);padding:20px;color:#F5EFE4;position:relative;overflow:hidden}
+  .total::after{content:"量";position:absolute;right:-6px;bottom:-26px;font-family:var(--font-serif);font-weight:900;font-size:100px;color:rgba(245,240,230,.05)}
+  .total .lab{font-size:11.5px;color:#B9AC9A;letter-spacing:.12em}
+  .total .big{font-family:var(--font-num);font-size:42px;font-weight:600;margin-top:6px}
+  .total .big small{font-size:15px;color:#B9AC9A}
+  .total .sub{display:flex;gap:16px;margin-top:12px}
+  .total .sub div{font-size:11px;color:#B9AC9A}
+  .total .sub b{display:block;font-family:var(--font-num);font-size:16px;color:#F5EFE4;font-weight:600}
+  .budget{display:flex;align-items:center;gap:10px;margin-top:12px;background:rgba(232,200,126,.12);border:1px solid rgba(232,200,126,.3);border-radius:var(--r-sm);padding:9px 12px;font-size:11.5px;color:#E8C87E}
+  .bar{height:5px;border-radius:3px;background:rgba(245,239,228,.15);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:34%;background:#E8C87E;border-radius:3px}
+  .sec{font-family:var(--font-serif);font-weight:700;font-size:15px;margin:18px 2px 10px}
+  .rows{display:flex;flex-direction:column;gap:9px}
+  .urow{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px}
+  .urow .r1{display:flex;align-items:center;gap:10px}
+  .urow .dot{width:10px;height:10px;border-radius:3px;flex:none}
+  .urow b{font-size:13.5px;font-weight:500}
+  .urow .cost{margin-left:auto;font-family:var(--font-num);font-size:15px;font-weight:600}
+  .urow .meter{height:5px;border-radius:3px;background:var(--line-soft);margin-top:10px;overflow:hidden}
+  .urow .meter i{display:block;height:100%;border-radius:3px;animation:grow2 .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d)}
+  @keyframes grow2{from{width:0!important}}
+  .urow .detail{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);margin-top:6px}
+  .save{background:var(--pine-soft);border:1px solid #CBDDCF;border-radius:var(--r-md);padding:13px 15px;display:flex;gap:11px;margin-top:14px}
+  .save p{font-size:11.5px;color:var(--pine-deep);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="26-settings.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">用量与成本</div><span class="chip" style="margin-left:auto">7 月</span></div>
+  <div class="body">
+    <div class="total reveal">
+      <div class="lab">本月估算成本（你的 Key 直连，平台零加价）</div>
+      <div class="big">¥23.7<small> / 月</small></div>
+      <div class="sub"><div><b>182 万</b>tokens 输入</div><div><b>41 万</b>tokens 输出</div><div><b>1,207</b>次调用</div></div>
+      <div class="budget" style="flex-direction:column;align-items:stretch;gap:0">月度预算 ¥70 · 已用 34%<div class="bar"><i></i></div></div>
+    </div>
+    <div class="sec reveal" style="--d:.1s">花在哪儿了</div>
+    <div class="rows">
+      <div class="urow reveal" style="--d:.14s"><div class="r1"><span class="dot" style="background:var(--persimmon)"></span><b>小满 · 生活分身</b><span class="cost">¥9.8</span></div><div class="meter"><i style="width:41%;background:var(--persimmon);--d:.2s"></i></div><div class="detail"><span>deepseek-chat · 41%</span><span>412 次代聊</span></div></div>
+      <div class="urow reveal" style="--d:.2s"><div class="r1"><span class="dot" style="background:var(--pine)"></span><b>程 · 商务分身</b><span class="cost">¥7.2</span></div><div class="meter"><i style="width:30%;background:var(--pine);--d:.26s"></i></div><div class="detail"><span>gpt-4o · 30%</span><span>188 次代聊</span></div></div>
+      <div class="urow reveal" style="--d:.26s"><div class="r1"><span class="dot" style="background:var(--gold)"></span><b>轻友圈 · 素材分析与文案</b><span class="cost">¥4.5</span></div><div class="meter"><i style="width:19%;background:var(--gold);--d:.32s"></i></div><div class="detail"><span>gpt-4o 视觉 · 19%</span><span>327 张素材</span></div></div>
+      <div class="urow reveal" style="--d:.32s"><div class="r1"><span class="dot" style="background:var(--ink-3)"></span><b>摘要 / 记忆萃取 / 护栏</b><span class="cost">¥2.2</span></div><div class="meter"><i style="width:10%;background:var(--ink-3);--d:.38s"></i></div><div class="detail"><span>小模型路由 · 10%</span><span>已自动省钱</span></div></div>
+    </div>
+    <div class="save reveal" style="--d:.42s"><div class="seal pine sm">省</div><p><b>智能路由本月省了 ¥11.4</b>：摘要、分类、护栏判定全部走小模型，只有正式对话才调用大模型。</p></div>
+  </div>
+</div>
+</body>
+</html>

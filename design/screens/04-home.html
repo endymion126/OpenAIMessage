@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · 消息首页</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .ai-status{margin:4px 20px 12px;background:var(--ink);border-radius:var(--r-lg);padding:15px 17px;color:#F5EFE4;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+  .ai-status::after{content:"分";position:absolute;right:-8px;bottom:-24px;font-family:var(--font-serif);font-weight:900;font-size:96px;color:rgba(245,240,230,.05)}
+  .ai-status .pulse{width:9px;height:9px;border-radius:50%;background:#7BC79F;box-shadow:0 0 0 0 rgba(123,199,159,.5);animation:pulse 2s infinite;flex:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(123,199,159,0)}100%{box-shadow:0 0 0 0 rgba(123,199,159,0)}}
+  .ai-status b{font-family:var(--font-serif);font-size:14.5px;display:block}
+  .ai-status p{font-size:11.5px;color:#B9AC9A;margin-top:2px}
+  .ai-status .go{margin-left:auto;font-size:12px;color:#F5EFE4;border:1px solid rgba(245,239,228,.35);padding:6px 13px;border-radius:999px;flex:none;text-decoration:none}
+  .sec{display:flex;align-items:baseline;justify-content:space-between;padding:6px 24px 10px}
+  .sec h2{font-family:var(--font-serif);font-size:15px}
+  .sec a{font-size:11.5px;color:var(--ink-2);text-decoration:none}
+  .conv{display:flex;gap:13px;padding:11px 20px;align-items:center;cursor:pointer;position:relative}
+  .conv .avatar{width:50px;height:50px;font-size:18px}
+  .conv .mid{flex:1;min-width:0}
+  .conv .row1{display:flex;align-items:center;gap:7px}
+  .conv .name{font-size:15px;font-weight:500}
+  .conv .preview{font-size:12.5px;color:var(--ink-2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+  .conv .meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+  .conv .time{font-size:11px;color:var(--ink-3);font-family:var(--font-num)}
+  .badge{min-width:18px;height:18px;border-radius:9px;background:var(--cinnabar);color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 5px;font-family:var(--font-num)}
+  .hosted-tag{font-size:10px;color:var(--pine-deep);background:var(--pine-soft);border-radius:5px;padding:2px 6px;display:inline-flex;align-items:center;gap:3px}
+  .mute{color:var(--ink-3)}
+  .pin{background:linear-gradient(0deg,rgba(195,64,42,.035),rgba(195,64,42,.035)),transparent}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><div class="nav-title" style="font-size:22px">消息</div>
+    <div style="margin-left:auto;display:flex;gap:9px;align-items:center">
+      <div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--persimmon)">澄</div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="ai-status reveal">
+      <div class="pulse"></div>
+      <div><b>3 个分身正在为你工作</b><p>今日已代聊 27 条 · 2 条待你确认 · 0 次接管请求</p></div>
+      <a class="go" href="23-digest.html">日报</a>
+    </div>
+    <div class="sec reveal" style="--d:.05s"><h2>进行中</h2><a href="#">全部会话</a></div>
+
+    <div class="conv pin reveal" style="--d:.1s" onclick="location.href='07-briefing.html'">
+      <div class="avatar a-hosting" style="background:#7A5C3E">满</div>
+      <div class="mid">
+        <div class="row1"><span class="name">林小满</span><span class="hosted-tag"><span class="seal sm pine" style="width:13px;height:13px;font-size:0;border-radius:3px;box-shadow:none"></span>小满分身托管中</span></div>
+        <div class="preview"><span style="color:var(--pine)">分身:</span>那家店我收藏了！周末一起去呗</div>
+      </div>
+      <div class="meta"><span class="time">21:32</span><span class="badge">2</span></div>
+    </div>
+
+    <div class="conv reveal" style="--d:.16s" onclick="location.href='06-chat-hosted.html'">
+      <div class="avatar a-hosting" style="background:var(--pine)">遥</div>
+      <div class="mid">
+        <div class="row1"><span class="name">沈知遥</span><span class="chip red" style="font-size:10px;padding:2px 8px">需要你接管</span></div>
+        <div class="preview">合作的事我想跟你本人确认下细节…</div>
+      </div>
+      <div class="meta"><span class="time">20:58</span><span class="badge">1</span></div>
+    </div>
+
+    <div class="conv reveal" style="--d:.22s">
+      <div class="avatar" style="background:#4C5B7A">野</div>
+      <div class="mid">
+        <div class="row1"><span class="name">周野</span></div>
+        <div class="preview">哈哈哈哈这个视频笑死我了</div>
+      </div>
+      <div class="meta"><span class="time">19:41</span><span class="badge">5</span></div>
+    </div>
+
+    <div class="conv reveal" style="--d:.28s" onclick="location.href='20-group-summary.html'">
+      <div class="avatar" style="background:#8A6A3B;border-radius:16px">露</div>
+      <div class="mid">
+        <div class="row1"><span class="name">周末露营小分队</span><span class="chip" style="font-size:10px;padding:2px 8px">AI 摘要</span></div>
+        <div class="preview">3 个话题：营地投票 / 装备清单 / 拼车</div>
+      </div>
+      <div class="meta"><span class="time">18:07</span><span class="badge">48</span></div>
+    </div>
+
+    <div class="sec reveal" style="--d:.34s"><h2>分身已处理</h2><a href="23-digest.html">查看日报</a></div>
+
+    <div class="conv reveal" style="--d:.38s">
+      <div class="avatar" style="background:#7A4C5B">晴</div>
+      <div class="mid">
+        <div class="row1"><span class="name">苏晚晴</span><span class="hosted-tag">已由分身回复</span></div>
+        <div class="preview"><span style="color:var(--pine)">分身:</span>生日快乐呀！新的一岁万事顺意🎂</div>
+      </div>
+      <div class="meta"><span class="time">16:20</span><svg class="mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 004 0"/><path d="M4 4l16 16"/></svg></div>
+    </div>
+
+    <div class="conv reveal" style="--d:.44s">
+      <div class="avatar" style="background:#3E6B6B">陈</div>
+      <div class="mid">
+        <div class="row1"><span class="name">陈默</span><span class="hosted-tag">已由分身回复</span></div>
+        <div class="preview"><span style="color:var(--pine)">分身:</span>资料我整理好了，明天发你邮箱</div>
+      </div>
+      <div class="meta"><span class="time">14:05</span><span style="width:18px"></span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <a class="tab on" href="04-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg><span>消息</span></a>
+    <a class="tab" href="18-health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>关系</span></a>
+    <a class="tab" href="14-moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>轻友圈</span></a>
+    <a class="tab" href="10-agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.3 4.5 1.3 6 0"/></svg><span>分身</span></a>
+    <a class="tab" href="26-settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>我的</span></a>
+  </div>
+</div>
+</body>
+</html>

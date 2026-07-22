@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26 · 设置</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .profile-card{
+    background:linear-gradient(135deg,var(--card) 0%,var(--cream) 100%);
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:20px;
+    cursor:pointer;transition:all .15s;
+  }
+  .profile-card:hover{border-color:var(--amber)}
+  .profile-card .avatar{width:64px;height:64px;font-size:24px;background:var(--cinnabar)}
+  .profile-card .info h2{font-family:var(--font-serif);font-size:20px}
+  .profile-card .info p{font-size:12px;color:var(--ink-2);margin-top:4px}
+  .profile-card .edit{margin-left:auto;color:var(--ink-3)}
+  
+  .section{margin-bottom:20px}
+  .section-title{font-family:var(--font-serif);font-size:14px;color:var(--ink-2);letter-spacing:.15em;margin-bottom:10px;padding-left:4px}
+  
+  .menu-item{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px 16px;
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+    cursor:pointer;transition:all .15s;text-decoration:none;color:inherit;
+  }
+  .menu-item:hover{background:var(--cream);border-color:var(--amber)}
+  .menu-item .icon{
+    width:36px;height:36px;border-radius:10px;
+    display:grid;place-items:center;font-size:18px;
+  }
+  .menu-item b{font-size:14.5px}
+  .menu-item p{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .menu-item .arrow{margin-left:auto;color:var(--ink-3)}
+  .menu-item .badge{background:var(--cinnabar);color:#FFF8F0;font-size:10px;padding:2px 8px;border-radius:999px}
+  
+  .version{text-align:center;font-size:11px;color:var(--ink-3);padding:20px 0}
+  .version b{color:var(--amber)}
+  
+  .danger-zone{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+  .danger-zone .section-title{color:var(--cinnabar)}
+  .danger-item{border-color:#F0C8B8}
+  .danger-item:hover{background:var(--cinnabar-soft);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="04-home.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">设置</div>
+  </div>
+  
+  <div class="body">
+    <div class="profile-card reveal">
+      <div class="avatar">澄</div>
+      <div class="info">
+        <h2>澄</h2>
+        <p>澄@aimessage.app · Pro 会员</p>
+      </div>
+      <div class="edit">编辑 →</div>
+    </div>
+    
+    <div class="section reveal" style="--d:.1s">
+      <div class="section-title">账号与安全</div>
+      <a class="menu-item" href="29-account-security.html">
+        <div class="icon" style="background:var(--amber)">🔐</div>
+        <div><b>账号安全</b><p>密码 · 手机号 · 两步验证</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="12-providers.html">
+        <div class="icon" style="background:var(--coral)">🔑</div>
+        <div><b>大模型密钥管理</b><p>3 个 Key 已配置 · 上次轮换 7 天前</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="30-subscription.html">
+        <div class="icon" style="background:var(--gold)">💳</div>
+        <div><b>订阅与额度</b><p>Pro 会员 · 2026.12.21 到期</p></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="section reveal" style="--d:.15s">
+      <div class="section-title">分身与 AI</div>
+      <a class="menu-item" href="09-autonomy.html">
+        <div class="icon" style="background:var(--terracotta)">🤖</div>
+        <div><b>默认托管规则</b><p>新联系人默认托管方式</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="31-privacy.html">
+        <div class="icon" style="background:#7A8FB0">🛡️</div>
+        <div><b>安全护栏设置</b><p>敏感话题 · 自动升级规则</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="27-keyword-watch.html">
+        <div class="icon" style="background:var(--amber)">⌨️</div>
+        <div><b>关键词守望</b><p>群聊关键词提醒 · 3 个已设置</p></div>
+        <span class="badge">新</span>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="section reveal" style="--d:.2s">
+      <div class="section-title">隐私</div>
+      <a class="menu-item" href="31-privacy.html">
+        <div class="icon" style="background:var(--ink-2)">🔒</div>
+        <div><b>隐私设置</b><p>AI 标识显示 · 已读状态 · 在线状态</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="36-album-permission.html">
+        <div class="icon" style="background:var(--coral)">📷</div>
+        <div><b>相册权限</b><p>已授权 · 智能索引中</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="11-agent-edit.html">
+        <div class="icon" style="background:var(--gold)">🧠</div>
+        <div><b>分身记忆管理</b><p>查看/编辑/删除 Agent 记住的事实</p></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="section reveal" style="--d:.25s">
+      <div class="section-title">通知</div>
+      <a class="menu-item" href="32-notifications.html">
+        <div class="icon" style="background:var(--cinnabar)">🔔</div>
+        <div><b>通知设置</b><p>接管提醒 · 互动审核 · 每日摘要</p></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="32-notifications.html">
+        <div class="icon" style="background:var(--amber)">🌙</div>
+        <div><b>勿扰时段</b><p>23:00 - 07:00 仅强提醒</p></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="section reveal" style="--d:.3s">
+      <div class="section-title">其他</div>
+      <a class="menu-item" href="#">
+        <div class="icon" style="background:#8B7A6A">📋</div>
+        <div><b>用户协议与隐私政策</b></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="#">
+        <div class="icon" style="background:#8B7A6A">❓</div>
+        <div><b>帮助与反馈</b></div>
+        <span class="arrow">›</span>
+      </a>
+      <a class="menu-item" href="#">
+        <div class="icon" style="background:#8B7A6A">⭐</div>
+        <div><b>给 AIMessage 评分</b></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="danger-zone reveal" style="--d:.35s">
+      <div class="section-title">危险操作</div>
+      <a class="menu-item danger-item" href="#">
+        <div class="icon" style="background:var(--cinnabar)">⚠️</div>
+        <div><b>注销账号</b><p>删除所有数据，30天内可恢复</p></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+    
+    <div class="version">
+      AIMessage v1.2.0 · <b>Pro 会员</b><br>
+      Made with ♥ for your relationships
+    </div>
+  </div>
+  
+  <div class="tabbar">
+    <a class="tab" href="04-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg><span>消息</span></a>
+    <a class="tab" href="18-health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>关系</span></a>
+    <a class="tab" href="14-moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg><span>轻友圈</span></a>
+    <a class="tab" href="10-agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.3 4.5 1.3 6 0"/></svg><span>分身</span></a>
+    <a class="tab on" href="26-settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>我的</span></a>
+  </div>
+</div>
+</body>
+</html>

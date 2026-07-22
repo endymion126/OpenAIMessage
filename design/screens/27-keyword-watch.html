@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>27 · 关键词守望</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .intro-card{
+    background:linear-gradient(135deg,var(--gold-soft) 0%,#FEF8EC 100%);
+    border:1px solid #E8D4B8;border-radius:var(--r-lg);
+    padding:18px;margin-bottom:20px;
+  }
+  .intro-card h2{font-family:var(--font-serif);font-size:17px;margin-bottom:8px}
+  .intro-card p{font-size:13px;color:var(--ink-2);line-height:1.65}
+  
+  .section-title{font-family:var(--font-serif);font-size:14px;color:var(--ink-2);letter-spacing:.15em;margin:18px 4px 12px}
+  
+  .keyword-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:12px;
+  }
+  .keyword-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .keyword-tag{
+    background:linear-gradient(135deg,var(--amber) 0%,var(--gold) 100%);
+    color:#FFF8F0;padding:8px 14px;border-radius:var(--r-md);
+    font-family:var(--font-serif);font-size:15px;font-weight:600;
+  }
+  .keyword-card .switch{margin-left:auto}
+  
+  .scope-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .scope-item{font-size:11px;padding:4px 10px;border-radius:var(--r-full);background:var(--cream);color:var(--ink-2)}
+  .scope-item.active{background:var(--amber);color:#FFF8F0}
+  
+  .action-row{display:flex;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
+  .action-row .btn{flex:1;padding:10px;font-size:13px}
+  
+  .hit-preview{
+    background:var(--cream);border-radius:var(--r-md);
+    padding:12px;margin-top:10px;
+  }
+  .hit-preview .label{font-size:10px;color:var(--amber);letter-spacing:.1em}
+  .hit-preview .text{font-size:12px;color:var(--ink);margin-top:6px;line-height:1.6}
+  .hit-preview .time{font-size:10px;color:var(--ink-3);margin-top:6px}
+  
+  .add-card{
+    border:2px dashed var(--ink-3);border-radius:var(--r-lg);
+    padding:20px;text-align:center;cursor:pointer;
+    transition:all .2s;
+  }
+  .add-card:hover{border-color:var(--amber);background:var(--gold-soft)}
+  .add-card b{color:var(--amber)}
+  
+  .tips{
+    background:rgba(253,248,243,.6);border-radius:var(--r-md);
+    padding:12px;margin-top:16px;font-size:11.5px;color:var(--ink-2);line-height:1.7;
+  }
+  .tips b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="26-settings.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">关键词守望</div>
+    <a class="chip amber" style="margin-left:auto;text-decoration:none" href="#">PRD §4.9.3</a>
+  </div>
+  
+  <div class="body">
+    <div class="intro-card reveal">
+      <h2>🌟 让分身替你盯着群聊</h2>
+      <p>设置关键词，当群聊中出现这些词时，即使没有被 @，分身也会提醒你。支持分身先回复（需授权）。</p>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.1s">已设置的关键词</div>
+    
+    <div class="keyword-card reveal" style="--d:.12s">
+      <div class="keyword-header">
+        <span class="keyword-tag">露营</span>
+        <div class="switch on"></div>
+      </div>
+      <div class="scope-list">
+        <span class="scope-item active">周末露营小分队</span>
+        <span class="scope-item active">城市光影群</span>
+        <span class="scope-item">全部群聊</span>
+      </div>
+      <div class="hit-preview">
+        <div class="label">最近命中 · 2 小时前</div>
+        <div class="text">「周末露营小分队」<br>小满：这周末天气不错，<b>露营</b>装备清单有人整理吗？</div>
+        <div class="time">分身已提醒你 · 你回复了"我来整理"</div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-ghost">编辑范围</button>
+        <button class="btn btn-ghost">分身先回复</button>
+      </div>
+    </div>
+    
+    <div class="keyword-card reveal" style="--d:.2s">
+      <div class="keyword-header">
+        <span class="keyword-tag">合作</span>
+        <div class="switch on"></div>
+      </div>
+      <div class="scope-list">
+        <span class="scope-item active">全部群聊</span>
+      </div>
+      <div class="hit-preview">
+        <div class="label">最近命中 · 昨天</div>
+        <div class="text">「商务对接群」<br>沈知遥：有没有人想做跨界<b>合作</b>？</div>
+        <div class="time">分身已提醒你 · 你已处理</div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-ghost">编辑范围</button>
+        <button class="btn btn-ghost">分身先回复</button>
+      </div>
+    </div>
+    
+    <div class="keyword-card reveal" style="--d:.28s">
+      <div class="keyword-header">
+        <span class="keyword-tag">年糕</span>
+        <div class="switch"></div>
+      </div>
+      <div class="scope-list">
+        <span class="scope-item">全部群聊</span>
+      </div>
+      <p style="font-size:12px;color:var(--ink-3)">已暂停监控</p>
+      <div class="action-row">
+        <button class="btn btn-ghost">编辑</button>
+        <button class="btn btn-primary">启用</button>
+      </div>
+    </div>
+    
+    <div class="add-card reveal" style="--d:.35s;cursor:pointer" onclick="location.href='33-keyword-add.html'">
+      <p style="font-size:14px;color:var(--ink-2)">＋ 添加关键词</p>
+      <p style="font-size:11px;color:var(--ink-3);margin-top:6px">例如：你的名字、项目名、感兴趣的话题</p>
+    </div>
+    
+    <div class="tips reveal" style="--d:.4s">
+      <b>💡 小技巧</b><br>
+      • 关键词匹配不区分大小写<br>
+      • 支持短语，如「产品上线」「周末约饭」<br>
+      • 可设置分身先回复，你确认后发送<br>
+      • 命中后会在消息首页显示提醒卡片
+    </div>
+  </div>
+</div>
+</body>
+</html>

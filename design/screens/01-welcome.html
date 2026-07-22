@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 欢迎</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .hero{flex:1;display:flex;flex-direction:column;padding:0 30px;position:relative;z-index:1}
+  .v-label{position:absolute;right:22px;top:96px;font-size:13px;color:var(--ink-3)}
+  .v-label b{color:var(--cinnabar)}
+  .brand-seal{margin-top:58px;display:flex;align-items:center;gap:14px}
+  .brand-name{font-family:var(--font-num);font-weight:600;font-size:15px;letter-spacing:.24em;color:var(--ink-2)}
+  h1{font-family:var(--font-serif);font-weight:900;font-size:44px;line-height:1.3;margin-top:34px}
+  h1 em{font-style:normal;color:var(--cinnabar);position:relative}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:10px;background:linear-gradient(90deg,var(--gold-soft),var(--cream));z-index:-1;border-radius:4px}
+  .slogan{margin-top:20px;font-size:15px;line-height:2;color:var(--ink-2);max-width:290px}
+  .props{margin-top:40px;display:flex;flex-direction:column;gap:14px}
+  .prop{display:flex;gap:14px;align-items:flex-start}
+  .prop .no{font-family:var(--font-num);font-size:13px;color:var(--cinnabar);border:1px solid var(--cinnabar);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none;font-weight:600;background:var(--cinnabar-soft)}
+  .prop b{font-family:var(--font-serif);font-size:15px;display:block}
+  .prop p{font-size:12.5px;color:var(--ink-2);margin-top:2px;line-height:1.55}
+  .cta{padding:26px 30px 40px;position:relative;z-index:1}
+  .phone-input{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 22px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+  .phone-input span{font-family:var(--font-num);font-size:16px;color:var(--ink-2);border-right:1px solid var(--line);padding-right:12px}
+  .phone-input input{flex:1;border:none;outline:none;background:none;font-size:16px;font-family:var(--font-num);letter-spacing:.08em;color:var(--ink)}
+  .phone-input input::placeholder{color:var(--ink-3)}
+  .cta .btn{width:100%;font-size:16px;padding:16px}
+  .terms{text-align:center;margin-top:14px;font-size:11px;color:var(--ink-3)}
+  .terms u{color:var(--ink-2)}
+  .en-watermark{position:absolute;left:26px;top:52px;font-family:var(--font-num);font-style:italic;font-size:12px;color:var(--ink-3);letter-spacing:.1em}
+  
+  /* 温暖装饰 */
+  .warm-glow{
+    position:absolute;top:-100px;right:-50px;
+    width:300px;height:300px;
+    background:radial-gradient(circle,rgba(232,106,60,.15) 0%,transparent 70%);
+    pointer-events:none;z-index:0;
+  }
+  .warm-glow-2{
+    position:absolute;bottom:100px;left:-80px;
+    width:250px;height:250px;
+    background:radial-gradient(circle,rgba(212,148,74,.12) 0%,transparent 70%);
+    pointer-events:none;z-index:0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="warm-glow"></div>
+  <div class="warm-glow-2"></div>
+  
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="hero">
+    <div class="en-watermark fade" style="--d:.1s">a message, from you, by you.</div>
+    <div class="vertical v-label fade" style="--d:.8s">让每一段关系 <b>都被好好对待</b></div>
+    <div class="brand-seal reveal">
+      <div class="seal lg stamp">友<br>伴</div>
+      <div class="brand-name">AIMESSAGE</div>
+    </div>
+    <h1 class="reveal" style="--d:.15s">AI 先聊，<br><em>人随时接管</em>。</h1>
+    <p class="slogan reveal" style="--d:.3s">你的分身替你维持连接的温度，<br>关键的时刻，永远留给你本人。</p>
+    <div class="props">
+      <div class="prop reveal" style="--d:.45s"><div class="no">壹</div><div><b>多个分身，各司其职</b><p>生活、商务、兴趣……每个分身都有你的人设与语气</p></div></div>
+      <div class="prop reveal" style="--d:.58s"><div class="no">贰</div><div><b>自带大模型 Key</b><p>OpenAI、DeepSeek、通义……模型供应商由你自由选择</p></div></div>
+      <div class="prop reveal" style="--d:.71s"><div class="no">叁</div><div><b>关系资产看得见</b><p>健康分、生日管家、年度社交报告，关系不再凭感觉</p></div></div>
+    </div>
+  </div>
+  
+  <div class="cta reveal" style="--d:.85s">
+    <div class="phone-input"><span>+86</span><input placeholder="输入手机号，开启分身之旅"></div>
+    <a class="btn btn-primary" href="02-create-agent.html">获取验证码</a>
+    <p class="terms">继续即代表同意 <u>用户协议</u> 与 <u>隐私政策</u> · AI 生成内容均带标识</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>38 · 手机号验证</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .status-card{
+    background:linear-gradient(135deg,var(--amber) 0%,var(--coral) 100%);
+    border-radius:var(--r-lg);padding:20px;color:#FFF8F0;margin-bottom:20px;
+  }
+  .status-card .icon{font-size:40px;margin-bottom:12px}
+  .status-card h2{font-family:var(--font-serif);font-size:18px}
+  .status-card p{font-size:12px;color:rgba(255,248,240,.8);margin-top:6px}
+  
+  .form-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:20px;margin-bottom:16px;
+  }
+  .form-card label{font-size:12px;color:var(--ink-2);display:block;margin-bottom:6px}
+  .form-card input{
+    width:100%;border:2px solid var(--line);border-radius:var(--r-md);
+    padding:14px 16px;font-size:16px;background:var(--cream);
+    transition:border-color .2s;
+  }
+  .form-card input:focus{outline:none;border-color:var(--amber)}
+  .form-card .field{margin-bottom:16px}
+  .form-card .field:last-child{margin-bottom:0}
+  
+  .code-row{display:flex;gap:10px}
+  .code-row input{flex:1}
+  .code-row .btn{
+    flex:none;padding:14px 20px;font-size:13px;
+    white-space:nowrap;
+  }
+  .code-row .btn:disabled{opacity:.5;cursor:not-allowed}
+  
+  .phone-display{
+    display:flex;align-items:center;gap:12px;
+    background:var(--cream);border-radius:var(--r-md);
+    padding:14px 16px;margin-bottom:16px;
+  }
+  .phone-display .icon{width:36px;height:36px;border-radius:10px;background:var(--amber);display:grid;place-items:center;font-size:18px;color:#FFF8F0}
+  .phone-display .num{font-family:var(--font-num);font-size:18px;flex:1}
+  .phone-display .status{font-size:11px;background:var(--success);color:#FFF8F0;padding:4px 10px;border-radius:var(--r-full)}
+  
+  .tips{
+    background:rgba(253,248,243,.6);border-radius:var(--r-md);
+    padding:12px;font-size:11.5px;color:var(--ink-2);line-height:1.7;
+  }
+  .tips b{color:var(--ink)}
+  
+  .action-row{display:flex;gap:12px;margin-top:20px}
+  .action-row .btn{flex:1;padding:14px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="29-account-security.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">手机号验证</div>
+  </div>
+  
+  <div class="body">
+    <div class="status-card reveal">
+      <div class="icon">📱</div>
+      <h2>手机号已验证</h2>
+      <p>用于登录和接收安全提醒</p>
+    </div>
+    
+    <div class="phone-display reveal" style="--d:.1s">
+      <div class="icon">📱</div>
+      <div class="num">138 **** 8888</div>
+      <span class="status">已验证</span>
+    </div>
+    
+    <div class="form-card reveal" style="--d:.15s">
+      <div class="field">
+        <label>更换手机号</label>
+        <input type="tel" placeholder="输入新手机号">
+      </div>
+      <div class="field">
+        <label>验证码</label>
+        <div class="code-row">
+          <input type="text" placeholder="6位验证码" maxlength="6">
+          <button class="btn btn-ghost">获取验证码</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tips reveal" style="--d:.2s">
+      <b>💡 更换手机号须知</b><br>
+      • 更换后需要重新验证<br>
+      • 原手机号将无法用于登录<br>
+      • 建议同时绑定邮箱作为备用登录方式
+    </div>
+    
+    <div class="action-row reveal" style="--d:.25s">
+      <a class="btn btn-ghost" href="29-account-security.html">取消</a>
+      <a class="btn btn-primary" href="29-account-security.html">确认更换</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

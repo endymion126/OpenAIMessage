@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>29 · 账号安全</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .security-card{
+    background:linear-gradient(135deg,var(--card) 0%,var(--cream) 100%);
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px;margin-bottom:16px;text-align:center;
+  }
+  .security-card .icon{font-size:48px;margin-bottom:12px}
+  .security-card h2{font-family:var(--font-serif);font-size:18px}
+  .security-card p{font-size:12px;color:var(--ink-2);margin-top:6px}
+  
+  .section-title{font-family:var(--font-serif);font-size:13px;color:var(--ink-3);letter-spacing:.15em;margin:18px 4px 12px}
+  
+  .item{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px 16px;
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+    cursor:pointer;text-decoration:none;color:inherit;
+    transition:all .15s;
+  }
+  .item:hover{border-color:var(--amber)}
+  .item .icon-box{
+    width:36px;height:36px;border-radius:10px;
+    display:grid;place-items:center;font-size:18px;
+  }
+  .item b{font-size:14px}
+  .item p{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .item .arrow{margin-left:auto;color:var(--ink-3)}
+  .item .status{font-size:11px;padding:4px 10px;border-radius:var(--r-full)}
+  .item .status.on{background:var(--cream);color:var(--amber)}
+  .item .status.off{background:var(--line-soft);color:var(--ink-3)}
+  
+  .device-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px;margin-bottom:8px;
+  }
+  .device-card .head{display:flex;align-items:center;gap:10px}
+  .device-card .device-icon{width:32px;height:32px;border-radius:8px;background:var(--cream);display:grid;place-items:center;font-size:16px}
+  .device-card b{font-size:13px}
+  .device-card .info{font-size:11px;color:var(--ink-3);margin-top:4px}
+  .device-card .current{font-size:10px;background:var(--amber);color:#FFF8F0;padding:2px 8px;border-radius:var(--r-full)}
+  
+  .danger-zone{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+  .danger-zone .section-title{color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="26-settings.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">账号安全</div>
+  </div>
+  
+  <div class="body">
+    <div class="security-card reveal">
+      <div class="icon">🔐</div>
+      <h2>安全评分：良好</h2>
+      <p>已开启两步验证 · 密码强度中等</p>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.1s">登录方式</div>
+    
+    <a class="item reveal" style="--d:.12s" href="38-phone-verify.html">
+      <div class="icon-box" style="background:var(--amber)">📱</div>
+      <div><b>手机号</b><p>138****8888 · 已验证</p></div>
+      <span class="status on">主要</span>
+      <span class="arrow">›</span>
+    </a>
+    
+    <a class="item reveal" style="--d:.18s" href="39-email-verify.html">
+      <div class="icon-box" style="background:var(--coral)">📧</div>
+      <div><b>邮箱</b><p>chen***@gmail.com · 已验证</p></div>
+      <span class="status on">已绑定</span>
+      <span class="arrow">›</span>
+    </a>
+    
+    <div class="section-title reveal" style="--d:.24s">安全设置</div>
+    
+    <a class="item reveal" style="--d:.26s" href="34-change-password.html">
+      <div class="icon-box" style="background:var(--gold)">🔑</div>
+      <div><b>修改密码</b><p>上次修改：30 天前</p></div>
+      <span class="arrow">›</span>
+    </a>
+    
+    <a class="item reveal" style="--d:.32s" href="35-two-factor.html">
+      <div class="icon-box" style="background:var(--success)">🛡️</div>
+      <div><b>两步验证</b><p>已开启 · 验证器 App</p></div>
+      <span class="status on">已开启</span>
+      <span class="arrow">›</span>
+    </a>
+    
+    <div class="section-title reveal" style="--d:.38s">登录设备</div>
+    
+    <div class="device-card reveal" style="--d:.4s">
+      <div class="head">
+        <div class="device-icon">📱</div>
+        <div><b>iPhone 15 Pro</b><span class="current">当前设备</span></div>
+      </div>
+      <div class="info">iOS 18.0 · 北京 · 今天 21:47</div>
+    </div>
+    
+    <div class="device-card reveal" style="--d:.46s">
+      <div class="head">
+        <div class="device-icon">💻</div>
+        <b>MacBook Pro</b>
+      </div>
+      <div class="info">macOS 15.0 · 北京 · 昨天 14:23</div>
+    </div>
+    
+    <div class="danger-zone reveal" style="--d:.52s">
+      <div class="section-title">危险操作</div>
+      <a class="item" style="border-color:#F0C8B8" href="#">
+        <div class="icon-box" style="background:var(--cinnabar)">⚠️</div>
+        <div><b>退出所有其他设备</b><p>强制登出除当前设备外的所有会话</p></div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

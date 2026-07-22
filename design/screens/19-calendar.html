@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>19 · 社交日历</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
+  .cal .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cal .mh b{font-family:var(--font-serif);font-size:17px}
+  .cal .mh .arrows{display:flex;gap:8px;color:var(--ink-2)}
+  .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .cal .grid .wd{font-size:10px;color:var(--ink-3);padding:4px 0}
+  .cal .d{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-num);font-size:13.5px;border-radius:10px;position:relative;color:var(--ink-2)}
+  .cal .d.ev{color:var(--ink);font-weight:600}
+  .cal .d.ev::after{content:"";width:5px;height:5px;border-radius:50%;margin-top:2px;background:var(--cinnabar)}
+  .cal .d.ev.g::after{background:var(--gold)}
+  .cal .d.ev.p::after{background:var(--pine)}
+  .cal .d.today{background:var(--ink);color:#F5EFE4}
+  .cal .d.today::after{background:#E8C87E}
+  .cal .d.dim{opacity:.3}
+  .legend{display:flex;gap:14px;justify-content:center;margin-top:11px;font-size:10.5px;color:var(--ink-2)}
+  .legend i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+  .sec{font-family:var(--font-serif);font-weight:700;font-size:15px;margin:18px 2px 10px}
+  .ev{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 15px;margin-bottom:10px;display:flex;gap:13px;align-items:flex-start;position:relative}
+  .ev .date{flex:none;width:46px;text-align:center;background:var(--paper-2);border-radius:10px;padding:7px 4px}
+  .ev .date .num{font-size:19px;font-weight:600;line-height:1}
+  .ev .date p{font-size:9.5px;color:var(--ink-3);margin-top:2px}
+  .ev .mid{flex:1;min-width:0}
+  .ev .mid b{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .ev .mid p{font-size:11.5px;color:var(--ink-2);margin-top:3px;line-height:1.55}
+  .ev .src{font-size:10px;color:var(--ink-3);margin-top:5px}
+  .ev .act{flex:none;display:flex;flex-direction:column;gap:7px;align-self:center}
+  .ev .act .btn{padding:8px 14px;font-size:11.5px}
+  .bday{background:linear-gradient(135deg,#FFF8EC,#FDEFD9);border:1.5px solid var(--gold)}
+  .bday .mid b{color:#7A5E22}
+  .auto-tag{font-size:9.5px;color:var(--pine-deep);background:var(--pine-soft);border-radius:4px;padding:1.5px 6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="18-health.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">社交日历</div><span class="chip pine" style="margin-left:auto">AI 自动记录中</span></div>
+  <div class="body">
+    <div class="cal reveal">
+      <div class="mh"><b>2026 年 7 月</b><div class="arrows"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div></div>
+      <div class="grid">
+        <span class="wd">一</span><span class="wd">二</span><span class="wd">三</span><span class="wd">四</span><span class="wd">五</span><span class="wd">六</span><span class="wd">日</span>
+        <span class="d dim">29</span><span class="d dim">30</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span>
+        <span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">10</span><span class="d">11</span><span class="d">12</span>
+        <span class="d">13</span><span class="d">14</span><span class="d">15</span><span class="d">16</span><span class="d">17</span><span class="d ev g">18</span><span class="d">19</span>
+        <span class="d">20</span><span class="d today">21</span><span class="d ev">22</span><span class="d">23</span><span class="d ev p">24</span><span class="d ev p">25</span><span class="d ev p">26</span>
+        <span class="d">27</span><span class="d">28</span><span class="d ev g">29</span><span class="d">30</span><span class="d">31</span><span class="d dim">1</span><span class="d dim">2</span>
+      </div>
+      <div class="legend"><span><i style="background:var(--cinnabar)"></i>生日</span><span><i style="background:var(--gold)"></i>重要事项</span><span><i style="background:var(--pine)"></i>活动</span></div>
+    </div>
+    <div class="sec reveal" style="--d:.1s">即将到来的日子</div>
+    <div class="ev bday reveal" style="--d:.14s">
+      <div class="date"><div class="num" style="color:var(--cinnabar)">22</div><p>明天</p></div>
+      <div class="mid"><b>🎂 陈默生日 <span class="auto-tag">提前 3 天已提醒</span></b><p>分身已备好祝福草稿：结合「他新项目刚上线」的个性化版本</p><p class="src">来源：2025.07.22 聊天记录 · 每年重复</p></div>
+      <div class="act"><a class="btn btn-primary" href="#">看草稿</a><a class="btn btn-ghost" href="#">授权代送</a></div>
+    </div>
+    <div class="ev reveal" style="--d:.2s">
+      <div class="date"><div class="num">24</div><p>周四</p></div>
+      <div class="mid"><b>张伟的面试结果 <span class="auto-tag">AI 从对话提取</span></b><p>他 7.3 提到「面完最后一轮，说两周内通知」—— 到时问候一句</p><p class="src">来源：与张伟的对话 · 仅自己可见</p></div>
+      <div class="act"><a class="btn btn-ghost" href="#">改日期</a></div>
+    </div>
+    <div class="ev reveal" style="--d:.26s">
+      <div class="date"><div class="num" style="color:var(--pine-deep)">25</div><p>周六</p></div>
+      <div class="mid"><b>⛺ 松间山谷露营 <span class="auto-tag">活动卡片</span></b><p>4 人已确认 · 装备清单 2 项待认领 · 当天 07:30 提醒出发</p><p class="src">来自「周末露营小分队」活动</p></div>
+      <div class="act"><a class="btn btn-ghost" href="17-activity.html">详情</a></div>
+    </div>
+    <div class="ev reveal" style="--d:.32s">
+      <div class="date"><div class="num" style="color:var(--gold)">29</div><p>下周三</p></div>
+      <div class="mid"><b>认识林小满 1000 天 <span class="auto-tag">里程碑</span></b><p>分身可提前生成「回忆卡片」，当天发给她一个惊喜</p><p class="src">来源：首次聊天记录 · 2023.10.29</p></div>
+      <div class="act"><a class="btn btn-pine" href="21-museum.html">预览卡片</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

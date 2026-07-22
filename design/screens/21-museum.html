@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21 · 记忆博物馆</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .head{padding:8px 2px 16px}
+  .head h1{font-family:var(--font-serif);font-weight:900;font-size:24px}
+  .head p{font-size:12px;color:var(--ink-2);margin-top:5px}
+  .mcard{background:#221B14;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);position:relative;color:#F2E9D8}
+  .mcard .texture{position:absolute;inset:0;background:radial-gradient(circle at 85% 12%,rgba(232,200,126,.16),transparent 45%),radial-gradient(circle at 10% 88%,rgba(195,64,42,.12),transparent 40%)}
+  .mcard .inner{position:relative;padding:26px 24px 22px}
+  .mcard .v{position:absolute;right:18px;top:20px;font-size:11px;color:rgba(242,233,216,.45)}
+  .mcard .eyebrow{font-size:10.5px;letter-spacing:.35em;color:#C9A25B}
+  .mcard h2{font-family:var(--font-serif);font-weight:900;font-size:26px;line-height:1.45;margin-top:12px}
+  .mcard h2 em{font-style:normal;color:#E8C87E}
+  .mcard .days{font-family:var(--font-num);font-size:56px;font-weight:300;font-style:italic;color:#E8C87E;line-height:1;margin-top:16px}
+  .mcard .days small{font-size:15px;font-style:normal;color:rgba(242,233,216,.6);margin-left:8px;letter-spacing:.2em}
+  .quote{margin-top:18px;border-left:2px solid #C9A25B;padding-left:14px}
+  .quote p{font-family:var(--font-serif);font-size:14.5px;line-height:1.9;color:rgba(242,233,216,.9)}
+  .quote .hand{color:#E8C87E;font-size:18px}
+  .quote .attr{font-size:10.5px;color:rgba(242,233,216,.45);margin-top:6px}
+  .tl{display:flex;gap:0;margin-top:20px;align-items:center}
+  .tl .pt{flex:1;text-align:center;position:relative}
+  .tl .pt::before{content:"";position:absolute;top:-9.5px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#C9A25B}
+  .tl::before{content:"";position:absolute}
+  .tl-wrap{position:relative;margin-top:22px;padding-top:12px}
+  .tl-wrap::before{content:"";position:absolute;top:4px;left:8%;right:8%;height:1px;background:rgba(201,162,91,.4)}
+  .tl .pt p{font-size:9.5px;color:rgba(242,233,216,.55);line-height:1.5}
+  .tl .pt b{display:block;font-family:var(--font-num);font-size:12px;color:#E8C87E;font-weight:600;margin-bottom:2px}
+  .mfoot{display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid rgba(242,233,216,.12)}
+  .mfoot p{font-size:10px;color:rgba(242,233,216,.45);letter-spacing:.1em}
+  .actions{display:flex;gap:10px;margin-top:18px}
+  .actions .btn{flex:1}
+  .more{display:flex;gap:12px;margin-top:20px}
+  .mini{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;text-align:center}
+  .mini .ic{font-size:22px}
+  .mini b{font-family:var(--font-serif);font-size:13.5px;display:block;margin-top:7px}
+  .mini p{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="19-calendar.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">记忆博物馆</div><span class="chip gold" style="margin-left:auto">回忆卡片</span></div>
+  <div class="body">
+    <div class="head reveal"><h1>认识林小满的第 1000 天</h1><p>分身从 5,214 条聊天记录里，为你装裱了这张卡片</p></div>
+    <div class="mcard reveal" style="--d:.12s">
+      <div class="texture"></div>
+      <div class="inner">
+        <div class="vertical v">岁月不居 友情长存</div>
+        <div class="eyebrow">MEMORY CARD · NO.1000</div>
+        <h2>从一句「你也是来看展的吗」<br>到<em>第一千天</em>。</h2>
+        <div class="days">1000<small>DAYS</small></div>
+        <div class="quote">
+          <p>「下次露营，<span class="hand">我负责看星星，你负责拍照</span>，就这么定了。」</p>
+          <p class="attr">—— 小满 · 2024 年春 · 你们的第 52 次对话</p>
+        </div>
+        <div class="tl-wrap"><div class="tl">
+          <div class="pt"><b>2023.10</b><p>画展初识</p></div>
+          <div class="pt"><b>2024.04</b><p>首次露营</p></div>
+          <div class="pt"><b>2025.07</b><p>5,214 条消息</p></div>
+          <div class="pt"><b>2026.07</b><p>第 1000 天</p></div>
+        </div></div>
+        <div class="mfoot"><p>AIMESSAGE · 记忆博物馆</p><div class="seal gold stamp">忆</div></div>
+      </div>
+    </div>
+    <div class="actions reveal" style="--d:.24s">
+      <a class="btn btn-ghost" href="#">换一句金句</a>
+      <a class="btn btn-primary" href="05-chat.html">私发给她 · 或发轻友圈</a>
+    </div>
+    <div class="more reveal" style="--d:.32s">
+      <div class="mini"><div class="ic">🏮</div><b>更多里程碑</b><p>第 5000 条消息 · 还有 3 个</p></div>
+      <div class="mini" onclick="location.href='22-yearly-report.html'"><div class="ic">📜</div><b>年度社交报告</b><p>2026 年中版已生成</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

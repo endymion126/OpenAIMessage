@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30 · 订阅与额度</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .membership-card{
+    background:linear-gradient(135deg,#C97B5D 0%,#8B5A42 50%,#5C3D2E 100%);
+    border-radius:var(--r-lg);padding:24px 20px;color:#FDF8F3;
+    position:relative;overflow:hidden;margin-bottom:20px;
+  }
+  .membership-card::after{content:"";position:absolute;right:-20px;bottom:-30px;width:100px;height:100px;background:rgba(255,255,255,.1);border-radius:50%}
+  .membership-card .tier{font-size:12px;letter-spacing:.2em;color:rgba(255,248,240,.7)}
+  .membership-card h2{font-family:var(--font-serif);font-size:28px;margin-top:8px}
+  .membership-card .expire{font-size:12px;color:rgba(255,248,240,.7);margin-top:12px}
+  .membership-card .seal{position:absolute;right:20px;top:20px;width:48px;height:48px;font-size:18px}
+  
+  .benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .benefit{background:rgba(255,248,240,.1);border-radius:var(--r-md);padding:12px;text-align:center}
+  .benefit .num{font-size:20px;font-weight:700;color:var(--gold)}
+  .benefit p{font-size:10px;color:rgba(255,248,240,.7);margin-top:4px}
+  
+  .section-title{font-family:var(--font-serif);font-size:13px;color:var(--ink-3);letter-spacing:.15em;margin:18px 4px 12px}
+  
+  .plan-card{
+    background:var(--card);border:2px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:10px;
+  }
+  .plan-card.current{border-color:var(--amber)}
+  .plan-card .head{display:flex;align-items:center;gap:10px}
+  .plan-card .name{font-family:var(--font-serif);font-size:17px}
+  .plan-card .price{margin-left:auto;font-family:var(--font-num);font-size:22px;color:var(--amber)}
+  .plan-card .price span{font-size:12px;color:var(--ink-3)}
+  .plan-card .features{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .plan-card .features span{font-size:10px;background:var(--cream);padding:4px 8px;border-radius:var(--r-full)}
+  .plan-card .tag{background:var(--amber);color:#FFF8F0;font-size:10px;padding:4px 10px;border-radius:var(--r-full)}
+  
+  .usage-bar{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:10px;
+  }
+  .usage-bar .label{display:flex;justify-content:space-between;font-size:12px}
+  .usage-bar .label b{color:var(--ink)}
+  .usage-bar .label span{color:var(--ink-3)}
+  .usage-bar .bar{height:8px;background:var(--line-soft);border-radius:var(--r-full);margin-top:10px;overflow:hidden}
+  .usage-bar .bar .fill{height:100%;border-radius:var(--r-full);transition:width .3s}
+  .usage-bar .bar .fill.amber{background:linear-gradient(90deg,var(--coral),var(--amber))}
+  .usage-bar .bar .fill.gold{background:linear-gradient(90deg,var(--amber),var(--gold))}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="26-settings.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">订阅与额度</div>
+  </div>
+  
+  <div class="body">
+    <div class="membership-card reveal">
+      <div class="tier">当前会员</div>
+      <h2>Pro 会员</h2>
+      <div class="expire">有效期至 2026.12.21 · 剩余 153 天</div>
+      <div class="seal amber">Pro</div>
+      <div class="benefits">
+        <div class="benefit"><div class="num">∞</div><p>分身数量</p></div>
+        <div class="benefit"><div class="num">50</div><p>平台托管额度/日</p></div>
+        <div class="benefit"><div class="num">∞</div><p>关键词守望</p></div>
+        <div class="benefit"><div class="num">优享</div><p>客服支持</p></div>
+      </div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.1s">本月用量概览</div>
+    
+    <div class="usage-bar reveal" style="--d:.12s">
+      <div class="label"><b>AI 对话次数</b><span>1,247 / 无限</span></div>
+      <div class="bar"><div class="fill amber" style="width:45%"></div></div>
+    </div>
+    
+    <div class="usage-bar reveal" style="--d:.18s">
+      <div class="label"><b>平台托管额度</b><span>38 / 50 次</span></div>
+      <div class="bar"><div class="fill gold" style="width:76%"></div></div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.24s">升级计划</div>
+    
+    <div class="plan-card current reveal" style="--d:.26s">
+      <div class="head">
+        <span class="name">Pro</span>
+        <span class="tag">当前</span>
+        <span class="price">¥68<span>/月</span></span>
+      </div>
+      <div class="features">
+        <span>无限分身</span><span>50次托管/日</span><span>关键词守望</span><span>优享客服</span>
+      </div>
+    </div>
+    
+    <div class="plan-card reveal" style="--d:.32s">
+      <div class="head">
+        <span class="name">Free</span>
+        <span class="price">¥0<span>/月</span></span>
+      </div>
+      <div class="features">
+        <span>3 个分身</span><span>20次托管/日</span><span>1 个关键词</span>
+      </div>
+    </div>
+    
+    <p style="text-align:center;font-size:11px;color:var(--ink-3);margin-top:16px" class="reveal" style="--d:.38s">
+      续费管理 · 发票下载 · 企业方案<br>请联系客服
+    </p>
+  </div>
+</div>
+</body>
+</html>

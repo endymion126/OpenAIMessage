@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15 · 今日草稿</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .head{padding:6px 2px 14px}
+  .head h1{font-family:var(--font-serif);font-weight:900;font-size:24px}
+  .head p{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+  .event{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;margin-bottom:12px}
+  .event .no{font-family:var(--font-num);font-style:italic;font-size:17px;color:var(--cinnabar)}
+  .event b{font-size:13.5px;font-family:var(--font-serif)}
+  .event p{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .event .on-off{margin-left:auto;font-size:11px;color:var(--pine);font-weight:500}
+  .draft{background:var(--card);border:1.5px solid var(--gold);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-sm);position:relative}
+  .draft .dhead{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .draft .dhead b{font-family:var(--font-serif);font-size:15px}
+  .draft .dhead span{margin-left:auto;font-size:10.5px;color:var(--gold)}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-radius:14px;overflow:hidden}
+  .photos .ph{aspect-ratio:1;display:grid;place-items:center;position:relative}
+  .photos .ph span{font-size:10px;color:rgba(255,253,247,.88);letter-spacing:.12em;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .photos .ph i{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:rgba(33,27,21,.55);color:#FFFDF7;font-size:10px;display:grid;place-items:center;font-style:normal}
+  .caption{margin-top:12px;background:var(--paper-2);border-radius:var(--r-md);padding:13px 14px}
+  .caption p{font-size:14px;line-height:1.8}
+  .caption .hand{color:var(--cinnabar);font-size:17px}
+  .caption .why{margin-top:8px;font-size:10.5px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+  .tags{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .dactions{display:flex;gap:9px;margin-top:14px}
+  .dactions .btn{flex:1;padding:11px;font-size:13px}
+  .mode{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px}
+  .mode h3{font-family:var(--font-serif);font-size:14.5px;margin-bottom:11px}
+  .mrow{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .mrow:last-child{border-bottom:none}
+  .mrow b{font-size:13.5px;font-weight:500;display:block}
+  .mrow p{font-size:10.5px;color:var(--ink-3);margin-top:1px}
+  .radio{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+  .radio.on{border-color:var(--cinnabar);background:radial-gradient(circle,var(--cinnabar) 42%,transparent 46%)}
+  .foot{padding:14px 20px 34px}
+  .foot .btn{width:100%;padding:16px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="14-moments.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">今日草稿</div><span class="chip gold" style="margin-left:auto">相册 AI</span></div>
+  <div class="body">
+    <div class="head reveal"><h1>今天值得被记住</h1><p>从你的 5 张照片、1 段视频中识别出 2 个「今日事件」，已生成 1 条草稿。人脸聚类仅在本机完成。</p></div>
+    <div class="event reveal" style="--d:.08s"><div class="no">壹</div><div><b>傍晚的治愈时刻</b><p>18:23-19:41 · 晚霞 2 张 · 年糕 1 张 · 视频 1 段</p></div><span class="on-off">已选 3 张</span></div>
+    <div class="event reveal" style="--d:.14s;opacity:.62"><div class="no" style="color:var(--ink-3)">贰</div><div><b>巷子里的新咖啡馆</b><p>13:05 · 2 张 · 探店类</p></div><span class="on-off" style="color:var(--ink-3)">未选用</span></div>
+    <div class="draft reveal" style="--d:.2s">
+      <div class="dhead"><div class="seal gold">稿</div><b>草稿 · 傍晚的治愈时刻</b><span>AI 选片 + 文案</span></div>
+      <div class="photos">
+        <div class="ph" style="background:linear-gradient(150deg,#E0945B,#8C4A3C)"><span>晚 霞</span><i>✓</i></div>
+        <div class="ph" style="background:linear-gradient(150deg,#6E5A49,#33291F)"><span>年 糕</span><i>✓</i></div>
+        <div class="ph" style="background:linear-gradient(150deg,#C9A25B,#6E4A2E)"><span>窗 边</span><i>✓</i></div>
+      </div>
+      <div class="caption">
+        <p>加班到一半抬头，<span class="hand">晚霞把整个工位染成了橘子海</span>。回家年糕已经在窗边等成了雕像。今天也没白过。</p>
+        <div class="tags"><span class="chip gold"># 今日份晚霞</span><span class="chip gold"># 年糕的日常</span></div>
+        <p class="why"><span class="seal sm" style="width:14px;height:14px;border-radius:3px;font-size:0;box-shadow:none"></span>文风匹配你近 30 天的 12 条动态 · 仅你可见</p>
+      </div>
+      <div class="dactions"><a class="btn btn-ghost" href="#">换文案</a><a class="btn btn-ghost" href="#">换照片</a><a class="btn btn-pine" href="#">编辑</a></div>
+    </div>
+    <div class="mode reveal" style="--d:.28s">
+      <h3>此类内容的发布方式</h3>
+      <div class="mrow"><div><b>仅存草稿</b><p>我自己决定发不发</p></div><span class="radio"></span></div>
+      <div class="mrow"><div><b>提醒我确认</b><p>生成后推送，一键发布 · 推荐</p></div><span class="radio on"></span></div>
+      <div class="mrow"><div><b>自动发布</b><p>仅限风景/美食/宠物，人像永远需确认</p></div><span class="radio"></span></div>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.34s"><a class="btn btn-primary" href="14-moments.html">发布到轻友圈</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>32 · 通知设置</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .section-title{font-family:var(--font-serif);font-size:13px;color:var(--ink-3);letter-spacing:.15em;margin:18px 4px 12px}
+  
+  .toggle-item{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:14px 16px;
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+  }
+  .toggle-item b{font-size:14px}
+  .toggle-item p{font-size:11px;color:var(--ink-3);margin-top:2px;flex:1}
+  .toggle-item .switch{flex:none}
+  
+  .time-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:12px;
+  }
+  .time-card .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .time-card h3{font-family:var(--font-serif);font-size:15px}
+  .time-card .status{font-size:10px;background:var(--amber);color:#FFF8F0;padding:4px 10px;border-radius:var(--r-full)}
+  .time-card .time-range{
+    display:flex;align-items:center;gap:12px;
+    background:var(--cream);border-radius:var(--r-md);padding:12px 16px;
+  }
+  .time-card .time-range .num{
+    font-family:var(--font-num);font-size:28px;color:var(--amber);
+  }
+  .time-card .time-range span{color:var(--ink-3)}
+  .time-card .time-range .arrow{margin:0 auto;color:var(--ink-3)}
+  
+  .preview{
+    background:rgba(253,248,243,.6);border-radius:var(--r-md);
+    padding:12px;margin-top:12px;font-size:12px;color:var(--ink-2);
+  }
+  .preview b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="26-settings.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">通知设置</div>
+  </div>
+  
+  <div class="body">
+    <div class="section-title reveal">分身相关通知</div>
+    
+    <div class="toggle-item reveal" style="--d:.06s">
+      <div class="switch on"></div>
+      <div>
+        <b>接管请求提醒</b>
+        <p>分身需要你接管时立即通知</p>
+      </div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.12s">
+      <div class="switch on"></div>
+      <div>
+        <b>冲突预警通知</b>
+        <p>对话情绪恶化时即时提醒</p>
+      </div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.18s">
+      <div class="switch"></div>
+      <div>
+        <b>互动审核队列</b>
+        <p>每次有新互动待审核时通知</p>
+      </div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.24s">
+      <div class="switch on"></div>
+      <div>
+        <b>关键词守望命中</b>
+        <p>群聊关键词被触发时通知</p>
+      </div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.3s">定时摘要</div>
+    
+    <div class="toggle-item reveal" style="--d:.32s">
+      <div class="switch on"></div>
+      <div>
+        <b>每日分身工作报告</b>
+        <p>每天 21:00 发送当日摘要</p>
+      </div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.38s">
+      <div class="switch"></div>
+      <div>
+        <b>每周关系健康报告</b>
+        <p>周一早上发送上周关系分析</p>
+      </div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.44s">勿扰时段</div>
+    
+    <div class="time-card reveal" style="--d:.46s">
+      <div class="head">
+        <h3>🌙 夜间勿扰</h3>
+        <span class="status">已开启</span>
+      </div>
+      <div class="time-range">
+        <div><div class="num">23:00</div><span>开始</span></div>
+        <span class="arrow">→</span>
+        <div><div class="num">07:00</div><span>结束</span></div>
+      </div>
+      <div class="preview">
+        <b>仅以下通知会穿透：</b><br>
+        接管请求 · 冲突预警 · 紧急联系人消息
+      </div>
+    </div>
+    
+    <div class="section-title reveal" style="--d:.52s">系统通知</div>
+    
+    <div class="toggle-item reveal" style="--d:.54s">
+      <div class="switch on"></div>
+      <div>
+        <b>新功能更新</b>
+        <p>有新功能上线时提醒</p>
+      </div>
+    </div>
+    
+    <div class="toggle-item reveal" style="--d:.6s">
+      <div class="switch"></div>
+      <div>
+        <b>运营活动通知</b>
+        <p>优惠活动、会员福利等</p>
+      </div>
+    </div>
+    
+    <p style="text-align:center;font-size:11px;color:var(--ink-3);margin-top:20px" class="reveal" style="--d:.66s">
+      通知设置会同步到你的所有登录设备
+    </p>
+  </div>
+</div>
+</body>
+</html>

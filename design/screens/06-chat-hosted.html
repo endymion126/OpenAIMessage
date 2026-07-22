@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 聊天 · 分身托管中</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .host-banner{margin:2px 18px 10px;background:var(--pine);border-radius:var(--r-md);padding:11px 15px;display:flex;align-items:center;gap:11px;color:#EAF3EE}
+  .host-banner b{font-size:13px;font-family:var(--font-serif)}
+  .host-banner p{font-size:10.5px;color:#B9D2C4;margin-top:1px}
+  .host-banner a{margin-left:auto;flex:none;font-size:12px;background:#EAF3EE;color:var(--pine-deep);border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:500}
+  .chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:4px 18px 14px}
+  .day{align-self:center;font-size:11px;color:var(--ink-3);background:var(--paper-2);border:1px solid var(--line);padding:3px 12px;border-radius:999px}
+  .msgrow{display:flex;gap:9px;align-items:flex-end}
+  .msgrow .avatar{width:34px;height:34px;font-size:13px}
+  .ai-wrap{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:100%}
+  .ai-meta{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--pine)}
+  .esc{margin:6px 6px;background:var(--card);border:1.5px solid var(--cinnabar);border-radius:var(--r-lg);padding:15px;align-self:stretch}
+  .esc .h{display:flex;align-items:center;gap:8px;font-family:var(--font-serif);font-weight:700;font-size:14.5px;color:var(--cinnabar-deep)}
+  .esc p{font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-top:8px}
+  .esc .actions{display:flex;gap:9px;margin-top:12px}
+  .esc .actions .btn{flex:1;padding:11px;font-size:13.5px}
+  .peek{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;font-size:12.5px;color:var(--pine-deep)}
+  .peek u{text-decoration:none;border-bottom:1px dashed var(--pine)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar">
+    <a class="back" href="04-home.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div><div class="nav-title">沈知遥</div><div class="t-mini" style="color:var(--amber)">商务分身 · 程 · 托管中（L3 全自动）</div></div>
+    <div style="margin-left:auto" class="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+  </div>
+  <div class="host-banner reveal" style="background:var(--amber)">
+    <div class="seal" style="background:#FFF8F0;color:var(--amber-deep)">分</div>
+    <div><b>分身正在代你回复</b><p>已代聊 14 条 · 对方知晓 AI 标识</p></div>
+    <a href="07-briefing.html" style="background:#FFF8F0;color:var(--amber-deep)">接管</a>
+  </div>
+  <div class="chat">
+    <div class="day fade">今天 20:40 · 以下为分身代聊</div>
+    <div class="msgrow"><div class="avatar" style="background:#8B6B4A">遥</div><div class="bubble peer" style="--d:.05s">在吗？上次说的联名活动方案，我们老板挺感兴趣的</div></div>
+    <div class="ai-wrap"><div class="bubble ai" style="--d:.1s">在的！太好了，我这边也把初步的资源清单整理出来了</div><div class="ai-meta"><span class="seal sm coral">分</span>商务分身代发 · 21:02</div></div>
+    <div class="ai-wrap"><div class="bubble ai" style="--d:.16s">大概涉及 3 个渠道，预估曝光量级我可以先口头跟你对一下</div><div class="ai-meta"><span class="seal sm coral">分</span>商务分身代发 · 21:02</div></div>
+    <div class="msgrow"><div class="avatar" style="background:#8B6B4A">遥</div><div class="bubble peer" style="--d:.22s">好呀。另外费用这块，你们预算大概什么范围？</div></div>
+    <div class="ai-wrap"><div class="bubble ai" style="--d:.28s">预算我需要和团队核对后再给你准确数字，明天中午前同步你，可以吗？</div><div class="ai-meta"><span class="seal sm coral">分</span>商务分身代发 · 21:05 · 未做金额承诺</div></div>
+    <div class="msgrow"><div class="avatar" style="background:#8B6B4A">遥</div><div class="bubble peer" style="--d:.34s">行。要不这样，这事比较重要，我想约你本人明天电话聊下细节？</div></div>
+  </div>
+  <div class="esc reveal" style="--d:.42s">
+    <div class="h"><span class="seal cinnabar">升</span>分身请求你接管</div>
+    <p>对方希望与<b>你本人</b>通话确认合作细节。按你设定的护栏规则，涉及合作承诺与见面邀约时，分身不会擅自答应，已暂停自动回复。</p>
+    <div class="actions"><a class="btn btn-ghost" href="04-home.html">稍后处理</a><a class="btn btn-primary" href="24-conflict.html">调解并接管</a></div>
+  </div>
+  <div class="peek fade" style="--d:.5s;color:var(--amber)">输入即自动接管 · 或<u style="border-color:var(--amber)">保持围观，让分身继续</u></div>
+</div>
+</body>
+</html>

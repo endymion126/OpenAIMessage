@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>39 · 邮箱验证</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px;position:relative;z-index:1}
+  
+  .status-card{
+    background:linear-gradient(135deg,var(--coral) 0%,var(--terracotta) 100%);
+    border-radius:var(--r-lg);padding:20px;color:#FFF8F0;margin-bottom:20px;
+  }
+  .status-card .icon{font-size:40px;margin-bottom:12px}
+  .status-card h2{font-family:var(--font-serif);font-size:18px}
+  .status-card p{font-size:12px;color:rgba(255,248,240,.8);margin-top:6px}
+  
+  .email-display{
+    display:flex;align-items:center;gap:12px;
+    background:var(--cream);border-radius:var(--r-md);
+    padding:14px 16px;margin-bottom:16px;
+  }
+  .email-display .icon{width:36px;height:36px;border-radius:10px;background:var(--coral);display:grid;place-items:center;font-size:18px;color:#FFF8F0}
+  .email-display .addr{font-size:16px;flex:1}
+  .email-display .status{font-size:11px;background:var(--success);color:#FFF8F0;padding:4px 10px;border-radius:var(--r-full)}
+  
+  .form-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:20px;margin-bottom:16px;
+  }
+  .form-card label{font-size:12px;color:var(--ink-2);display:block;margin-bottom:6px}
+  .form-card input{
+    width:100%;border:2px solid var(--line);border-radius:var(--r-md);
+    padding:14px 16px;font-size:15px;background:var(--cream);
+    transition:border-color .2s;
+  }
+  .form-card input:focus{outline:none;border-color:var(--amber)}
+  .form-card .field{margin-bottom:16px}
+  .form-card .field:last-child{margin-bottom:0}
+  
+  .code-row{display:flex;gap:10px}
+  .code-row input{flex:1}
+  .code-row .btn{flex:none;padding:14px 20px;font-size:13px;white-space:nowrap}
+  
+  .verify-steps{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;margin-bottom:16px;
+  }
+  .verify-steps h3{font-family:var(--font-serif);font-size:14px;margin-bottom:12px}
+  .verify-steps .step{display:flex;gap:12px;margin-bottom:12px}
+  .verify-steps .step:last-child{margin-bottom:0}
+  .verify-steps .step .num{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--amber);color:#FFF8F0;
+    display:grid;place-items:center;font-size:12px;font-weight:600;
+    flex:none;
+  }
+  .verify-steps .step p{font-size:12px;color:var(--ink-2);line-height:1.5}
+  
+  .tips{
+    background:rgba(253,248,243,.6);border-radius:var(--r-md);
+    padding:12px;font-size:11.5px;color:var(--ink-2);line-height:1.7;
+  }
+  .tips b{color:var(--ink)}
+  
+  .action-row{display:flex;gap:12px;margin-top:20px}
+  .action-row .btn{flex:1;padding:14px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="29-account-security.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="nav-title">邮箱验证</div>
+  </div>
+  
+  <div class="body">
+    <div class="status-card reveal">
+      <div class="icon">📧</div>
+      <h2>邮箱已验证</h2>
+      <p>用于登录、找回密码和接收重要通知</p>
+    </div>
+    
+    <div class="email-display reveal" style="--d:.1s">
+      <div class="icon">📧</div>
+      <div class="addr">chen***@gmail.com</div>
+      <span class="status">已验证</span>
+    </div>
+    
+    <div class="verify-steps reveal" style="--d:.15s">
+      <h3>更换邮箱步骤</h3>
+      <div class="step">
+        <div class="num">1</div>
+        <p>输入新邮箱地址</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <p>我们会发送验证邮件到新邮箱</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <p>点击邮件中的链接完成验证</p>
+      </div>
+    </div>
+    
+    <div class="form-card reveal" style="--d:.2s">
+      <div class="field">
+        <label>新邮箱地址</label>
+        <input type="email" placeholder="example@email.com">
+      </div>
+      <div class="field">
+        <label>当前邮箱验证码</label>
+        <div class="code-row">
+          <input type="text" placeholder="6位验证码" maxlength="6">
+          <button class="btn btn-ghost">发送验证码</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tips reveal" style="--d:.25s">
+      <b>💡 邮箱安全提示</b><br>
+      • 邮箱可用于找回密码<br>
+      • 建议使用常用邮箱，确保能及时接收验证<br>
+      • 更换邮箱后需要在新邮箱中点击验证链接
+    </div>
+    
+    <div class="action-row reveal" style="--d:.3s">
+      <a class="btn btn-ghost" href="29-account-security.html">取消</a>
+      <a class="btn btn-primary" href="29-account-security.html">发送验证邮件</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

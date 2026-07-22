@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 创建分身</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .steps{display:flex;gap:6px;padding:6px 24px 0}
+  .step{flex:1;height:3px;border-radius:2px;background:var(--line)}
+  .step.on{background:var(--cinnabar)}
+  .body{padding:18px 24px 0;flex:1;overflow-y:auto}
+  .q{font-family:var(--font-serif);font-weight:900;font-size:26px;line-height:1.4;margin:14px 0 6px}
+  .hint{font-size:13px;color:var(--ink-2);margin-bottom:22px}
+  .tpls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tpl{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:16px 15px 14px;position:relative;cursor:pointer}
+  .tpl.on{border-color:var(--cinnabar);box-shadow:0 8px 20px -10px rgba(195,64,42,.35)}
+  .tpl.on::after{content:"选";position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:5px;background:var(--cinnabar);color:#FFF6EC;font-size:10px;display:grid;place-items:center;font-family:var(--font-serif);transform:rotate(-6deg)}
+  .tpl .face{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:var(--font-serif);font-size:19px;color:#FFF9F0;margin-bottom:10px}
+  .tpl b{font-family:var(--font-serif);font-size:15px;display:block}
+  .tpl p{font-size:11px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+  .field{margin-top:22px}
+  .field label{font-size:12px;color:var(--ink-2);letter-spacing:.1em;display:block;margin-bottom:8px}
+  .field input,.field textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 16px;font-size:15px;font-family:var(--font-sans);color:var(--ink);outline:none;resize:none}
+  .field input:focus,.field textarea:focus{border-color:var(--cinnabar)}
+  .tones{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .tone{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper-2);font-size:13px;color:var(--ink-2)}
+  .tone.on{background:var(--ink);color:#F7F2E9;border-color:var(--ink)}
+  .learn{margin-top:20px;display:flex;gap:12px;align-items:center;background:var(--pine-soft);border:1px dashed #B9CFC0;border-radius:var(--r-md);padding:13px 15px}
+  .learn p{font-size:12px;color:var(--pine-deep);line-height:1.55}
+  .switch{margin-left:auto;width:46px;height:27px;border-radius:999px;background:var(--pine);position:relative;flex:none}
+  .switch::after{content:"";position:absolute;top:2.5px;right:2.5px;width:22px;height:22px;border-radius:50%;background:#FFFDF7}
+  .foot{padding:18px 24px 36px;display:flex;gap:12px}
+  .foot .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><div class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="nav-title">创建你的第一个分身</div></div>
+  <div class="steps"><div class="step on"></div><div class="step on"></div><div class="step"></div></div>
+  <div class="body">
+    <div class="q reveal">它替你在哪些场合<br>出面？</div>
+    <p class="hint reveal" style="--d:.08s">人设与语气随时可改，之后还能添加更多分身。</p>
+    <div class="tpls">
+      <div class="tpl on reveal" style="--d:.12s"><div class="face" style="background:var(--persimmon)">闲</div><b>生活分身</b><p>陪朋友闲聊日常，轻松幽默，接得住梗</p></div>
+      <div class="tpl reveal" style="--d:.2s"><div class="face" style="background:var(--pine)">程</div><b>商务分身</b><p>稳重得体，跟进客户、约会议、不漏商机</p></div>
+      <div class="tpl reveal" style="--d:.28s"><div class="face" style="background:var(--gold)">趣</div><b>兴趣分身</b><p>在同好群里聊摄影、聊球、聊一切热爱</p></div>
+      <div class="tpl reveal" style="--d:.36s"><div class="face" style="background:var(--ink)">自</div><b>自定义</b><p>从零开始，写一段只属于你的人设</p></div>
+    </div>
+    <div class="field reveal" style="--d:.44s"><label>分身的名字</label><input value="小满 · 生活分身"></div>
+    <div class="field reveal" style="--d:.5s"><label>语气风格</label>
+      <div class="tones"><span class="tone on">松弛幽默</span><span class="tone">温柔体贴</span><span class="tone">简洁干练</span><span class="tone">毒舌损友</span><span class="tone">正式礼貌</span></div>
+    </div>
+    <div class="field reveal" style="--d:.56s"><label>人设补充（可选）</label><textarea rows="2" placeholder="例：我在杭州做产品设计，养了一只叫年糕的猫……"></textarea></div>
+    <div class="learn reveal" style="--d:.62s">
+      <div class="seal pine sm">学</div>
+      <p><b>学习我的聊天风格</b><br>授权后，分身会参考你的历史消息模仿你的口吻。数据仅用于此，可随时关闭。</p>
+      <div class="switch"></div>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.7s">
+    <a class="btn btn-ghost" href="01-welcome.html">上一步</a>
+    <a class="btn btn-primary" href="03-byok.html">下一步</a>
+  </div>
+</div>
+</body>
+</html>

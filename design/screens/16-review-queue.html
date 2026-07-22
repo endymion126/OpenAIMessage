@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16 · 互动审核队列</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .head{display:flex;align-items:baseline;gap:10px;padding:8px 2px 14px}
+  .head h1{font-family:var(--font-serif);font-weight:900;font-size:24px}
+  .head p{font-size:12px;color:var(--ink-2)}
+  .head a{margin-left:auto;font-size:12px;color:var(--cinnabar);text-decoration:none}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;margin-bottom:12px}
+  .q .ctx{display:flex;gap:10px;align-items:flex-start;background:var(--paper-2);border-radius:var(--r-md);padding:10px 12px}
+  .q .ctx .avatar{width:30px;height:30px;font-size:11px}
+  .q .ctx .ct{font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+  .q .ctx .ct b{color:var(--ink);font-weight:500}
+  .q .ctx .kind{margin-left:auto;flex:none}
+  .q .plan{display:flex;gap:10px;align-items:flex-start;margin-top:11px;padding-left:4px}
+  .q .plan p{font-size:13.5px;line-height:1.65;color:var(--pine-deep)}
+  .q .why{font-size:10.5px;color:var(--ink-3);margin-top:6px;padding-left:33px}
+  .q .actions{display:flex;gap:8px;margin-top:12px}
+  .q .actions .btn{flex:1;padding:10px;font-size:12.5px}
+  .blocked{background:#F9E7E1;border:1px solid #EFCDBF;border-radius:var(--r-lg);padding:14px 16px;display:flex;gap:11px;margin-bottom:12px}
+  .blocked p{font-size:12px;color:#8A3626;line-height:1.65}
+  .blocked .ops{margin-left:auto;flex:none;align-self:center}
+  .foot{padding:14px 20px 34px}
+  .foot .btn{width:100%;padding:15px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="14-moments.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">互动审核</div><span class="chip pine" style="margin-left:auto">L2 确认模式</span></div>
+  <div class="body">
+    <div class="head reveal"><h1>分身想替你互动</h1><p>3 条待确认</p><a href="#">全部通过</a></div>
+    <div class="q reveal" style="--d:.08s">
+      <div class="ctx"><div class="avatar" style="background:#3E6B6B">陈</div><div class="ct"><b>陈默</b>：终于把拖延半年的体检做了，一切正常！</div><span class="kind chip">点赞+评论</span></div>
+      <div class="plan"><span class="seal sm pine">分</span><p>身体健康就是最大的好消息🎉 下次约饭我请，庆祝一下</p></div>
+      <p class="why">依据：你们上月刚聊过「该去体检了」· 语气匹配度 94%</p>
+      <div class="actions"><a class="btn btn-ghost" href="#">跳过</a><a class="btn btn-ghost" href="#">改一改</a><a class="btn btn-pine" href="#">通过</a></div>
+    </div>
+    <div class="q reveal" style="--d:.16s">
+      <div class="ctx"><div class="avatar" style="background:#8A6A3B">老</div><div class="ct"><b>老白</b>：新店试营业第一周，累并快乐着。</div><span class="kind chip">仅点赞</span></div>
+      <div class="plan"><span class="seal sm pine">分</span><p style="color:var(--ink-2)">（点赞，不评论 —— 你们互动频率较低，评论显得突兀）</p></div>
+      <p class="why">依据：互动频率模型 · 关系健康分 🟡 62</p>
+      <div class="actions"><a class="btn btn-ghost" href="#">跳过</a><a class="btn btn-pine" href="#">通过</a></div>
+    </div>
+    <div class="blocked reveal" style="--d:.24s">
+      <div class="seal sm">栏</div>
+      <p><b>已自动拦下 1 条：</b>检测到「阿凯」的动态涉及家人生病。按互动禁区规则，分身不会在此类内容下自动评论，建议你亲自问候。</p>
+      <div class="ops"><a class="chip red" href="05-chat.html" style="text-decoration:none">去问候</a></div>
+    </div>
+    <div class="q reveal" style="--d:.3s">
+      <div class="ctx"><div class="avatar" style="background:#4C5B7A">野</div><div class="ct"><b>周野</b>：徒步 18km，腿已废，但云海值了。</div><span class="kind chip">点赞+评论</span></div>
+      <div class="plan"><span class="seal sm pine">分</span><p>这云海…下次必须带上我（的相机）📷</p></div>
+      <p class="why">依据：共同兴趣「徒步/摄影」· 语气匹配度 97%</p>
+      <div class="actions"><a class="btn btn-ghost" href="#">跳过</a><a class="btn btn-ghost" href="#">改一改</a><a class="btn btn-pine" href="#">通过</a></div>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.36s"><a class="btn btn-primary" href="14-moments.html">通过全部 3 条 · 分身将带标识发出</a></div>
+</div>
+</body>
+</html>

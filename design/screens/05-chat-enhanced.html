@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 聊天 · 增强版</title>
+<link rel="stylesheet" href="../assets/base.css">
+<script src="../assets/ui.js"></script>
+<style>
+  .chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:8px 18px 14px}
+  .day{align-self:center;font-size:11px;color:var(--ink-3);background:var(--paper-2);border:1px solid var(--line);padding:3px 12px;border-radius:999px}
+  .msgrow{display:flex;gap:9px;align-items:flex-end}
+  .msgrow .avatar{width:34px;height:34px;font-size:13px}
+  .ai-wrap{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:100%}
+  .ai-meta{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--pine)}
+  
+  /* 输入区域增强 */
+  .input-area{padding:10px 16px 26px;background:var(--paper-2);border-top:1px solid var(--line)}
+  .input-row{display:flex;align-items:flex-end;gap:10px}
+  .input-box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 16px;display:flex;align-items:flex-end;gap:8px;min-height:44px;transition:border-color .2s}
+  .input-box:focus-within{border-color:var(--cinnabar)}
+  .input-box textarea{flex:1;border:none;outline:none;background:none;font-size:15px;line-height:1.5;resize:none;max-height:100px;font-family:var(--font-sans)}
+  .input-box textarea::placeholder{color:var(--ink-3)}
+  .toolbar{display:flex;gap:4px;color:var(--ink-3)}
+  .toolbar svg{width:22px;height:22px;cursor:pointer;transition:color .2s}
+  .toolbar svg:hover{color:var(--ink)}
+  
+  /* AI 建议浮层 */
+  .ai-suggest{
+    background:linear-gradient(135deg,var(--pine-soft),#E8F0E6);
+    border:1px solid #C8D8CC;border-radius:var(--r-lg);
+    padding:12px 14px;margin:8px 0;display:none;
+  }
+  .ai-suggest.show{display:block;animation:slideUp .3s var(--ease-out)}
+  .ai-suggest .label{font-size:10.5px;color:var(--pine);display:flex;align-items:center;gap:5px;margin-bottom:6px}
+  .ai-suggest .text{font-size:13.5px;line-height:1.6;color:var(--pine-deep)}
+  .ai-suggest .actions{display:flex;gap:8px;margin-top:10px}
+  .ai-suggest .btn{padding:8px 14px;font-size:12px}
+  
+  /* 话题条 */
+  .topicbar{border-top:1px solid var(--line);background:var(--paper-2);padding:10px 16px 6px}
+  .topicbar .head{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--gold);font-weight:500;margin-bottom:8px}
+  .topics{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .topics::-webkit-scrollbar{display:none}
+  .topic{flex:none;background:var(--card);border:1px solid #E7D5AE;border-radius:14px;padding:9px 13px;max-width:220px;cursor:pointer;transition:all .2s}
+  .topic:hover{background:var(--gold-soft);transform:translateY(-2px)}
+  .topic b{font-size:12.5px;display:block;font-weight:500}
+  .topic p{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+  
+  /* 消息操作菜单 */
+  .msg-actions{position:absolute;top:-30px;left:50%;transform:translateX(-50%);display:flex;gap:4px;opacity:0;transition:opacity .2s}
+  .bubble:hover .msg-actions{opacity:1}
+  .msg-actions button{width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:12px;cursor:pointer}
+  .msg-actions button:hover{background:var(--paper-2)}
+  
+  /* 正在输入指示 */
+  .typing{display:flex;align-items:center;gap:6px;padding:8px 18px;color:var(--ink-3);font-size:12px}
+  .typing-dots{display:flex;gap:3px}
+  .typing-dots i{width:4px;height:4px;background:var(--ink-3);border-radius:50%;animation:typingDot 1s infinite}
+  .typing-dots i:nth-child(2){animation-delay:.2s}
+  .typing-dots i:nth-child(3){animation-delay:.4s}
+  @keyframes typingDot{0%,60%{opacity:.3}30%{opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  
+  <div class="navbar">
+    <a class="back" href="04-home.html" style="text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div>
+      <div class="nav-title">周野</div>
+      <div class="t-mini">本人模式中 · 对方在线</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:9px;align-items:center">
+      <a href="09-autonomy.html" class="chip pine" style="text-decoration:none">开启托管</a>
+      <button class="back" style="border:none">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+    </div>
+  </div>
+  
+  <div class="chat" id="chatContainer">
+    <div class="day fade">今天 21:14</div>
+    
+    <div class="msgrow">
+      <div class="avatar" style="background:#4C5B7A">野</div>
+      <div class="bubble peer" style="--d:.05s;position:relative">
+        欧冠昨晚那场你看了吗！！
+        <div class="msg-actions">
+          <button title="引用">回复</button>
+          <button title="复制">📋</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="msgrow" style="flex-direction:row-reverse">
+      <div class="bubble me" style="--d:.12s;position:relative">
+        看了看了，补时绝杀真的离谱
+        <div class="msg-actions"><button>复制</button></div>
+      </div>
+    </div>
+    
+    <div class="msgrow" style="flex-direction:row-reverse">
+      <div class="bubble me" style="--d:.18s">我在家直接喊出声，年糕吓得从沙发上飞起来</div>
+    </div>
+    
+    <div class="msgrow">
+      <div class="avatar" style="background:#4C5B7A">野</div>
+      <div class="bubble peer" style="--d:.24s">哈哈哈哈猫：我招谁惹谁了</div>
+    </div>
+    
+    <div class="msgrow">
+      <div class="avatar" style="background:#4C5B7A">野</div>
+      <div class="bubble peer" style="--d:.3s">对了，周六露营你去不去？小满说她来组织</div>
+    </div>
+    
+    <!-- AI 建议浮层 -->
+    <div class="ai-suggest show" id="aiSuggest">
+      <div class="label"><div class="seal sm pine">分</div>分身建议回复</div>
+      <div class="text">去啊！装备我都准备好了，睡袋帐篷都有。在哪集合？需要我带什么吃的吗？</div>
+      <div class="actions">
+        <button class="btn btn-pine btn-sm" onclick="applySuggest()">采用</button>
+        <button class="btn btn-ghost btn-sm" onclick="hideSuggest()">换一个</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="topicbar reveal" style="--d:.4s">
+    <div class="head"><div class="seal gold sm">题</div>话题灵感 · 基于你们的兴趣交集</div>
+    <div class="topics">
+      <div class="topic" onclick="insertTopic('欧冠决赛预测')">
+        <b>欧冠决赛预测</b>
+        <p>你们都关注 · 昨晚刚踢完半决赛</p>
+      </div>
+      <div class="topic" onclick="insertTopic('周六露营装备分工')">
+        <b>周六露营装备分工</b>
+        <p>群里正在讨论 · 你还差睡袋</p>
+      </div>
+      <div class="topic" onclick="insertTopic('他提过的徒步路线')">
+        <b>他提过的徒步路线</b>
+        <p>上周说想去徽杭古道</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="input-area">
+    <div class="input-row">
+      <div class="input-box">
+        <div class="toolbar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v10m0 0a3 3 0 003-3V6a3 3 0 10-6 0v4a3 3 0 003 3zm-6 0a6 6 0 0012 0M12 19v2"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+        </div>
+        <textarea id="msgInput" class="auto-resize" placeholder="说点什么…" rows="1"></textarea>
+      </div>
+      <button class="btn-icon primary" id="sendBtn" onclick="sendMessage()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const chatContainer = $('#chatContainer');
+  const msgInput = $('#msgInput');
+  const sendBtn = $('#sendBtn');
+  
+  // 发送消息
+  function sendMessage() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+    
+    const msgHtml = `<div class="msgrow" style="flex-direction:row-reverse">
+      <div class="bubble me">${escapeHtml(text)}</div>
+    </div>`;
+    
+    AIMessageUI.MessageAnimator.send(chatContainer, msgHtml);
+    msgInput.value = '';
+    msgInput.style.height = 'auto';
+    hideSuggest();
+  }
+  
+  // Enter 发送
+  msgInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  
+  // 插入话题
+  function insertTopic(topic) {
+    msgInput.value = topic;
+    msgInput.focus();
+  }
+  
+  // 采用建议
+  function applySuggest() {
+    const suggestText = $('#aiSuggest .text').textContent;
+    msgInput.value = suggestText;
+    msgInput.focus();
+  }
+  
+  // 隐藏建议
+  function hideSuggest() {
+    $('#aiSuggest').classList.remove('show');
+  }
+  
+  // HTML 转义
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>

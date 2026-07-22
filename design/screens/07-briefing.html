@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · 接管简报</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .head{text-align:center;padding:8px 0 16px;position:relative}
+  .head .vertical{position:absolute;right:6px;top:10px;font-size:11px;color:var(--ink-3)}
+  .head h1{font-family:var(--font-serif);font-weight:900;font-size:27px;margin-top:10px}
+  .head .who{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+  .sec{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-family:var(--font-serif);font-weight:700;font-size:15px}
+  .sec .en{margin-left:auto;font-family:var(--font-num);font-style:italic;font-size:11px;color:var(--ink-3);letter-spacing:.08em;font-weight:400}
+  .sumcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:17px;box-shadow:var(--shadow-sm)}
+  .sumcard p{font-size:14px;line-height:1.85;color:var(--ink)}
+  .sumcard p b{color:var(--cinnabar-deep)}
+  .facts{display:flex;flex-direction:column;gap:9px}
+  .fact{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+  .fact .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-family:var(--font-serif);flex:none}
+  .fact p{font-size:13px;line-height:1.55}
+  .fact .tag{margin-left:auto;flex:none;font-size:10px;color:var(--ink-3);white-space:nowrap;padding-top:3px}
+  .senti{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 17px}
+  .senti .row{display:flex;justify-content:space-between;align-items:baseline}
+  .senti .mood{font-family:var(--font-serif);font-weight:700;color:var(--pine-deep)}
+  .spark{display:flex;align-items:flex-end;gap:4px;height:52px;margin-top:12px}
+  .spark i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#BFD4C7,var(--pine));opacity:.85;animation:grow .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--d)}
+  @keyframes grow{from{height:4px!important}}
+  .spark-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3);margin-top:6px}
+  .dirs{display:flex;flex-direction:column;gap:10px}
+  .dir{display:flex;gap:13px;align-items:center;background:var(--paper-2);border:1.5px solid var(--line);border-radius:var(--r-md);padding:14px 15px;cursor:pointer}
+  .dir .no{font-family:var(--font-num);font-size:18px;font-style:italic;color:var(--cinnabar);flex:none;width:22px}
+  .dir b{font-size:14px;font-weight:500;display:block}
+  .dir p{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+  .dir svg{margin-left:auto;flex:none;color:var(--ink-3)}
+  .foot{padding:14px 20px 34px;background:linear-gradient(to top,var(--paper) 70%,transparent)}
+  .foot .btn{width:100%;padding:16px;font-size:16px}
+  .stay{display:block;text-align:center;margin-top:11px;font-size:12.5px;color:var(--ink-2);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="body">
+    <div class="head reveal">
+      <div class="vertical">知己知彼</div>
+      <div class="seal lg stamp" style="margin:0 auto">接<br>管</div>
+      <h1>接管简报</h1>
+      <div class="who"><div class="avatar" style="width:20px;height:20px;font-size:9px;background:var(--pine)">遥</div>沈知遥 · 商务分身代聊 <span class="num">2</span> 小时 <span class="num">14</span> 条</div>
+    </div>
+    <div class="sec reveal" style="--d:.1s">聊了什么<span class="en">summary</span></div>
+    <div class="sumcard reveal" style="--d:.14s"><p>对方公司对你提出的<b>联名活动方案</b>兴趣浓厚，已进入<b>预算对齐</b>阶段。分身交换了资源清单，并按护栏规则<b>未对金额做任何承诺</b>。对方最后提出：希望明天与你本人电话确认细节。</p></div>
+    <div class="sec reveal" style="--d:.2s">关键事实与待办<span class="en">facts &amp; todos</span></div>
+    <div class="facts">
+      <div class="fact reveal" style="--d:.24s"><div class="ic" style="background:var(--pine-soft);color:var(--pine)">诺</div><p><b>你的分身承诺：</b>明天中午前同步准确预算范围</p><span class="tag">需兑现</span></div>
+      <div class="fact reveal" style="--d:.3s"><div class="ic" style="background:#FBEBDD;color:var(--persimmon)">待</div><p><b>待办：</b>发送 3 个渠道的资源清单 PDF 给对方</p><span class="tag">未完成</span></div>
+      <div class="fact reveal" style="--d:.36s"><div class="ic" style="background:var(--gold-soft);color:var(--gold)">约</div><p><b>对方邀约：</b>明天电话会议，时间待你确认</p><span class="tag">待你定</span></div>
+    </div>
+    <div class="sec reveal" style="--d:.42s">对方情绪曲线<span class="en">sentiment</span></div>
+    <div class="senti reveal" style="--d:.46s">
+      <div class="row"><span class="t-cap">近 2 小时变化</span><span class="mood">积极 ↑ 期待推进</span></div>
+      <div class="spark"><i style="height:34%;--d:.5s"></i><i style="height:42%;--d:.55s"></i><i style="height:38%;--d:.6s"></i><i style="height:55%;--d:.65s"></i><i style="height:62%;--d:.7s"></i><i style="height:58%;--d:.75s"></i><i style="height:74%;--d:.8s"></i><i style="height:70%;--d:.85s"></i><i style="height:86%;--d:.9s"></i><i style="height:92%;--d:.95s"></i></div>
+      <div class="spark-labels"><span>19:00</span><span>20:00</span><span>21:00</span></div>
+    </div>
+    <div class="sec reveal" style="--d:.52s">接下来，从哪儿聊起<span class="en">next moves</span></div>
+    <div class="dirs">
+      <div class="dir reveal" style="--d:.56s"><div class="no">1</div><div><b>先定下明天的通话时间</b><p>对方在等，趁热打铁 · 推荐</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="dir reveal" style="--d:.62s"><div class="no">2</div><div><b>确认预算口径</b><p>需要先和团队核对，再给数字</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="dir reveal" style="--d:.68s"><div class="no">3</div><div><b>聊聊合作之外</b><p>对方提到孩子刚上幼儿园，可拉近关系</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.74s">
+    <a class="btn btn-primary" href="08-copilot.html">以本人身份继续 · AI 转副驾驶</a>
+    <a class="stay" href="06-chat-hosted.html">让分身继续托管</a>
+  </div>
+</div>
+</body>
+</html>

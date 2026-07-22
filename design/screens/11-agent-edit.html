@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11 · 分身编辑与记忆</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+  .profile{display:flex;flex-direction:column;align-items:center;padding:8px 0 6px}
+  .profile .face{width:74px;height:74px;border-radius:22px;background:var(--persimmon);display:grid;place-items:center;font-family:var(--font-serif);font-size:30px;color:#FFF9F0;box-shadow:var(--shadow)}
+  .profile h1{font-family:var(--font-serif);font-size:21px;margin-top:12px}
+  .profile p{font-size:12px;color:var(--ink-2);margin-top:4px}
+  .tabs{display:flex;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:4px;margin:16px 4px}
+  .tabs span{flex:1;text-align:center;font-size:13px;padding:8px;border-radius:999px;color:var(--ink-2)}
+  .tabs .on{background:var(--ink);color:#F7F2E9;font-weight:500}
+  .prompt{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px}
+  .prompt .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .prompt .ph b{font-family:var(--font-serif);font-size:14px}
+  .prompt .ph span{font-size:11px;color:var(--gold)}
+  .prompt textarea{width:100%;border:none;outline:none;background:none;resize:none;font-size:13.5px;line-height:1.75;color:var(--ink);font-family:var(--font-sans)}
+  .vars{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .mem{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+  .memitem{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+  .memitem .kind{flex:none;font-size:10px;border-radius:5px;padding:2.5px 7px;font-family:var(--font-serif)}
+  .memitem p{font-size:13px;line-height:1.55;flex:1}
+  .memitem .src{font-size:10px;color:var(--ink-3);display:block;margin-top:3px}
+  .memitem svg{flex:none;color:var(--ink-3);margin-top:2px}
+  .sec{display:flex;align-items:center;margin:18px 2px 10px;font-family:var(--font-serif);font-weight:700;font-size:15px}
+  .sec a{margin-left:auto;font-size:11.5px;color:var(--cinnabar);text-decoration:none;font-weight:400}
+  .foot{padding:14px 20px 34px;display:flex;gap:11px}
+  .foot .btn{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"><span class="num">21:47</span><div class="sb-icons"><div class="sb-signal"><i></i><i></i><i></i><i></i></div><div class="sb-batt"></div></div></div>
+  <div class="navbar"><a class="back" href="10-agents.html" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">分身编辑</div><span class="chip pine" style="margin-left:auto">托管中</span></div>
+  <div class="body">
+    <div class="profile reveal"><div class="face">闲</div><h1>小满 · 生活分身</h1><p>创建于 2026.03.12 · 已代聊 1,284 条</p></div>
+    <div class="tabs reveal" style="--d:.08s"><span class="on">人设提示词</span><span>记忆</span><span>托管规则</span><span>数据</span></div>
+    <div class="prompt reveal" style="--d:.12s">
+      <div class="ph"><b>System Prompt</b><span>专业模式</span></div>
+      <textarea rows="7">你是「澄」的生活分身，名叫小满。你陪他的朋友们闲聊日常，语气松弛幽默，偶尔自嘲，接得住梗，绝不说教。
+背景：澄在杭州做产品设计，养了一只叫年糕的猫，是多年球迷。
+禁区：不替他答应见面、不承诺金钱、不评价他人的感情决定；对方提到敏感话题时，转交真人。</textarea>
+      <div class="vars"><span class="chip">变量：对方昵称</span><span class="chip">对方画像</span><span class="chip">近期共同经历</span><span class="chip">＋</span></div>
+    </div>
+    <div class="sec reveal" style="--d:.18s">分身记住的事 · 27 条<a href="#">管理全部</a></div>
+    <div class="mem">
+      <div class="memitem reveal" style="--d:.22s"><span class="kind" style="background:var(--pine-soft);color:var(--pine-deep)">关于我</span><div><p>我不吃香菜，聚餐点菜时要避开</p><span class="src">来自 6.18 与周野的对话</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg></div>
+      <div class="memitem reveal" style="--d:.28s"><span class="kind" style="background:#FBEBDD;color:var(--persimmon)">对方</span><div><p>林小满对猫毛过敏，但很喜欢云吸猫</p><span class="src">来自 7.02 托管会话</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg></div>
+      <div class="memitem reveal" style="--d:.34s"><span class="kind" style="background:var(--gold-soft);color:#8A6A24">约定</span><div><p>欠苏晚晴一本《置身事内》，见面时带给她</p><span class="src">来自 5.30 本人会话 · 12.31 过期</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg></div>
+    </div>
+  </div>
+  <div class="foot reveal" style="--d:.4s"><a class="btn btn-ghost" href="10-agents.html">暂停分身</a><a class="btn btn-primary" href="10-agents.html">保存</a></div>
+</div>
+</body>
+</html>
