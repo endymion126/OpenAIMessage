@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/auth_state.dart';
 import '../network/websocket_manager.dart';
 import '../network/websocket_dispatcher.dart';
+import '../services/foreground_service.dart';
 
 /// WebSocket 连接状态 Provider
 final wsConnectionProvider = StateNotifierProvider<WsConnectionNotifier, bool>((ref) {
@@ -50,6 +51,10 @@ class WsConnectionNotifier extends StateNotifier<bool> {
       debugPrint('🔌 设置当前用户ID: ${authState.user.id}');
     }
     
+    // 启动前台服务（保持 WebSocket 稳定）
+    await ForegroundServiceManager().startService();
+    debugPrint('🔌 前台服务已启动');
+    
     WebSocketManager.instance.connect(token: token);
     WebSocketDispatcher.instance.start();
     _started = true;
@@ -59,6 +64,11 @@ class WsConnectionNotifier extends StateNotifier<bool> {
   void _disconnect() {
     WebSocketDispatcher.instance.stop();
     WebSocketManager.instance.disconnect();
+    
+    // 停止前台服务
+    ForegroundServiceManager().stopService();
+    debugPrint('🔌 前台服务已停止');
+    
     _started = false;
     state = false;
   }
