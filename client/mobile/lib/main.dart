@@ -36,9 +36,14 @@ class AIMessageApp extends ConsumerStatefulWidget {
 }
 
 class _AIMessageAppState extends ConsumerState<AIMessageApp> {
+  final _lifecycleObserver = AppLifecycleObserver();
+  
   @override
   void initState() {
     super.initState();
+    
+    // 添加生命周期监听
+    WidgetsBinding.instance.addObserver(_lifecycleObserver);
     
     // 设置通知点击回调
     NavigationHelper.setNavigator((conversationId) {
@@ -52,6 +57,12 @@ class _AIMessageAppState extends ConsumerState<AIMessageApp> {
       final router = ref.read(routerProvider);
       router.push('/friends/requests');
     });
+  }
+  
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(_lifecycleObserver);
+    super.dispose();
   }
 
   @override

@@ -15,6 +15,7 @@ enum WsMessageType {
   readAck,
   pong,
   friendRequest, // 好友请求
+  friendAutoAccepted, // 好友自动接受（双向请求）
   unknown,
 }
 
@@ -74,6 +75,11 @@ class WebSocketDispatcher {
       if (type == WsMessageType.friendRequest) {
         _showFriendRequestNotification(event);
       }
+      
+      // 好友自动接受（双向请求）
+      if (type == WsMessageType.friendAutoAccepted) {
+        _showFriendAutoAcceptedNotification(event);
+      }
     });
     debugPrint('✅ WebSocketDispatcher 启动完成');
   }
@@ -88,12 +94,23 @@ class WebSocketDispatcher {
   void _showNotification(WsMessageEvent event) {
     final conversationId = event.conversationId;
     final senderName = event.data['sender_name'] as String? ?? '用户';
+    final senderUid = event.data['sender_uid'] as String?;
     // 从 body.content 获取消息内容
     final body = event.data['body'] as Map<String, dynamic>?;
     final content = body?['content'] as String? ?? '新消息';
     
-    debugPrint('🔔 准备显示消息通知: senderName=$senderName, content=$content');
+    debugPrint('🔔 准备显示消息通知: senderName=$senderName, senderUid=$senderUid, content=$content');
     debugPrint('🔔 消息数据: ${event.data}');
+    
+    // 过滤掉自己发送的消息（不显示通知）
+    if (senderUid != null) {
+      final currentUserId = WebSocketManager.instance.currentUserId;
+      debugPrint('🔔 当前用户ID: $currentUserId, 发送者ID: $senderUid');
+      if (currentUserId != null && senderUid == currentUserId) {
+        debugPrint('🔔 跳过自己发送的消息通知');
+        return;
+      }
+    }
     
     if (conversationId != null) {
       NotificationService().showMessageNotification(
@@ -129,6 +146,21 @@ class WebSocketDispatcher {
     }
   }
   
+  /// 显示好友自动接受通知（双向请求）
+  void _showFriendAutoAcceptedNotification(WsMessageEvent event) {
+    final friendName = event.data['friend_name'] as String? ?? '用户';
+    final requestId = event.data['request_id'] as String?;
+    
+    debugPrint('🔔 准备显示好友自动接受通知: friendName=$friendName, requestId=$requestId');
+    
+    // 显示通知
+    NotificationService().showMessageNotification(
+      conversationId: 'friend_auto_accepted_${requestId ?? DateTime.now().millisecondsSinceEpoch}',
+      title: '好友已添加',
+      body: '你与 $friendName 已成为好友',
+    );
+  }
+  
   WsMessageType _parseType(String? type) {
     switch (type) {
       case 'message':
@@ -141,6 +173,8 @@ class WebSocketDispatcher {
         return WsMessageType.pong;
       case 'friend_request':
         return WsMessageType.friendRequest;
+      case 'friend_auto_accepted':
+        return WsMessageType.friendAutoAccepted;
       default:
         return WsMessageType.unknown;
     }

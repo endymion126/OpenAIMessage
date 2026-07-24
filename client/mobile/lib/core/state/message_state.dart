@@ -111,6 +111,10 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
                 // 好友请求，在 message_state 中不处理
                 break;
           
+              case WsMessageType.friendAutoAccepted:
+                // 好友自动接受，在 message_state 中不处理
+                break;
+          
               case WsMessageType.unknown:
                 debugPrint('⚠️ 未知消息类型: ${event.data}');
                 break;

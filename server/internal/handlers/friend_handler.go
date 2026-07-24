@@ -92,6 +92,61 @@ func (h *FriendHandler) SendRequest(c *gin.Context) {
 		senderNickname = "用户"
 	}
 
+	// 检查是否是自动接受（返回的是对方请求的ID）
+	// 通过查询状态判断是否已经是好友
+	var isAccepted bool
+	err = database.Pool.QueryRow(c.Request.Context(),
+		`SELECT EXISTS(SELECT 1 FROM friendships WHERE user_id = $1 AND friend_id = $2 AND status = 'accepted')`,
+		uid, friendID,
+	).Scan(&isAccepted)
+
+	if isAccepted {
+		// 自动建立好友关系，通知双方
+		log.Printf("[Friend] Auto-accepted: user %s and friend %s are now friends", userID, friendID)
+		
+		if h.hub != nil {
+			// 查询对方的昵称
+			var friendNickname string
+			err = database.Pool.QueryRow(c.Request.Context(),
+				"SELECT nickname FROM users WHERE id = $1",
+				friendID,
+			).Scan(&friendNickname)
+			if err != nil {
+				friendNickname = "用户"
+			}
+
+			// 通知发送者（当前用户）
+			notification := map[string]interface{}{
+				"type":        "friend_auto_accepted",
+				"friend_id":   friendID.String(),
+				"friend_name": friendNickname,
+				"created_at":  time.Now().Format(time.RFC3339),
+			}
+			notificationBytes, _ := json.Marshal(notification)
+			log.Printf("[Friend] Sending friend_auto_accepted to sender %s: %s", userID, string(notificationBytes))
+			h.hub.SendToUser(userID, notificationBytes)
+
+			// 通知接收方（对方）
+			notification2 := map[string]interface{}{
+				"type":        "friend_auto_accepted",
+				"friend_id":   userID,
+				"friend_name": senderNickname,
+				"request_id":  requestID.String(), // 对方请求的ID，用于从列表移除
+				"created_at":  time.Now().Format(time.RFC3339),
+			}
+			notification2Bytes, _ := json.Marshal(notification2)
+			log.Printf("[Friend] Sending friend_auto_accepted to friend %s: %s", friendID, string(notification2Bytes))
+			h.hub.SendToUser(friendID.String(), notification2Bytes)
+		}
+
+		c.JSON(http.StatusCreated, gin.H{
+			"request_id": requestID.String(),
+			"status":     "accepted",
+			"message":    "好友已添加",
+		})
+		return
+	}
+
 	// 通过 WebSocket 实时通知接收方
 	if h.hub != nil {
 		notification := map[string]interface{}{

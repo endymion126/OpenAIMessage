@@ -40,7 +40,27 @@ class FriendNotifier extends StateNotifier<FriendListState> {
       if (event.type == WsMessageType.friendRequest) {
         debugPrint('🎉 收到好友请求: ${event.data}');
         _handleFriendRequest(event.data);
+      } else if (event.type == WsMessageType.friendAutoAccepted) {
+        debugPrint('🎉 收到好友自动接受通知: ${event.data}');
+        _handleFriendAutoAccepted(event.data);
       }
+    });
+  }
+  
+  /// 处理好友自动接受（双向请求）
+  void _handleFriendAutoAccepted(Map<String, dynamic> data) {
+    debugPrint('🎉 处理好友自动接受: $data');
+    
+    // 重新加载好友申请列表（确保数据一致）
+    debugPrint('🎉 准备调用 loadRequests()');
+    loadRequests().then((_) {
+      debugPrint('🎉 loadRequests() 完成');
+    });
+    
+    // 刷新好友列表
+    debugPrint('🎉 准备调用 loadFriends()');
+    loadFriends().then((_) {
+      debugPrint('🎉 loadFriends() 完成');
     });
   }
   
@@ -88,14 +108,18 @@ class FriendNotifier extends StateNotifier<FriendListState> {
 
   /// 加载好友申请列表
   Future<void> loadRequests() async {
+    debugPrint('📥 开始加载好友申请列表');
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _apiClient.get('/v1/friends/requests');
-      final requests = (response.data['requests'] as List)
-          .map((json) => FriendRequest.fromJson(json))
-          .toList();
+      debugPrint('📥 好友申请列表响应: ${response.data}');
+      final requests = (response.data['requests'] as List?)
+          ?.map((json) => FriendRequest.fromJson(json))
+          .toList() ?? [];
+      debugPrint('📥 解析后的好友申请列表: ${requests.length} 条');
       state = state.copyWith(requests: requests, isLoading: false);
     } catch (e) {
+      debugPrint('❌ 加载好友申请列表失败: $e');
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -106,7 +130,8 @@ class FriendNotifier extends StateNotifier<FriendListState> {
       '/v1/friends/search',
       queryParameters: {'q': query},
     );
-    return List<Map<String, dynamic>>.from(response.data['users']);
+    final users = response.data['users'] as List?;
+    return users?.map((e) => Map<String, dynamic>.from(e)).toList() ?? [];
   }
 
   /// 发送好友申请

@@ -1,7 +1,7 @@
 /// WebSocket Provider
 /// 
 /// 全局 WebSocket 管理器，在应用启动时自动连接
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/auth_state.dart';
@@ -41,7 +41,15 @@ class WsConnectionNotifier extends StateNotifier<bool> {
   Future<void> _connect(String token) async {
     if (_started) return;
     
-    print('🔌 WebSocket 开始连接，token: ${token.substring(0, 20)}...');
+    debugPrint('🔌 WebSocket 开始连接，token: ${token.substring(0, 20)}...');
+    
+    // 设置当前用户ID（从 auth state 获取）
+    final authState = _ref.read(authStateProvider);
+    if (authState is AuthAuthenticated) {
+      WebSocketManager.instance.currentUserId = authState.user.id;
+      debugPrint('🔌 设置当前用户ID: ${authState.user.id}');
+    }
+    
     WebSocketManager.instance.connect(token: token);
     WebSocketDispatcher.instance.start();
     _started = true;
@@ -53,5 +61,23 @@ class WsConnectionNotifier extends StateNotifier<bool> {
     WebSocketManager.instance.disconnect();
     _started = false;
     state = false;
+  }
+}
+
+/// App 生命周期监听器
+class AppLifecycleObserver extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('🔔 App 生命周期变化: $state');
+    
+    if (state == AppLifecycleState.paused) {
+      // App 进入后台
+      WebSocketDispatcher.instance.isInBackground = true;
+      debugPrint('🔔 App 进入后台，设置 isInBackground = true');
+    } else if (state == AppLifecycleState.resumed) {
+      // App 回到前台
+      WebSocketDispatcher.instance.isInBackground = false;
+      debugPrint('🔔 App 回到前台，设置 isInBackground = false');
+    }
   }
 }

@@ -128,6 +128,10 @@ class NotificationService {
     if (payload.startsWith('friend_request_')) {
       debugPrint('👆 跳转到好友请求页面');
       NavigationHelper.navigateToFriendRequests?.call();
+    } else if (payload.startsWith('friend_auto_accepted_')) {
+      // 好友自动接受，跳转到好友列表
+      debugPrint('👆 跳转到好友列表');
+      NavigationHelper.navigateToFriendRequests?.call();
     } else {
       // 跳转到会话页面
       debugPrint('👆 跳转到会话: $payload');

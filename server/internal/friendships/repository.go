@@ -112,6 +112,16 @@ func SendFriendRequest(ctx context.Context, userID, friendID uuid.UUID, message 
 		}
 		defer tx.Rollback(ctx)
 
+		// 获取对方的请求ID
+		var reverseRequestID uuid.UUID
+		err = tx.QueryRow(ctx,
+			`SELECT id FROM friendships WHERE user_id = $1 AND friend_id = $2 AND status = 'pending'`,
+			friendID, userID,
+		).Scan(&reverseRequestID)
+		if err != nil {
+			return uuid.Nil, err
+		}
+
 		// 更新对方的申请为已接受
 		_, err = tx.Exec(ctx,
 			`UPDATE friendships SET status = 'accepted', updated_at = $1 WHERE user_id = $2 AND friend_id = $3`,
@@ -134,7 +144,8 @@ func SendFriendRequest(ctx context.Context, userID, friendID uuid.UUID, message 
 			return uuid.Nil, err
 		}
 
-		return requestID, nil
+		// 返回特殊标记，表示自动接受
+		return reverseRequestID, nil
 	}
 
 	// 创建好友申请
@@ -166,7 +177,8 @@ func ListFriendRequests(ctx context.Context, userID uuid.UUID) ([]map[string]int
 	}
 	defer rows.Close()
 
-	var requests []map[string]interface{}
+	// 初始化为空数组，避免返回 null
+	requests := make([]map[string]interface{}, 0)
 	for rows.Next() {
 		var (
 			id        uuid.UUID

@@ -23,6 +23,7 @@ class WebSocketManager {
   Timer? _heartbeatTimer;
   Timer? _reconnectTimer;
   String? _savedToken; // 保存 token 用于重连
+  String? _currentUserId; // 当前用户ID
   
   final _statusController = StreamController<ConnectionStatus>.broadcast();
   final _messageController = StreamController<Map<String, dynamic>>.broadcast();
@@ -48,6 +49,12 @@ class WebSocketManager {
   
   /// 当前状态
   ConnectionStatus get status => _status;
+  
+  /// 当前用户ID
+  String? get currentUserId => _currentUserId;
+  
+  /// 设置当前用户ID
+  set currentUserId(String? id) => _currentUserId = id;
   
   /// 连接WebSocket
   Future<void> connect({String? token}) async {
