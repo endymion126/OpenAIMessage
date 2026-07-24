@@ -1,144 +1,65 @@
-/// API 客户端
-/// 
-/// 基于 Dio 的 HTTP 客户端
-/// 支持认证、拦截器、错误处理
-
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-class ApiClient {
-  static ApiClient? _instance;
-  static Dio? _dio;
+import '../services/token_service.dart';
+
+/// API 客户端 Provider
+final apiClientProvider = Provider<Dio>((ref) {
+  // 优先使用环境变量，其次使用编译时常量，最后使用默认值
+  final baseUrl = dotenv.env['API_BASE_URL'] ?? 
+      const String.fromEnvironment(
+        'API_BASE_URL',
+        defaultValue: 'http://192.168.1.13:8080',
+      );
   
-  ApiClient._();
+  print('API Base URL: $baseUrl'); // 调试用
   
-  static ApiClient get instance {
-    _instance ??= ApiClient._();
-    return _instance!;
-  }
-  
-  Dio get dio {
-    _dio ??= _createDio();
-    return _dio!;
-  }
-  
-  Dio _createDio() {
-    final dio = Dio(BaseOptions(
-      baseUrl: _getBaseUrl(),
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 30),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-    ));
-    
-    // 添加拦截器
-    dio.interceptors.addAll([
-      // 认证拦截器
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          // 从安全存储获取token
-          // final token = await SecureStorage.getToken();
-          // if (token != null) {
-          //   options.headers['Authorization'] = 'Bearer $token';
-          // }
-          return handler.next(options);
-        },
-        onError: (error, handler) async {
-          // 401自动刷新token
-          if (error.response?.statusCode == 401) {
-            // TODO: 刷新token逻辑
-          }
-          return handler.next(error);
-        },
-      ),
+  final dio = Dio(BaseOptions(
+    baseUrl: baseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 30),
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  ));
+
+  // 获取 token service
+  final tokenService = ref.read(tokenServiceProvider);
+
+  // 添加拦截器
+  dio.interceptors.add(InterceptorsWrapper(
+    onRequest: (options, handler) async {
+      print('Request: ${options.method} ${options.uri}'); // 调试日志
       
-      // 日志拦截器 (仅开发环境)
-      if (kDebugMode)
-        LogInterceptor(
-          request: true,
-          requestHeader: true,
-          requestBody: true,
-          responseHeader: false,
-          responseBody: true,
-          error: true,
-        ),
-    ]);
-    
-    return dio;
-  }
-  
-  String _getBaseUrl() {
-    // 根据编译环境选择API地址
-    const baseUrl = String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://localhost:8080',
-    );
-    return baseUrl;
-  }
-}
+      // 从 TokenService 获取 token
+      final token = await tokenService.getAccessToken();
+      
+      // 如果有 token，添加 Authorization header
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+        print('Added Authorization header: Bearer ${token.substring(0, 20)}...'); // 调试日志
+      } else {
+        print('No auth token available'); // 调试日志
+      }
+      
+      return handler.next(options);
+    },
+    onError: (error, handler) {
+      print('Error: ${error.message}'); // 调试日志
+      print('Error response: ${error.response?.statusCode} - ${error.response?.data}'); // 详细错误日志
+      // 统一错误处理
+      if (error.response?.statusCode == 401) {
+        // Token 过期，刷新或跳转登录
+        print('Token expired or invalid, need to refresh or re-login');
+      }
+      return handler.next(error);
+    },
+    onResponse: (response, handler) {
+      print('Response: ${response.statusCode} ${response.requestOptions.uri}'); // 调试日志
+      return handler.next(response);
+    },
+  ));
 
-/// API 响应包装
-class ApiResponse<T> {
-  final T? data;
-  final int? code;
-  final String? message;
-  final bool success;
-  
-  ApiResponse({
-    this.data,
-    this.code,
-    this.message,
-    required this.success,
-  });
-  
-  factory ApiResponse.success(T data) => ApiResponse(
-    data: data,
-    success: true,
-  );
-  
-  factory ApiResponse.error(String message, {int? code}) => ApiResponse(
-    message: message,
-    code: code,
-    success: false,
-  );
-}
-
-/// API 端点
-class ApiEndpoints {
-  ApiEndpoints._();
-  
-  // 认证
-  static const String authSendCode = '/v1/auth/send-code';
-  static const String authLogin = '/v1/auth/login';
-  static const String authRegister = '/v1/auth/register';
-  static const String authRefresh = '/v1/auth/refresh';
-  
-  // 用户
-  static const String userMe = '/v1/users/me';
-  static const String userUpdate = '/v1/users/me';
-  
-  // 会话
-  static const String conversations = '/v1/conversations';
-  static String conversation(String id) => '/v1/conversations/$id';
-  
-  // 消息
-  static String messages(String convId) => '/v1/conversations/$convId/messages';
-  
-  // 分身
-  static const String agents = '/v1/agents';
-  static String agent(String id) => '/v1/agents/$id';
-  static String agentHosting(String id) => '/v1/agents/$id/hosting-rules';
-  
-  // 供应商
-  static const String providers = '/v1/providers';
-  static String providerKey(String id) => '/v1/providers/$id/keys';
-  
-  // 轻友圈
-  static const String moments = '/v1/moments';
-  static String momentDrafts = '/v1/moments/drafts';
-  
-  // 用量
-  static const String usage = '/v1/usage/summary';
-}
+  return dio;
+});

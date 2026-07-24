@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// 登录页面
+import '../../../core/state/auth_state.dart';
+import '../../../core/network/auth_repository.dart';
+import '../../../shared/widgets/components.dart';
+
+/// 登录页面（验证码输入）
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
   
@@ -10,185 +15,217 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _phoneController = TextEditingController();
   final _codeController = TextEditingController();
-  bool _codeSent = false;
+  bool _isLoading = false;
+  bool _isResending = false;
   int _countdown = 0;
+  // 开发模式验证码（仅在开发环境使用）
+  // ignore: unused_field
+  String? _devCode;
+  
+  // 从路由参数获取手机号
+  String? _phone;
+  
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 从路由参数获取手机号
+    final uri = GoRouterState.of(context).uri;
+    _phone = uri.queryParameters['phone'];
+    
+    // 尝试从参数获取 dev_code
+    final devCode = uri.queryParameters['dev_code'];
+    if (devCode != null) {
+      _devCode = devCode;
+    }
+  }
   
   @override
   void dispose() {
-    _phoneController.dispose();
     _codeController.dispose();
     super.dispose();
   }
   
   @override
   Widget build(BuildContext context) {
+    final uri = GoRouterState.of(context).uri;
+    final phone = uri.queryParameters['phone'] ?? _phone ?? '';
+    final devCode = uri.queryParameters['dev_code'];
+    
     return Scaffold(
+      backgroundColor: AppColors.paper,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.warmInk),
+          onPressed: () => context.go('/welcome'),
+        ),
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 60),
+              const SizedBox(height: 20),
               
-              // Logo
-              Center(
-                child: Container(
-                  width: 80,
-                  height: 80,
+              // 标题
+              const Text(
+                '输入验证码',
+                style: TextStyle(
+                  fontFamily: 'NotoSerifSC',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.warmInk,
+                ),
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // 副标题
+              Text(
+                '验证码已发送至 +86 $phone',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: AppColors.ink2,
+                ),
+              ),
+              
+              // 开发模式提示
+              if (devCode != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFD4944A), Color(0xFFE8A050)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(
-                    Icons.smart_toy,
-                    color: Colors.white,
-                    size: 40,
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 16),
-              
-              const Center(
-                child: Text(
-                  'AIMessage',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 8),
-              
-              Center(
-                child: Text(
-                  '你好好生活，分身好好聊天',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 48),
-              
-              // 手机号输入
-              TextField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: '手机号',
-                  hintText: '请输入手机号',
-                  prefixText: '+86 ',
-                  border: OutlineInputBorder(
+                    color: AppColors.goldSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline, color: AppColors.amber, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '开发模式：验证码是 $devCode',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.warmInk,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              
+              const SizedBox(height: 40),
+              
+              // 验证码输入
+              Container(
+                padding: const EdgeInsets.fromLTRB(22, 6, 22, 6),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  border: Border.all(color: AppColors.line),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: TextField(
+                  controller: _codeController,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  style: const TextStyle(
+                    fontFamily: 'Fraunces',
+                    fontSize: 24,
+                    letterSpacing: 8,
+                    color: AppColors.warmInk,
+                  ),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: '000000',
+                    hintStyle: TextStyle(
+                      color: AppColors.ink3,
+                      letterSpacing: 8,
+                    ),
+                    counterText: '',
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               
-              // 验证码输入
+              // 重新发送
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: _codeController,
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      decoration: InputDecoration(
-                        labelText: '验证码',
-                        hintText: '6位验证码',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        counterText: '',
-                      ),
+                  Text(
+                    '没收到验证码？',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.ink3,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _countdown > 0 ? null : _sendCode,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey[200],
-                        foregroundColor: Colors.black87,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 8),
+                  _countdown > 0
+                      ? Text(
+                          '${_countdown}s 后重新发送',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.ink3,
+                          ),
+                        )
+                      : TextButton(
+                          onPressed: _isResending ? null : _resendCode,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 0),
+                          ),
+                          child: _isResending
+                              ? const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text(
+                                  '重新发送',
+                                  style: TextStyle(fontSize: 13),
+                                ),
                         ),
-                      ),
-                      child: Text(
-                        _countdown > 0 ? '${_countdown}s' : '获取验证码',
-                      ),
-                    ),
-                  ),
                 ],
               ),
               
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
               
               // 登录按钮
-              ElevatedButton(
-                onPressed: _login,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  '登录',
-                  style: TextStyle(fontSize: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _login,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text('登录'),
                 ),
               ),
               
               const Spacer(),
               
-              // 底部协议
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '登录即表示同意',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+              // 底部提示
+              Center(
+                child: Text(
+                  'AI 生成内容均带印章标识',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.ink3,
                   ),
-                  TextButton(
-                    onPressed: () {},
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 0),
-                    ),
-                    child: const Text(
-                      '用户协议',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  Text(
-                    '和',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                  ),
-                  TextButton(
-                    onPressed: () {},
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 0),
-                    ),
-                    child: const Text(
-                      '隐私政策',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -197,21 +234,54 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
   
-  void _sendCode() {
-    if (_phoneController.text.length != 11) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请输入正确的手机号')),
-      );
-      return;
+  /// 重新发送验证码
+  Future<void> _resendCode() async {
+    if (_phone == null) return;
+    
+    setState(() => _isResending = true);
+    
+    try {
+      final authRepo = ref.read(authRepositoryProvider);
+      final result = await authRepo.sendCode(phone: _phone!, purpose: 'login');
+      
+      if (!mounted) return;
+      
+      if (result.success) {
+        // 开始倒计时
+        setState(() => _countdown = 60);
+        _startCountdown();
+        
+        // 显示开发验证码
+        if (result.devCode != null) {
+          setState(() => _devCode = result.devCode);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('验证码已发送，开发模式验证码: ${result.devCode}')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('验证码已重新发送')),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.message ?? '发送失败')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('发送失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isResending = false);
+      }
     }
-    
-    // TODO: 调用API发送验证码
-    setState(() {
-      _codeSent = true;
-      _countdown = 60;
-    });
-    
-    // 倒计时
+  }
+  
+  /// 开始倒计时
+  void _startCountdown() {
     Future.doWhile(() async {
       await Future.delayed(const Duration(seconds: 1));
       if (!mounted) return false;
@@ -222,23 +292,69 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     });
   }
   
-  void _login() {
-    if (_phoneController.text.length != 11) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请输入正确的手机号')),
-      );
-      return;
-    }
-    
-    if (_codeController.text.length != 6) {
+  /// 登录
+  Future<void> _login() async {
+    final code = _codeController.text.trim();
+    if (code.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('请输入6位验证码')),
       );
       return;
     }
     
-    // TODO: 调用API登录
-    // 登录成功后跳转到首页
-    // context.go('/home');
+    if (_phone == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('手机号丢失，请返回重试')),
+      );
+      return;
+    }
+    
+    setState(() => _isLoading = true);
+    
+    try {
+      // 调用登录 API
+      await ref.read(authStateProvider.notifier).login(
+        phone: _phone!,
+        code: code,
+      );
+      
+      // 检查登录状态
+      final authState = ref.read(authStateProvider);
+      print('📱 登录后状态: ${authState.runtimeType}');
+      
+      // 登录成功后，手动跳转到创建分身页面
+      // 因为路由重定向可能不会立即触发
+      if (authState is AuthAuthenticated) {
+        print('✅ 登录成功，准备跳转到 /create-agent');
+        if (mounted) {
+          print('🚀 执行跳转: context.go("/create-agent")');
+          context.go('/create-agent');
+        }
+      } else if (authState is AuthError) {
+        // 登录失败
+        print('❌ 登录失败: ${authState.message}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(authState.message)),
+          );
+        }
+      } else if (authState is AuthLoading) {
+        print('⏳ 状态仍为加载中');
+      } else {
+        print('⚠️ 未知状态: ${authState.runtimeType}');
+      }
+    } catch (e, stackTrace) {
+      print('❌ 登录异常: $e');
+      print('Stack trace: $stackTrace');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('登录失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 }

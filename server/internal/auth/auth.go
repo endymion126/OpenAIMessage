@@ -135,7 +135,7 @@ func formatCode(code int) string {
 	// Format as 6-digit string
 	result := ""
 	for i := 0; i < 6; i++ {
-		result = string('0'+code%10) + result
+		result = string(rune('0'+code%10)) + result
 		code /= 10
 	}
 	return result

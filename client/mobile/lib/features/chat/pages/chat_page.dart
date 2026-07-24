@@ -1,115 +1,420 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class ChatPage extends StatelessWidget {
+import '../../../shared/widgets/components.dart';
+import '../../../shared/theme/app_theme.dart' hide AppColors;
+import '../../../core/state/message_state.dart';
+import '../../../core/state/conversation_state.dart';
+import '../../../core/state/auth_state.dart';
+import '../../../core/models/message.dart';
+import '../widgets/message_bubble.dart';
+
+/// 聊天页面
+class ChatPage extends ConsumerStatefulWidget {
   final String conversationId;
   
   const ChatPage({super.key, required this.conversationId});
-  
+
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('聊天'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: 5,
-              itemBuilder: (context, index) {
-                return _buildMessageBubble(index);
-              },
-            ),
-          ),
-          _buildInputArea(),
-        ],
-      ),
-    );
+  ConsumerState<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver {
+  final _messageController = TextEditingController();
+  final _scrollController = ScrollController();
+  bool _isLoadingMore = false;
+  bool _initialScrollDone = false;
+  double _lastKeyboardHeight = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setupScrollListener();
+    
+    // 设置新消息回调（收到新消息时滚动到底部）
+    Future.microtask(() {
+      ref.read(messagesProvider(widget.conversationId).notifier).onNewMessage = (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _scrollToBottom();
+        });
+      };
+    });
+    
+    // 标记已读并清除未读计数
+    Future.microtask(() async {
+      final messages = ref.read(messagesProvider(widget.conversationId)).value;
+      if (messages != null && messages.isNotEmpty) {
+        final lastSeq = messages.last.seq;
+        // 发送已读回执到服务器
+        ref.read(messagesProvider(widget.conversationId).notifier).markAsRead(lastSeq);
+        // 清除本地会话列表的未读计数
+        ref.read(conversationListProvider.notifier).clearUnread(widget.conversationId);
+      }
+    });
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    // 键盘高度变化时滚动到底部
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    if (keyboardHeight > 0 && keyboardHeight != _lastKeyboardHeight) {
+      _lastKeyboardHeight = keyboardHeight;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollToBottom();
+      });
+    }
   }
   
-  Widget _buildMessageBubble(int index) {
-    final isMe = index % 2 == 0;
-    
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        constraints: const BoxConstraints(maxWidth: 280),
-        decoration: BoxDecoration(
-          color: isMe 
-              ? const Color(0xFFD4944A).withOpacity(0.1)
-              : Colors.grey[200],
-          borderRadius: BorderRadius.circular(16),
-        ),
+  /// 滚动到底部
+  void _scrollToBottom() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+  
+  /// 首次进入时滚动到底部
+  void _scrollToBottomImmediate() {
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    }
+  }
+
+  void _setupScrollListener() {
+    _scrollController.addListener(() {
+      // 滚动到顶部时加载更多历史消息
+      if (_scrollController.position.pixels <= 100) {
+        if (!_isLoadingMore) {
+          _loadMoreMessages();
+        }
+      }
+    });
+  }
+
+  Future<void> _loadMoreMessages() async {
+    _isLoadingMore = true;
+    await ref.read(messagesProvider(widget.conversationId).notifier).loadMore();
+    _isLoadingMore = false;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messagesAsync = ref.watch(messagesProvider(widget.conversationId));
+    final authState = ref.watch(authStateProvider);
+    final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+
+    // 消息加载完成后滚动到底部
+    messagesAsync.whenData((messages) {
+      if (messages.isNotEmpty && !_initialScrollDone) {
+        _initialScrollDone = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _scrollToBottomImmediate();
+        });
+      }
+    });
+
+    return Scaffold(
+      backgroundColor: AppColors.paper,
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('这是一条测试消息 $index'),
-            if (!isMe && index == 1)
-              Container(
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD4944A),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: const Text(
-                  '分身代发',
-                  style: TextStyle(color: Colors.white, fontSize: 10),
-                ),
+            _buildNavbar(context),
+            Expanded(
+              child: messagesAsync.when(
+                data: (messages) => _buildMessageList(messages, currentUserId),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, stack) => Center(child: Text('Error: $err')),
               ),
+            ),
+            _buildTopicBar(),
+            _buildInputBar(),
           ],
         ),
       ),
     );
   }
-  
-  Widget _buildInputArea() {
+
+  Widget _buildNavbar(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        border: Border(top: BorderSide(color: Colors.grey[300]!)),
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.line, width: 1)),
       ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () {},
+          GestureDetector(
+            onTap: () {
+              print('🔙 返回按钮被点击');
+              // 使用 GoRouter 返回上一页
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                print('⚠️ 无法pop，使用GoRouter返回首页');
+                context.go('/home');
+              }
+            },
+            child: const Icon(Icons.chevron_left, color: AppColors.warmInk, size: 24),
           ),
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: '输入消息...',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-              ),
+          const SizedBox(width: 9),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('聊天', style: TextStyle(
+                  fontFamily: 'NotoSerifSC',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: AppColors.warmInk,
+                )),
+                SizedBox(height: 2),
+                Text('本人模式中', style: TextStyle(fontSize: 12, color: AppColors.ink3)),
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.send),
-            color: const Color(0xFFD4944A),
-            onPressed: () {},
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.amber.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text('开启托管', style: TextStyle(
+              fontSize: 12,
+              color: AppColors.amber,
+              fontWeight: FontWeight.w500,
+            )),
+          ),
+          const SizedBox(width: 9),
+          const Icon(Icons.more_horiz, color: AppColors.warmInk, size: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessageList(List<Message> messages, String? currentUserId) {
+    if (messages.isEmpty) {
+      return const Center(child: Text('暂无消息', style: TextStyle(color: AppColors.ink3)));
+    }
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(), // 点击收起键盘
+      child: ListView.builder(
+        controller: _scrollController,
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+        itemCount: messages.length + (_isLoadingMore ? 1 : 0),
+      itemBuilder: (context, index) {
+        // 加载更多指示器
+        if (index == messages.length) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(8.0),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
+        }
+
+        final msg = messages[index];
+        
+        return MessageBubble(
+          message: msg,
+          currentUserId: currentUserId,
+          onRetry: msg.status == MessageStatus.failed 
+              ? () => _retryMessage(msg) 
+              : null,
+          onLongPress: () => _showMessageOptions(context, msg),
+        );
+      },
+      ),
+    );
+  }
+
+  void _retryMessage(Message msg) {
+    // 重新发送消息
+    ref.read(messagesProvider(widget.conversationId).notifier).retryMessage(msg.id);
+  }
+
+  void _showMessageOptions(BuildContext context, Message msg) {
+    final authState = ref.read(authStateProvider);
+    final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+    
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.copy),
+              title: const Text('复制'),
+              onTap: () {
+                Navigator.pop(context);
+                // 复制到剪贴板
+              },
+            ),
+            if (msg.isMe(currentUserId) && DateTime.now().difference(msg.createdAt).inMinutes < 2)
+              ListTile(
+                leading: const Icon(Icons.undo, color: AppColors.cinnabar),
+                title: const Text('撤回', style: TextStyle(color: AppColors.cinnabar)),
+                onTap: () {
+                  Navigator.pop(context);
+                  _recallMessage(msg);
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: AppColors.cinnabar),
+              title: const Text('删除', style: TextStyle(color: AppColors.cinnabar)),
+              onTap: () {
+                Navigator.pop(context);
+                _deleteMessage(msg);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _recallMessage(Message msg) {
+    ref.read(messagesProvider(widget.conversationId).notifier).recallMessage(msg.id);
+  }
+
+  void _deleteMessage(Message msg) {
+    ref.read(messagesProvider(widget.conversationId).notifier).deleteMessage(msg.id);
+  }
+
+  Widget _buildTopicBar() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      decoration: const BoxDecoration(
+        color: AppColors.paper2,
+        border: Border(top: BorderSide(color: AppColors.line, width: 1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AISeal.gold(size: 18, text: '题'),
+              const SizedBox(width: 7),
+              const Text('话题灵感', style: TextStyle(
+                fontSize: 11.5,
+                color: AppColors.gold,
+                fontWeight: FontWeight.w500,
+              )),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 60,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                TopicCard(title: '周末计划', subtitle: '聊聊周末做什么', onTap: () {}),
+                const SizedBox(width: 8),
+                TopicCard(title: '最近趣事', subtitle: '分享生活中的趣事', onTap: () {}),
+              ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildInputBar() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 26),
+      decoration: const BoxDecoration(color: AppColors.paper2),
+      child: Row(
+        children: [
+          _buildRoundButton(Icons.mic),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _messageController,
+              decoration: InputDecoration(
+                hintText: '说点什么…',
+                filled: true,
+                fillColor: AppColors.card,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: const BorderSide(color: AppColors.line),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          _buildRoundButton(Icons.emoji_emotions_outlined),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: _sendMessage,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.cinnabar, AppColors.persimmon],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(Icons.send, color: Color(0xFFFFF8F0), size: 17),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundButton(IconData icon) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Icon(icon, color: AppColors.warmInk, size: 19),
+    );
+  }
+
+  void _sendMessage() {
+      final content = _messageController.text.trim();
+      if (content.isEmpty) return;
+
+      final authState = ref.read(authStateProvider);
+      final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+    
+      ref.read(messagesProvider(widget.conversationId).notifier).sendMessage(content, currentUserId);
+      _messageController.clear();
+    
+    // 滚动到底部
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
   }
 }

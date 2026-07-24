@@ -1,225 +1,528 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-/// 消息首页
+import '../../../shared/widgets/components.dart';
+import '../../../core/state/auth_state.dart';
+import '../../../core/state/conversation_state.dart';
+import '../../../core/models/conversation.dart';
+
+/// 会话列表页面
+/// 设计稿：04-home.html
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
-  
+
   @override
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  bool _isSearching = false;
+  final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // 加载会话列表
+    Future.microtask(() {
+      ref.read(conversationListProvider.notifier).load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final conversationState = ref.watch(conversationListProvider);
+    final authState = ref.watch(authStateProvider);
+    final user = authState is AuthAuthenticated ? authState.user : null;
+    
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('消息'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              // TODO: 搜索
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () {
-              // TODO: 新建会话
-            },
-          ),
-        ],
-      ),
-      body: _buildBody(),
-    );
-  }
-  
-  Widget _buildBody() {
-    // TODO: 从provider获取会话列表
-    final conversations = <Map<String, dynamic>>[
-      {
-        'id': 'c_1',
-        'name': '沈知遥',
-        'avatar': '遥',
-        'last_message': '好的，明天见！',
-        'time': '21:30',
-        'unread': 0,
-        'hosted': true,
-        'agent_name': '商务分身',
-      },
-      {
-        'id': 'c_2',
-        'name': '林小满',
-        'avatar': '满',
-        'last_message': '周末露营去哪里？',
-        'time': '18:45',
-        'unread': 3,
-        'hosted': false,
-      },
-      {
-        'id': 'c_3',
-        'name': '周末露营小分队',
-        'avatar': '群',
-        'last_message': '[图片]',
-        'time': '昨天',
-        'unread': 12,
-        'hosted': true,
-        'agent_name': '兴趣分身',
-      },
-    ];
-    
-    if (conversations.isEmpty) {
-      return _buildEmptyState();
-    }
-    
-    return ListView.builder(
-      itemCount: conversations.length + 1, // +1 for AI status card
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return _buildAIStatusCard();
-        }
-        final conv = conversations[index - 1];
-        return _buildConversationItem(conv);
-      },
-    );
-  }
-  
-  Widget _buildAIStatusCard() {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFD4944A), Color(0xFFE8A050)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+      backgroundColor: const Color(0xFFFDF8F3),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 顶部栏
+            _buildHeader(user),
+            
+            // 搜索框
+            _isSearching ? _buildSearchInput() : _buildSearchBar(),
+            
+            // 会话列表
+            Expanded(
+              child: _buildConversationList(conversationState),
+            ),
+          ],
         ),
-        borderRadius: BorderRadius.circular(16),
       ),
+    );
+  }
+
+  Widget _buildHeader(user) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
       child: Row(
         children: [
+          // 用户头像
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFFE88B6B),
+              borderRadius: BorderRadius.circular(22),
             ),
-            child: const Icon(
-              Icons.smart_toy,
-              color: Colors.white,
-              size: 28,
+            child: Center(
+              child: Text(
+                user?.nickname?.isNotEmpty == true ? user!.nickname![0] : '我',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
+          // 标题
           const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '分身工作中',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '托管 5 个会话 · 今日代聊 27 条',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+            child: Text(
+              '消息',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D2D2D),
+              ),
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20),
+          // 右侧按钮
+          IconButton(
+            icon: const Icon(Icons.search, color: Color(0xFF666666)),
+            onPressed: () {
+              setState(() {
+                _isSearching = true;
+              });
+            },
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF666666)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: const Text(
-              '管理',
-              style: TextStyle(color: Colors.white, fontSize: 12),
-            ),
+            color: Colors.white,
+            elevation: 4,
+            shadowColor: Colors.black.withOpacity(0.1),
+            offset: const Offset(-12, 50),
+            onSelected: (value) {
+              switch (value) {
+                case 'add_friend':
+                  context.push('/friends/add');
+                  break;
+                case 'create_group':
+                  // TODO: 创建群聊
+                  break;
+                case 'contacts':
+                  context.push('/friends');
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'add_friend',
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5E6D8),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.person_add, size: 20, color: Color(0xFFD4944A)),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      '添加好友',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF2D2D2D)),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'create_group',
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F0F8),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.group_add, size: 20, color: Color(0xFF6B8EE8)),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      '创建群聊',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF2D2D2D)),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'contacts',
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F5E8),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.contacts, size: 20, color: Color(0xFF8BC36B)),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      '通讯录',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF2D2D2D)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-  
-  Widget _buildConversationItem(Map<String, dynamic> conv) {
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: conv['hosted'] == true 
-            ? const Color(0xFFD4944A) 
-            : const Color(0xFFE88B6B),
-        child: Text(
-          conv['avatar'],
-          style: const TextStyle(color: Colors.white),
+
+  Widget _buildSearchBar() {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _isSearching = true;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFE5E5E5)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.search, color: Color(0xFF999999), size: 20),
+            const SizedBox(width: 8),
+            Text(
+              '搜索',
+              style: TextStyle(
+                color: const Color(0xFF999999),
+                fontSize: 15,
+              ),
+            ),
+          ],
         ),
       ),
-      title: Row(
-        children: [
-          Text(conv['name']),
-          if (conv['hosted'] == true)
-            Container(
-              margin: const EdgeInsets.only(left: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4944A).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                conv['agent_name'],
-                style: const TextStyle(
-                  color: Color(0xFFD4944A),
-                  fontSize: 10,
-                ),
-              ),
-            ),
-        ],
-      ),
-      subtitle: Text(
-        conv['last_message'],
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            conv['time'],
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
-          ),
-          if (conv['unread'] > 0)
-            Container(
-              margin: const EdgeInsets.only(top: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4483A),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${conv['unread']}',
-                style: const TextStyle(color: Colors.white, fontSize: 10),
-              ),
-            ),
-        ],
-      ),
-      onTap: () {
-        // context.go('/chat/${conv['id']}');
-      },
     );
   }
   
+  Widget _buildSearchInput() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.only(left: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFE88B6B).withOpacity(0.15),
+            blurRadius: 8,
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.search, color: Color(0xFF999999), size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              autofocus: true,
+              cursorColor: const Color(0xFFE88B6B),
+              decoration: InputDecoration(
+                hintText: '搜索聊天',
+                hintStyle: const TextStyle(color: Color(0xFF999999), fontSize: 15),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                isDense: true,
+              ),
+              style: const TextStyle(fontSize: 15, color: Color(0xFF2D2D2D)),
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+            ),
+          ),
+          if (_searchQuery.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                _searchController.clear();
+                setState(() {
+                  _searchQuery = '';
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                child: const Icon(Icons.close, color: Color(0xFF999999), size: 18),
+              ),
+            ),
+          GestureDetector(
+            onTap: () {
+              _searchController.clear();
+              _searchFocusNode.unfocus();
+              setState(() {
+                _isSearching = false;
+                _searchQuery = '';
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.only(left: 8, right: 16),
+              child: const Text(
+                '取消',
+                style: TextStyle(color: Color(0xFFE88B6B), fontSize: 15, fontWeight: FontWeight.w500),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConversationList(ConversationListState state) {
+    if (state.isLoading && state.conversations.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+    
+    // 搜索过滤
+    final conversations = _searchQuery.isEmpty
+        ? state.conversations
+        : state.conversations.where((c) {
+            final query = _searchQuery.toLowerCase();
+            return c.displayName.toLowerCase().contains(query) ||
+                   (c.lastMessage?.toLowerCase().contains(query) ?? false);
+          }).toList();
+
+    if (conversations.isEmpty) {
+      return _searchQuery.isEmpty 
+          ? _buildEmptyState() 
+          : _buildNoSearchResult();
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(conversationListProvider.notifier).refresh(),
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: conversations.length,
+        itemBuilder: (context, index) {
+          final conversation = conversations[index];
+          return _buildConversationItem(conversation);
+        },
+      ),
+    );
+  }
+  
+  Widget _buildNoSearchResult() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.search_off,
+            size: 64,
+            color: const Color(0xFFCCCCCC),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '未找到相关聊天',
+            style: TextStyle(
+              fontSize: 16,
+              color: const Color(0xFF999999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConversationItem(Conversation conversation) {
+    final lastMessageTime = conversation.lastMessageTime != null
+        ? DateFormat('HH:mm').format(conversation.lastMessageTime!)
+        : '';
+
+    return GestureDetector(
+      onTap: () {
+        context.push('/chat/${conversation.id}');
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            // 头像
+            Stack(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: _getAvatarColor(conversation.id),
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: Center(
+                    child: Text(
+                      conversation.displayName.isNotEmpty ? conversation.displayName[0] : '群',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                // 托管标识
+                if (conversation.isHosted)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE88B6B),
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: const Icon(
+                        Icons.smart_toy,
+                        size: 10,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            // 消息内容
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          conversation.displayName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2D2D2D),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (conversation.isHosted && conversation.hostingAgentName != null)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF5E6D8),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            conversation.hostingAgentName!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFFD4944A),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    conversation.lastMessage ?? '',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: const Color(0xFF999999),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // 时间和未读数
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  lastMessageTime,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF999999),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (conversation.unreadCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE88B6B),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      conversation.unreadCount > 99 ? '99+' : '${conversation.unreadCount}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyState() {
     return Center(
       child: Column(
@@ -228,18 +531,30 @@ class _HomePageState extends ConsumerState<HomePage> {
           Icon(
             Icons.chat_bubble_outline,
             size: 64,
-            color: Colors.grey[400],
+            color: const Color(0xFFCCCCCC),
           ),
           const SizedBox(height: 16),
           Text(
-            '暂无消息',
+            '暂无会话',
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey[600],
+              color: const Color(0xFF999999),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Color _getAvatarColor(String id) {
+    final colors = [
+      const Color(0xFFE88B6B),
+      const Color(0xFFD4944A),
+      const Color(0xFF6B8EE8),
+      const Color(0xFF8BC36B),
+      const Color(0xFFB36BE8),
+    ];
+    final index = id.hashCode % colors.length;
+    return colors[index.abs()];
   }
 }

@@ -1,40 +1,79 @@
-/// 路由配置
-/// 
-/// 使用 go_router 实现声明式路由
-/// 支持深链接和动态路由
-
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
 
-import '../features/auth/pages/login_page.dart';
-import '../features/auth/pages/register_page.dart';
-import '../features/chat/pages/home_page.dart';
-import '../features/chat/pages/chat_page.dart';
-import '../features/agents/pages/agents_page.dart';
-import '../features/moments/pages/moments_page.dart';
-import '../features/relationships/pages/health_page.dart';
-import '../features/settings/pages/settings_page.dart';
+import '../../features/auth/pages/welcome_page.dart';
+import '../../features/auth/pages/login_page.dart';
+import '../../features/onboarding/pages/create_agent_page.dart';
+import '../../features/onboarding/pages/byok_config_list_page.dart';
+import '../../features/onboarding/pages/add_provider_page.dart';
+import '../../features/onboarding/pages/config_success_page.dart';
+import '../../features/chat/pages/home_page.dart';
+import '../../features/chat/pages/chat_page.dart';
+import '../../features/agents/pages/agents_page.dart';
+import '../../features/agents/pages/agent_edit_page.dart';
+import '../../features/moments/pages/moments_page.dart';
+import '../../features/relationships/pages/health_page.dart';
+import '../../features/settings/pages/settings_page.dart';
+import '../../features/friends/pages/add_friend_page.dart';
+import '../../features/friends/pages/friend_requests_page.dart';
+import '../../features/friends/pages/friends_list_page.dart';
+import '../state/auth_state.dart';
 
-/// 路由提供者
+/// 路由配置
 final routerProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authStateProvider);
+  
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/welcome',
     debugLogDiagnostics: true,
     routes: [
-      // 认证路由
+      // 欢迎页
+      GoRoute(
+        path: '/welcome',
+        name: 'welcome',
+        builder: (context, state) => const WelcomePage(),
+      ),
+      
+      // 登录页
       GoRoute(
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginPage(),
       ),
+      
+      // 创建分身引导页
       GoRoute(
-        path: '/register',
-        name: 'register',
-        builder: (context, state) => const RegisterPage(),
+        path: '/create-agent',
+        name: 'create-agent',
+        builder: (context, state) => const CreateAgentPage(),
       ),
       
-      // 主导航 - Shell Route (带底部TabBar)
+      // BYOK 配置列表页
+      GoRoute(
+        path: '/byok-config',
+        name: 'byok-config',
+        builder: (context, state) => const BYOKConfigListPage(),
+      ),
+      
+      // 添加供应商页
+      GoRoute(
+        path: '/add-provider',
+        name: 'add-provider',
+        builder: (context, state) => const AddProviderPage(),
+      ),
+      
+      // 配置成功页
+      GoRoute(
+        path: '/config-success',
+        name: 'config-success',
+        builder: (context, state) {
+          final providerName = state.uri.queryParameters['provider'] ?? 'AI供应商';
+          return ConfigSuccessPage(providerName: providerName);
+        },
+      ),
+      
+      // 主导航（需要登录）
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
         routes: [
@@ -66,26 +105,84 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       
-      // 聊天详情页
+      // 分身编辑页
       GoRoute(
-        path: '/chat/:conversationId',
-        name: 'chat',
-        builder: (context, state) {
-          final conversationId = state.pathParameters['conversationId']!;
-          return ChatPage(conversationId: conversationId);
-        },
+        path: '/agents/:id',
+        name: 'agent-edit',
+        builder: (context, state) => AgentEditPage(agentId: state.pathParameters['id']!),
       ),
       
-      // 分身详情页
+      // 聊天详情页
       GoRoute(
-        path: '/agents/:agentId',
-        name: 'agent-detail',
-        builder: (context, state) {
-          final agentId = state.pathParameters['agentId']!;
-          return AgentDetailPage(agentId: agentId);
-        },
+        path: '/chat/:id',
+        name: 'chat',
+        builder: (context, state) => ChatPage(conversationId: state.pathParameters['id']!),
+      ),
+      
+      // 好友相关路由
+      GoRoute(
+        path: '/friends',
+        name: 'friends',
+        builder: (context, state) => const FriendsListPage(),
+      ),
+      GoRoute(
+        path: '/friends/add',
+        name: 'add-friend',
+        builder: (context, state) => const AddFriendPage(),
+      ),
+      GoRoute(
+        path: '/friends/requests',
+        name: 'friend-requests',
+        builder: (context, state) => const FriendRequestsPage(),
       ),
     ],
+    
+    // 重定向逻辑
+    redirect: (context, state) {
+      final isAuthenticated = authState is AuthAuthenticated;
+      final hasCompletedOnboarding = authState is AuthAuthenticated 
+          ? authState.hasCompletedOnboarding 
+          : false;
+      
+      final currentPath = state.matchedLocation;
+      print('🔄 路由重定向检测: path=$currentPath, authenticated=$isAuthenticated, onboarding=$hasCompletedOnboarding');
+      
+      final isOnWelcome = currentPath == '/welcome';
+      final isOnLogin = currentPath == '/login';
+      final isOnCreateAgent = currentPath == '/create-agent';
+      final isOnByok = currentPath == '/byok-config';
+      final isOnAddProvider = currentPath == '/add-provider';
+      final isOnConfigSuccess = currentPath == '/config-success';
+      
+      // 未登录时，重定向到欢迎页
+      if (!isAuthenticated && !isOnWelcome && !isOnLogin) {
+        print('↩️ 未登录，重定向到 /welcome');
+        return '/welcome';
+      }
+      
+      // 已登录但未完成引导，允许访问引导相关页面
+      if (isAuthenticated && !hasCompletedOnboarding && 
+          !isOnCreateAgent && !isOnByok && !isOnAddProvider && !isOnConfigSuccess) {
+        print('↩️ 已登录未完成引导，重定向到 /create-agent');
+        return '/create-agent';
+      }
+      
+      // 已登录且已完成引导，允许访问创建分身相关页面
+      if (isAuthenticated && hasCompletedOnboarding &&
+          (isOnWelcome || isOnLogin)) {
+        print('↩️ 已登录已完成引导，重定向到 /home');
+        return '/home';
+      }
+      
+      // 未登录用户在引导页面，重定向到欢迎页
+      if (!isAuthenticated && (isOnCreateAgent || isOnByok || isOnAddProvider || isOnConfigSuccess)) {
+        print('↩️ 未登录用户在引导页，重定向到 /welcome');
+        return '/welcome';
+      }
+      
+      print('✅ 无需重定向');
+      return null;
+    },
     
     // 错误处理
     errorBuilder: (context, state) => Scaffold(
@@ -96,7 +193,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// 主导航容器 (底部TabBar)
+/// 主导航容器
 class MainShell extends StatelessWidget {
   final Widget child;
   
@@ -115,19 +212,16 @@ class MainShell extends StatelessWidget {
 class MainBottomBar extends StatelessWidget {
   const MainBottomBar({super.key});
   
-  int _getCurrentIndex(BuildContext context) {
-    final location = GoRouterState.of(context).matchedLocation;
-    if (location == '/home') return 0;
-    if (location == '/relationships') return 1;
-    if (location == '/moments') return 2;
-    if (location == '/agents') return 3;
-    if (location == '/settings') return 4;
-    return 0;
-  }
-  
   @override
   Widget build(BuildContext context) {
-    final currentIndex = _getCurrentIndex(context);
+    final location = GoRouterState.of(context).matchedLocation;
+    
+    int currentIndex = 0;
+    if (location == '/home') currentIndex = 0;
+    if (location == '/relationships') currentIndex = 1;
+    if (location == '/moments') currentIndex = 2;
+    if (location == '/agents') currentIndex = 3;
+    if (location == '/settings') currentIndex = 4;
     
     return NavigationBar(
       selectedIndex: currentIndex,
@@ -147,7 +241,7 @@ class MainBottomBar extends StatelessWidget {
           label: '关系',
         ),
         NavigationDestination(
-          icon: Icon(Icons.explore_outline),
+          icon: Icon(Icons.explore_outlined),
           selectedIcon: Icon(Icons.explore),
           label: '轻友圈',
         ),
@@ -162,20 +256,6 @@ class MainBottomBar extends StatelessWidget {
           label: '我的',
         ),
       ],
-    );
-  }
-}
-
-// 占位页面 (后续实现)
-class AgentDetailPage extends StatelessWidget {
-  final String agentId;
-  const AgentDetailPage({super.key, required this.agentId});
-  
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('分身详情')),
-      body: Center(child: Text('Agent ID: $agentId')),
     );
   }
 }

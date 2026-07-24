@@ -1,24 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'core/router/app_router.dart';
+import 'core/providers/websocket_provider.dart';
+import 'core/services/notification_service.dart';
+import 'core/network/websocket_dispatcher.dart';
+import 'core/network/websocket_manager.dart';
+import 'core/state/auth_state.dart';
+import 'core/state/conversation_state.dart';
+import 'features/friends/providers/friend_provider.dart';
 import 'shared/theme/app_theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // 加载环境变量
+  await dotenv.load(fileName: '.env');
+  
+  // 初始化通知服务
+  await NotificationService().initialize();
+  await NotificationService().requestPermission();
+  
+  // 初始化 WebSocket Dispatcher
+  WebSocketDispatcher.instance.start();
+  
   runApp(const ProviderScope(child: AIMessageApp()));
 }
 
-class AIMessageApp extends ConsumerWidget {
+class AIMessageApp extends ConsumerStatefulWidget {
   const AIMessageApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AIMessageApp> createState() => _AIMessageAppState();
+}
+
+class _AIMessageAppState extends ConsumerState<AIMessageApp> {
+  @override
+  void initState() {
+    super.initState();
+    
+    // 设置通知点击回调
+    NavigationHelper.setNavigator((conversationId) {
+      // 跳转到聊天页面
+      final router = ref.read(routerProvider);
+      router.push('/chat/$conversationId');
+    });
+    
+    // 设置好友请求通知点击回调
+    NavigationHelper.setFriendRequestsNavigator(() {
+      final router = ref.read(routerProvider);
+      router.push('/friends/requests');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    
+    // 初始化 WebSocket 连接（自动监听认证状态）
+    ref.watch(wsConnectionProvider);
+    
+    // 初始化好友 Provider（监听好友请求）
+    ref.watch(friendProvider);
+    
+    // 初始化会话列表 Provider（监听新消息）
+    ref.watch(conversationListProvider);
     
     return MaterialApp.router(
       title: 'AIMessage',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.lightTheme,
       routerConfig: router,
     );
   }

@@ -8,7 +8,6 @@ import (
 	"github.com/google/uuid"
 	"aimessage/internal/auth"
 	"aimessage/internal/users"
-	"aimessage/pkg/database"
 )
 
 type AuthHandler struct {
@@ -34,9 +33,9 @@ type RefreshRequest struct {
 }
 
 type LoginResponse struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-	ExpiresIn    int64  `json:"expires_in"`
+	AccessToken  string       `json:"access_token"`
+	RefreshToken string       `json:"refresh_token"`
+	ExpiresIn    int64        `json:"expires_in"`
 	User         UserResponse `json:"user"`
 }
 
@@ -73,7 +72,7 @@ func (h *AuthHandler) SendCode(c *gin.Context) {
 	// TODO: 实际发送短信
 	// development mode: 返回验证码供测试
 	c.JSON(http.StatusOK, gin.H{
-		"message": "code sent",
+		"message":  "code sent",
 		"dev_code": code, // 生产环境删除此字段
 	})
 }

@@ -2,12 +2,12 @@
 /// 
 /// 管理与服务端的实时长连接
 /// 支持消息收发、心跳、重连
-
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-import 'package:web_socket_channel/status.dart' as status;
 
 enum ConnectionStatus {
   disconnected,
@@ -22,6 +22,7 @@ class WebSocketManager {
   WebSocketChannel? _channel;
   Timer? _heartbeatTimer;
   Timer? _reconnectTimer;
+  String? _savedToken; // 保存 token 用于重连
   
   final _statusController = StreamController<ConnectionStatus>.broadcast();
   final _messageController = StreamController<Map<String, dynamic>>.broadcast();
@@ -55,10 +56,15 @@ class WebSocketManager {
       return;
     }
     
+    // 保存 token 用于重连
+    if (token != null) {
+      _savedToken = token;
+    }
+    
     _updateStatus(ConnectionStatus.connecting);
     
     try {
-      final wsUrl = _getWebSocketUrl(token);
+      final wsUrl = _getWebSocketUrl(_savedToken);
       debugPrint('WebSocket connecting to: $wsUrl');
       
       _channel = WebSocketChannel.connect(Uri.parse(wsUrl));
@@ -88,7 +94,7 @@ class WebSocketManager {
     _reconnectTimer?.cancel();
     
     if (_channel != null) {
-      await _channel!.close(status.goingAway);
+      await _channel!.sink.close();
       _channel = null;
     }
     
@@ -113,13 +119,12 @@ class WebSocketManager {
   }) {
     send({
       'type': 'message',
-      'action': 'send',
-      'conversation_id': conversationId,
-      'body': {
-        'type': 'text',
+      'data': {
+        'conversation_id': conversationId,
         'content': content,
+        'client_msg_id': clientMsgId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'sender_type': 'human',
       },
-      'client_msg_id': clientMsgId ?? DateTime.now().millisecondsSinceEpoch.toString(),
     });
   }
   
@@ -130,19 +135,29 @@ class WebSocketManager {
   }) {
     send({
       'type': 'read',
-      'conversation_id': conversationId,
-      'last_read_seq': lastReadSeq,
+      'data': {
+        'conversation_id': conversationId,
+        'last_read_seq': lastReadSeq,
+      },
     });
   }
   
   String _getWebSocketUrl(String? token) {
-    const wsUrl = String.fromEnvironment(
-      'WS_URL',
-      defaultValue: 'ws://localhost:8080/ws',
-    );
+    // 优先使用环境变量，其次使用编译时常量，最后使用默认值
+    String wsUrl = dotenv.env['WS_URL'] ?? 
+        const String.fromEnvironment(
+          'WS_URL',
+          defaultValue: 'ws://192.168.1.13:8080/ws',
+        );
+    
+    print('WebSocket URL: $wsUrl'); // 调试用
+    
     if (token != null) {
-      return '$wsUrl?token=$token';
+      final urlWithToken = '$wsUrl?token=$token';
+      debugPrint('🔌 WebSocket URL with token: ${urlWithToken.replaceAll(token, 'TOKEN')}');
+      return urlWithToken;
     }
+    debugPrint('⚠️ WebSocket URL without token');
     return wsUrl;
   }
   
@@ -204,7 +219,7 @@ class WebSocketManager {
     
     _reconnectTimer?.cancel();
     _reconnectTimer = Timer(delay, () {
-      connect();
+      connect(); // 使用保存的 token 重连
     });
   }
   

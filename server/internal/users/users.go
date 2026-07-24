@@ -5,10 +5,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"aimessage/pkg/database"
 	"aimessage/pkg/models"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 var (
@@ -36,7 +36,7 @@ func CreateUser(ctx context.Context, phone, nickname string) (*models.User, erro
 	err := database.Pool.QueryRow(ctx, query,
 		user.ID, user.Phone, user.Nickname, user.Status, user.CreatedAt, user.UpdatedAt,
 	).Scan(&user.ID, &user.Phone, &user.Nickname, &user.Status, &user.CreatedAt, &user.UpdatedAt)
-	
+
 	if err != nil {
 		return nil, err
 	}

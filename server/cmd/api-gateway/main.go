@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -14,10 +13,11 @@ import (
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
 
+	"aimessage/internal/ai_configs"
 	"aimessage/internal/auth"
-	"aimessage/internal/database"
 	"aimessage/internal/handlers"
 	"aimessage/internal/websocket"
+	"aimessage/pkg/database"
 )
 
 func main() {
@@ -51,12 +51,21 @@ func main() {
 
 	// 创建 WebSocket Hub
 	hub := websocket.NewHub()
+	hub.SetAuth(authService)
+	hub.SetDB(database.Pool) // 设置数据库连接
 	go hub.Run()
 	logger.Info("WebSocket hub started")
 
 	// 创建 handlers
 	authHandler := handlers.NewAuthHandler(authService)
+	convHandler := handlers.NewConversationHandler()
+	msgHandler := handlers.NewMessageHandler(hub)
+	agentHandler := handlers.NewAgentHandler()
+	providerHandler := handlers.NewProviderHandler()
+	momentHandler := handlers.NewMomentHandler()
 	wsHandler := websocket.NewWebSocketHandler(hub)
+	aiConfigHandler := handlers.NewAIConfigHandler(ai_configs.NewRepository())
+	friendHandler := handlers.NewFriendHandler(hub)
 
 	// 创建 Gin 引擎
 	router := gin.New()
@@ -93,52 +102,81 @@ func main() {
 			userGroup.GET("/me", authHandler.GetMe)
 			userGroup.PATCH("/me", authHandler.UpdateMe)
 			userGroup.POST("/logout", authHandler.Logout)
+			
+			// AI配置路由
+			userGroup.POST("/me/ai-configs", aiConfigHandler.Create)
+			userGroup.GET("/me/ai-configs", aiConfigHandler.List)
+			userGroup.GET("/me/ai-configs/:provider_id", aiConfigHandler.Get)
+			userGroup.PATCH("/me/ai-configs/:provider_id", aiConfigHandler.Update)
+			userGroup.DELETE("/me/ai-configs/:provider_id", aiConfigHandler.Delete)
+			
+			// 用户搜索路由
+			userGroup.GET("/search", friendHandler.SearchUsers)
 		}
 
 		// 会话路由
 		convGroup := v1.Group("/conversations")
 		convGroup.Use(authService.Middleware())
 		{
-			convGroup.GET("", listConversations)
-			convGroup.POST("", createConversation)
-			convGroup.GET("/:id", getConversation)
-			convGroup.POST("/:id/messages", sendMessage)
-			convGroup.GET("/:id/messages", getMessages)
-			convGroup.POST("/:id/hosting", updateHosting)
-			convGroup.GET("/:id/briefing", getBriefing)
+			convGroup.GET("", convHandler.List)
+			convGroup.POST("", convHandler.Create)
+			convGroup.POST("/direct", convHandler.GetOrCreateDirect)
+			convGroup.GET("/:id", convHandler.Get)
+			convGroup.POST("/:id/messages", msgHandler.Send)
+			convGroup.GET("/:id/messages", msgHandler.List)
+			convGroup.POST("/:id/hosting", convHandler.UpdateHosting)
+			convGroup.GET("/:id/briefing", convHandler.GetBriefing)
 		}
 
 		// 分身路由
 		agentGroup := v1.Group("/agents")
 		agentGroup.Use(authService.Middleware())
 		{
-			agentGroup.GET("", listAgents)
-			agentGroup.POST("", createAgent)
-			agentGroup.GET("/:id", getAgent)
-			agentGroup.PATCH("/:id", updateAgent)
-			agentGroup.DELETE("/:id", deleteAgent)
-			agentGroup.PUT("/:id/hosting-rules", updateHostingRules)
+			agentGroup.GET("", agentHandler.List)
+			agentGroup.POST("", agentHandler.Create)
+			agentGroup.GET("/:id", agentHandler.Get)
+			agentGroup.PATCH("/:id", agentHandler.Update)
+			agentGroup.DELETE("/:id", agentHandler.Delete)
+			agentGroup.PUT("/:id/hosting-rules", agentHandler.UpdateHostingRules)
 		}
 
 		// 供应商路由
 		providerGroup := v1.Group("/providers")
 		providerGroup.Use(authService.Middleware())
 		{
-			providerGroup.GET("", listProviders)
-			providerGroup.POST("", createProvider)
-			providerGroup.POST("/:id/keys", createKey)
-			providerGroup.DELETE("/:id/keys/:keyId", deleteKey)
+			providerGroup.GET("", providerHandler.List)
+			providerGroup.POST("", providerHandler.Create)
+			providerGroup.POST("/:id/keys", providerHandler.CreateKey)
+			providerGroup.DELETE("/:id/keys/:keyId", providerHandler.DeleteKey)
 		}
 
 		// 轻友圈路由
 		momentGroup := v1.Group("/moments")
 		momentGroup.Use(authService.Middleware())
 		{
-			momentGroup.GET("", listMoments)
-			momentGroup.POST("", createMoment)
-			momentGroup.GET("/drafts", listDrafts)
-			momentGroup.POST("/:id/interactions", createInteraction)
+			momentGroup.GET("", momentHandler.List)
+			momentGroup.POST("", momentHandler.Create)
+			momentGroup.GET("/drafts", momentHandler.ListDrafts)
+			momentGroup.POST("/:id/interactions", momentHandler.CreateInteraction)
 		}
+
+		// 好友路由
+		friendGroup := v1.Group("/friends")
+		friendGroup.Use(authService.Middleware())
+		{
+			friendGroup.GET("", friendHandler.ListFriends)
+			friendGroup.GET("/search", friendHandler.SearchUsers)
+			friendGroup.GET("/requests", friendHandler.ListRequests)
+			friendGroup.POST("/request", friendHandler.SendRequest)
+			friendGroup.POST("/requests/:id/accept", friendHandler.AcceptRequest)
+			friendGroup.POST("/requests/:id/reject", friendHandler.RejectRequest)
+			friendGroup.PATCH("/:id", friendHandler.UpdateFriendship)
+			friendGroup.DELETE("/:id", friendHandler.DeleteFriendship)
+		}
+
+		// 会话管理路由（补充）
+		convGroup.PATCH("/:id", convHandler.Update)
+		convGroup.DELETE("/:id", convHandler.Delete)
 
 		// 用量路由
 		v1.GET("/usage/summary", authService.Middleware(), getUsage)
@@ -218,136 +256,11 @@ func initLogger() (*zap.Logger, error) {
 	return zap.NewDevelopment()
 }
 
-// === Handler 存根 (后续实现) ===
-
-func listConversations(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"id": "c_001", "name": "沈知遥", "last_message": "好的，明天见", "unread": 0},
-			{"id": "c_002", "name": "林小满", "last_message": "周末露营去哪里？", "unread": 3},
-		},
-	})
-}
-
-func createConversation(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{
-		"id": "c_new", "name": "新会话",
-	})
-}
-
-func getConversation(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"id": c.Param("id"), "name": "沈知遥", "mode": "hosted",
-	})
-}
-
-func sendMessage(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"message_id": "m_001", "seq": 1, "timestamp": time.Now().UnixMilli(),
-	})
-}
-
-func getMessages(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"seq": 1, "sender": "them", "content": "你好"},
-			{"seq": 2, "sender": "me", "content": "你好！"},
-		},
-	})
-}
-
-func updateHosting(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "hosting updated"})
-}
-
-func getBriefing(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"summary": "今日沈知遥问了关于项目进度的事",
-		"action_items": []string{"回复项目进度", "确认下周会议时间"},
-	})
-}
-
-func listAgents(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"id": "ag_001", "name": "生活分身", "status": "active"},
-			{"id": "ag_002", "name": "商务分身", "status": "active"},
-		},
-	})
-}
-
-func createAgent(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"id": "ag_new", "name": "新分身"})
-}
-
-func getAgent(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"id": c.Param("id"), "name": "生活分身", "persona": "你是一个温暖的生活助手...",
-	})
-}
-
-func updateAgent(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "agent updated"})
-}
-
-func deleteAgent(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "agent deleted"})
-}
-
-func updateHostingRules(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "hosting rules updated"})
-}
-
-func listProviders(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"id": "p_001", "provider": "openai", "label": "工作"},
-			{"id": "p_002", "provider": "deepseek", "label": "个人"},
-		},
-	})
-}
-
-func createProvider(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"id": "p_new"})
-}
-
-func createKey(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"message": "key created"})
-}
-
-func deleteKey(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "key deleted"})
-}
-
-func listMoments(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"id": "m_001", "content": "周末露营超开心！", "likes": 12},
-		},
-	})
-}
-
-func createMoment(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"id": "m_new"})
-}
-
-func listDrafts(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"data": []gin.H{
-			{"id": "d_001", "suggestion": "可以发一张露营的照片"},
-		},
-	})
-}
-
-func createInteraction(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"id": "i_new"})
-}
-
 func getUsage(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
-		"tokens":     12345,
-		"cost":       1.23,
-		"messages":   89,
-		"period":     "2024-01",
+		"tokens":   0,
+		"cost":     0.0,
+		"messages": 0,
+		"period":   "",
 	})
 }

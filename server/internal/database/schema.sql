@@ -119,6 +119,24 @@ CREATE TABLE conversations (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 好友关系表
+CREATE TABLE friendships (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    friend_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, accepted, blocked
+    alias VARCHAR(50), -- 备注名
+    group_name VARCHAR(50), -- 分组名
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(user_id, friend_id)
+);
+
+-- 索引
+CREATE INDEX idx_friendships_user ON friendships(user_id);
+CREATE INDEX idx_friendships_friend ON friendships(friend_id);
+CREATE INDEX idx_friendships_status ON friendships(status);
+
 -- 会话参与者表
 CREATE TABLE conversation_participants (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -234,3 +252,4 @@ CREATE TRIGGER trigger_agents_updated_at BEFORE UPDATE ON agents FOR EACH ROW EX
 CREATE TRIGGER trigger_providers_updated_at BEFORE UPDATE ON providers FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE TRIGGER trigger_conversations_updated_at BEFORE UPDATE ON conversations FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE TRIGGER trigger_hosting_rules_updated_at BEFORE UPDATE ON hosting_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+CREATE TRIGGER trigger_friendships_updated_at BEFORE UPDATE ON friendships FOR EACH ROW EXECUTE FUNCTION update_updated_at();
