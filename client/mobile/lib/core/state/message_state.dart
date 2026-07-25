@@ -35,6 +35,13 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
   bool _isLoadingMore = false;
   bool _hasMore = true;
   NewMessageCallback? onNewMessage;
+  
+  // 消息发送重试相关
+  final Map<String, int> _retryCount = {};
+  static const int _maxRetries = 3;
+  static const Duration _retryDelay = Duration(seconds: 2);
+  static const Duration _ackTimeout = Duration(seconds: 10);
+  final Map<String, Timer> _ackTimers = {};
 
   MessagesNotifier(
     this.conversationId,
@@ -146,6 +153,13 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
   void _confirmMessage(String? clientMsgId, String? serverMsgId, int? seq) {
     if (clientMsgId == null || serverMsgId == null) return;
     
+    // 取消超时定时器
+    _ackTimers[clientMsgId]?.cancel();
+    _ackTimers.remove(clientMsgId);
+    
+    // 清除重试计数
+    _retryCount.remove(clientMsgId);
+    
     final currentMessages = state.value ?? [];
     final index = currentMessages.indexWhere((m) => m.id == clientMsgId);
     
@@ -194,7 +208,8 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
     final wsStatus = WebSocketManager.instance.status;
     if (wsStatus != ConnectionStatus.connected) {
       debugPrint('⚠️ WebSocket 未连接，消息将保持发送状态直到连接恢复');
-      // 不立即设置为失败，等待 WebSocket 重连后确认
+      // 延迟重试
+      _scheduleRetry(clientMsgId, content, currentUserId);
       return;
     }
     
@@ -204,6 +219,98 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
       content: content,
       clientMsgId: clientMsgId,
     );
+    
+    // 启动确认超时定时器
+    _startAckTimer(clientMsgId, content, currentUserId);
+  }
+  
+  /// 启动消息确认超时定时器
+  void _startAckTimer(String clientMsgId, String content, String? currentUserId) {
+    _ackTimers[clientMsgId]?.cancel();
+    _ackTimers[clientMsgId] = Timer(_ackTimeout, () {
+      debugPrint('⚠️ 消息确认超时: $clientMsgId');
+      _handleAckTimeout(clientMsgId, content, currentUserId);
+    });
+  }
+  
+  /// 处理确认超时
+  void _handleAckTimeout(String clientMsgId, String content, String? currentUserId) {
+    final retryCount = _retryCount[clientMsgId] ?? 0;
+    
+    if (retryCount < _maxRetries) {
+      debugPrint('🔄 重试发送消息 ($clientMsgId), 第 ${retryCount + 1} 次');
+      _retryCount[clientMsgId] = retryCount + 1;
+      
+      // 检查连接状态
+      final wsStatus = WebSocketManager.instance.status;
+      if (wsStatus == ConnectionStatus.connected) {
+        WebSocketManager.instance.sendTextMessage(
+          conversationId: conversationId,
+          content: content,
+          clientMsgId: clientMsgId,
+        );
+        // 重新启动超时定时器
+        _startAckTimer(clientMsgId, content, currentUserId);
+      } else {
+        // 连接断开，延迟重试
+        _scheduleRetry(clientMsgId, content, currentUserId);
+      }
+    } else {
+      debugPrint('❌ 消息发送失败（超过最大重试次数）: $clientMsgId');
+      _markMessageFailed(clientMsgId);
+      _retryCount.remove(clientMsgId);
+    }
+  }
+  
+  /// 延迟重试
+  void _scheduleRetry(String clientMsgId, String content, String? currentUserId) {
+    final retryCount = _retryCount[clientMsgId] ?? 0;
+    
+    if (retryCount < _maxRetries) {
+      _retryCount[clientMsgId] = retryCount + 1;
+      Timer(_retryDelay, () {
+        final wsStatus = WebSocketManager.instance.status;
+        if (wsStatus == ConnectionStatus.connected) {
+          WebSocketManager.instance.sendTextMessage(
+            conversationId: conversationId,
+            content: content,
+            clientMsgId: clientMsgId,
+          );
+          _startAckTimer(clientMsgId, content, currentUserId);
+        } else {
+          _scheduleRetry(clientMsgId, content, currentUserId);
+        }
+      });
+    } else {
+      _markMessageFailed(clientMsgId);
+      _retryCount.remove(clientMsgId);
+    }
+  }
+  
+  /// 标记消息发送失败
+  void _markMessageFailed(String clientMsgId) {
+    final currentMessages = state.value ?? [];
+    final index = currentMessages.indexWhere((m) => m.id == clientMsgId);
+    
+    if (index != -1) {
+      final msg = currentMessages[index];
+      final failedMessage = Message(
+        id: msg.id,
+        conversationId: msg.conversationId,
+        seq: msg.seq,
+        senderType: msg.senderType,
+        senderUid: msg.senderUid,
+        body: msg.body,
+        createdAt: msg.createdAt,
+        status: MessageStatus.failed,
+      );
+      
+      currentMessages[index] = failedMessage;
+      state = AsyncValue.data([...currentMessages]);
+    }
+    
+    _ackTimers[clientMsgId]?.cancel();
+    _ackTimers.remove(clientMsgId);
   }
 
   /// 发送已读回执
@@ -317,6 +424,13 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
   @override
   void dispose() {
     _wsSubscription?.cancel();
+    
+    // 清理所有超时定时器
+    for (final timer in _ackTimers.values) {
+      timer.cancel();
+    }
+    _ackTimers.clear();
+    
     super.dispose();
   }
 }

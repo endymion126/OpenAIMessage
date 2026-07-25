@@ -105,6 +105,16 @@ func (h *Hub) SetAuth(authService *auth.AuthService) {
 	h.auth = authService
 }
 
+// SetOfflineQueue 设置离线消息队列
+func (h *Hub) SetOfflineQueue(queue *offline.Queue) {
+	h.offline = queue
+}
+
+// SetPubSub 设置 Pub/Sub
+func (h *Hub) SetPubSub(ps *pubsub.PubSub) {
+	h.pubsub = ps
+}
+
 // Run 运行 Hub
 func (h *Hub) Run() {
 	// 启动 Pub/Sub 订阅（如果启用）
@@ -556,17 +566,32 @@ func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessag
 	client.Send <- ackMsg
 
 	// 广播消息给会话的其他参与者
+	// 获取会话信息（用于群聊通知）
+	var conversationType string
+	var groupName string
+	if h.hub.db != nil {
+		err := h.hub.db.QueryRow(ctx, `
+			SELECT type, name FROM conversations WHERE id = $1
+		`, convID).Scan(&conversationType, &groupName)
+		if err != nil {
+			conversationType = "direct"
+			groupName = ""
+		}
+	}
+
 	h.broadcastToConversation(ctx, convID, userID.String(), map[string]interface{}{
-		"type":           "message",
-		"id":             dbMsg.ID.String(),
-		"conversation_id": convID.String(),
-		"seq":            dbMsg.Seq,
-		"sender_type":    senderType,
-		"sender_uid":     userID.String(),
-		"sender_name":    senderName, // 从数据库查询的用户昵称
-		"body":           body,
-		"content":        body["content"], // 添加内容字段用于通知
-		"created_at":     dbMsg.CreatedAt.Format(time.RFC3339), // ISO 格式与 HTTP API 一致
+		"type":              "message",
+		"id":                dbMsg.ID.String(),
+		"conversation_id":   convID.String(),
+		"conversation_type": conversationType, // 添加会话类型
+		"group_name":        groupName,         // 添加群名（群聊时有效）
+		"seq":               dbMsg.Seq,
+		"sender_type":       senderType,
+		"sender_uid":        userID.String(),
+		"sender_name":       senderName,
+		"body":              body,
+		"content":           body["content"],
+		"created_at":        dbMsg.CreatedAt.Format(time.RFC3339),
 	})
 
 	log.Printf("[WS] Message saved: conv=%s seq=%d user=%s", convID, seq, userID)

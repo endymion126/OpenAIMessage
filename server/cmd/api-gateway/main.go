@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -10,12 +11,15 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
 
 	"aimessage/internal/ai_configs"
 	"aimessage/internal/auth"
 	"aimessage/internal/handlers"
+	"aimessage/internal/offline"
+	"aimessage/internal/pubsub"
 	"aimessage/internal/websocket"
 	"aimessage/pkg/database"
 )
@@ -53,6 +57,36 @@ func main() {
 	hub := websocket.NewHub()
 	hub.SetAuth(authService)
 	hub.SetDB(database.Pool) // 设置数据库连接
+
+	// 初始化 Redis 客户端（如果配置了）
+	var redisClient *redis.Client
+	if viper.IsSet("redis.host") {
+		redisClient = redis.NewClient(&redis.Options{
+			Addr:     fmt.Sprintf("%s:%d", viper.GetString("redis.host"), viper.GetInt("redis.port")),
+			Password: viper.GetString("redis.password"),
+			DB:       viper.GetInt("redis.db"),
+		})
+
+		// 测试连接
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := redisClient.Ping(ctx).Err(); err != nil {
+			logger.Warn("Redis connection failed, running without Redis", zap.Error(err))
+			redisClient = nil
+		} else {
+			logger.Info("Redis connected")
+			hub.SetRedis(redisClient)
+
+			// 初始化离线消息队列
+			offlineQueue := offline.NewQueue(redisClient)
+			hub.SetOfflineQueue(offlineQueue)
+
+			// 初始化 Pub/Sub（分布式广播）
+			ps := pubsub.New(redisClient)
+			hub.SetPubSub(ps)
+		}
+		cancel()
+	}
+
 	go hub.Run()
 	logger.Info("WebSocket hub started")
 

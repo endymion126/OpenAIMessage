@@ -22,7 +22,7 @@ jwt:
 redis:
   host: "localhost"
   port: 6379
-  password: 19800123
+  password: "19800120"
   db: 0
 
 nats:

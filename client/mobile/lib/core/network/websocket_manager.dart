@@ -4,6 +4,7 @@
 /// 支持消息收发、心跳、重连
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -30,9 +31,10 @@ class WebSocketManager {
   
   ConnectionStatus _status = ConnectionStatus.disconnected;
   int _reconnectAttempts = 0;
-  static const int _maxReconnectAttempts = 5;
-  static const Duration _heartbeatInterval = Duration(seconds: 30);
-  static const Duration _reconnectDelay = Duration(seconds: 3);
+  static const int _maxReconnectAttempts = 10; // 增加重连次数
+  static const Duration _heartbeatInterval = Duration(seconds: 15); // 心跳间隔缩短为15秒
+  static const Duration _reconnectDelay = Duration(seconds: 1); // 初始重连延迟
+  static const Duration _maxReconnectDelay = Duration(seconds: 60); // 最大重连延迟
   
   WebSocketManager._();
   
@@ -211,18 +213,26 @@ class WebSocketManager {
   
   void _scheduleReconnect() {
     if (_reconnectAttempts >= _maxReconnectAttempts) {
-      debugPrint('Max reconnect attempts reached');
+      debugPrint('Max reconnect attempts reached, will retry later');
+      // 重置重连次数，允许后续重连
+      Future.delayed(const Duration(minutes: 5), () {
+        _reconnectAttempts = 0;
+        _scheduleReconnect();
+      });
       return;
     }
     
     _updateStatus(ConnectionStatus.reconnecting);
     _reconnectAttempts++;
     
-    final delay = Duration(
-      seconds: _reconnectDelay.inSeconds * _reconnectAttempts,
+    // 指数退避：1s, 2s, 4s, 8s, 16s, 32s, 60s...
+    final delaySeconds = min(
+      _reconnectDelay.inSeconds * (1 << (_reconnectAttempts - 1)),
+      _maxReconnectDelay.inSeconds,
     );
+    final delay = Duration(seconds: delaySeconds);
     
-    debugPrint('Scheduling reconnect in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
+    debugPrint('Scheduling reconnect in ${delay.inSeconds}s (attempt $_reconnectAttempts/$_maxReconnectAttempts)');
     
     _reconnectTimer?.cancel();
     _reconnectTimer = Timer(delay, () {
