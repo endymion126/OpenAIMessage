@@ -302,7 +302,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     ref.read(messagesProvider(widget.conversationId).notifier).deleteMessage(msg.id);
   }
 
-  void _showGroupOptions(BuildContext context) {
+  void _showGroupOptions(BuildContext context) async {
     // 获取会话信息判断是否是群聊
     final conversationState = ref.read(conversationListProvider);
     final conversation = conversationState.conversations.firstWhere(
@@ -315,7 +315,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     final currentUserId = authState is AuthAuthenticated ? authState.user.id : '';
     final isOwner = conversation.ownerId == currentUserId;
 
-    showModalBottomSheet(
+    final result = await showModalBottomSheet<bool>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -325,9 +325,9 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
               ListTile(
                 leading: const Icon(Icons.settings),
                 title: const Text('群聊设置'),
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push('/group/${widget.conversationId}/settings?name=${conversation.name ?? ''}&isOwner=$isOwner');
+                onTap: () async {
+                  final updated = await context.push<bool>('/group/${widget.conversationId}/settings?name=${conversation.name ?? ''}&isOwner=$isOwner');
+                  Navigator.pop(context, updated);
                 },
               ),
               if (isOwner)
@@ -352,6 +352,11 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         ),
       ),
     );
+
+    // 如果群聊设置更新成功，刷新会话列表
+    if (result == true) {
+      ref.read(conversationListProvider.notifier).load(refresh: true);
+    }
   }
 
   void _showAddMembersDialog(BuildContext context) {
