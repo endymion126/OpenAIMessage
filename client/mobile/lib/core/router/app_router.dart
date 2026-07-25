@@ -19,6 +19,7 @@ import '../../features/friends/pages/add_friend_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/friends_list_page.dart';
 import '../../features/group/pages/create_group_page.dart';
+import '../../features/group/pages/group_settings_page.dart';
 import '../state/auth_state.dart';
 
 /// 路由配置
@@ -121,11 +122,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       
       // 创建群聊
-      GoRoute(
-        path: '/group/create',
-        name: 'group-create',
-        builder: (context, state) => const CreateGroupPage(),
-      ),
+            GoRoute(
+              path: '/group/create',
+              name: 'create-group',
+              builder: (context, state) => const CreateGroupPage(),
+            ),
+      
+            // 群聊设置
+            GoRoute(
+              path: '/group/:id/settings',
+              name: 'group-settings',
+              builder: (context, state) {
+                final id = state.pathParameters['id']!;
+                final name = state.uri.queryParameters['name'] ?? '';
+                final isOwner = state.uri.queryParameters['isOwner'] == 'true';
+                return GroupSettingsPage(
+                  conversationId: id,
+                  groupName: name,
+                  isOwner: isOwner,
+                );
+              },
+            ),
       
       // 好友相关路由
       GoRoute(
