@@ -20,6 +20,7 @@ import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/friends_list_page.dart';
 import '../../features/group/pages/create_group_page.dart';
 import '../../features/group/pages/group_settings_page.dart';
+import '../../features/group/pages/add_group_members_page.dart';
 import '../state/auth_state.dart';
 
 /// 路由配置
@@ -129,20 +130,30 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
       
             // 群聊设置
-            GoRoute(
-              path: '/group/:id/settings',
-              name: 'group-settings',
-              builder: (context, state) {
-                final id = state.pathParameters['id']!;
-                final name = state.uri.queryParameters['name'] ?? '';
-                final isOwner = state.uri.queryParameters['isOwner'] == 'true';
-                return GroupSettingsPage(
-                  conversationId: id,
-                  groupName: name,
-                  isOwner: isOwner,
-                );
-              },
-            ),
+                  GoRoute(
+                    path: '/group/:id/settings',
+                    name: 'group-settings',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      final name = state.uri.queryParameters['name'] ?? '';
+                      final isOwner = state.uri.queryParameters['isOwner'] == 'true';
+                      return GroupSettingsPage(
+                        conversationId: id,
+                        groupName: name,
+                        isOwner: isOwner,
+                      );
+                    },
+                  ),
+      
+                  // 添加群成员
+                  GoRoute(
+                    path: '/group/:id/members/add',
+                    name: 'add-group-members',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return AddGroupMembersPage(conversationId: id);
+                    },
+                  ),
       
       // 好友相关路由
       GoRoute(

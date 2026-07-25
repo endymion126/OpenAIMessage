@@ -360,11 +360,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   }
 
   void _showAddMembersDialog(BuildContext context) {
-    // 跳转到添加成员页面（复用创建群聊的选择好友页面）
-    // TODO: 实现添加成员页面
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('添加成员功能开发中')),
-    );
+    context.push('/group/${widget.conversationId}/members/add');
   }
 
   Widget _buildTopicBar() {
