@@ -27,6 +27,8 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('🔍 MessageBubble: isGroup=$isGroup, senderName=${message.senderName}, senderAvatar=${message.senderAvatar}');
+    
     if (message.isMe(currentUserId)) {
       return _buildMyMessage();
     } else {

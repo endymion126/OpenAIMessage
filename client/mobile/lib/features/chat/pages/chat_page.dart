@@ -254,6 +254,11 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     final conversationState = ref.read(conversationListProvider);
     final conversations = conversationState.conversations;
     final conv = conversations.where((c) => c.id == widget.conversationId).firstOrNull;
+    
+    debugPrint('🔍 判断是否群聊: conversationId=${widget.conversationId}');
+    debugPrint('🔍 会话类型: ${conv?.type}');
+    debugPrint('🔍 会话总数: ${conversations.length}');
+    
     return conv?.type == 'group';
   }
 

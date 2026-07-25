@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'message.g.dart';
@@ -53,7 +54,7 @@ class Message {
   });
 
   factory Message.fromJson(Map<String, dynamic> json) {
-    print('🔍 解析消息数据: $json');
+    debugPrint('🔍 解析消息数据: id=${json['id']}, sender_name=${json['sender_name']}, sender_avatar=${json['sender_avatar']}');
     
     try {
       final msg = _$MessageFromJson(json);
@@ -66,7 +67,7 @@ class Message {
             .toList();
       }
       
-      print('✅ 消息解析成功: id=${msg.id}, seq=${msg.seq}');
+      debugPrint('✅ 消息解析成功: id=${msg.id}, seq=${msg.seq}');
       return Message(
         id: msg.id,
         conversationId: msg.conversationId,
@@ -82,9 +83,9 @@ class Message {
         readBy: readBy,
       );
     } catch (e, stackTrace) {
-      print('❌ 消息解析失败: $e');
-      print('❌ 失败的数据: $json');
-      print('❌ 堆栈: $stackTrace');
+      debugPrint('❌ 消息解析失败: $e');
+      debugPrint('❌ 失败的数据: $json');
+      debugPrint('❌ 堆栈: $stackTrace');
       rethrow;
     }
   }
