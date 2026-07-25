@@ -3,7 +3,7 @@
 /// 全局单例，负责接收 WebSocket 消息并分发到各个订阅者
 /// 解决多页面订阅冲突问题
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import 'websocket_manager.dart';
 import '../services/notification_service.dart';
@@ -68,6 +68,20 @@ class WebSocketDispatcher {
   /// 消息流（广播模式，支持多个监听者）
   Stream<WsMessageEvent> get stream => _controller.stream;
   
+  /// 检查 App 是否真的在后台
+  bool _isAppInBackground() {
+    // 使用 WidgetsBinding 检查 App 状态
+    final binding = WidgetsBinding.instance;
+    if (binding != null) {
+      final lifecycleState = binding.lifecycleState;
+      return lifecycleState == AppLifecycleState.paused ||
+             lifecycleState == AppLifecycleState.detached ||
+             lifecycleState == null;
+    }
+    // 如果无法获取状态，使用保存的状态
+    return _isInBackground;
+  }
+  
   /// 设置前后台状态
   /// 
   /// true: 应用在后台，需要显示通知
@@ -93,17 +107,20 @@ class WebSocketDispatcher {
       _controller.add(event);
       
       // 消息通知（仅在后台时显示）
-      if (type == WsMessageType.message && _isInBackground) {
+      final shouldShowNotification = _isAppInBackground();
+      debugPrint('🔔 是否显示通知: $shouldShowNotification (lifecycleState: ${WidgetsBinding.instance?.lifecycleState})');
+      
+      if (type == WsMessageType.message && shouldShowNotification) {
         _queueNotification(event);
       }
       
       // 好友请求始终显示通知（后台时）
-      if (type == WsMessageType.friendRequest && _isInBackground) {
+      if (type == WsMessageType.friendRequest && shouldShowNotification) {
         _showFriendRequestNotification(event);
       }
       
       // 好友自动接受（双向请求）（后台时）
-      if (type == WsMessageType.friendAutoAccepted && _isInBackground) {
+      if (type == WsMessageType.friendAutoAccepted && shouldShowNotification) {
         _showFriendAutoAcceptedNotification(event);
       }
     });
