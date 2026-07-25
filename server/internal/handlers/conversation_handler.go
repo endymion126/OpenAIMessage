@@ -17,9 +17,263 @@ func NewConversationHandler() *ConversationHandler {
 	return &ConversationHandler{}
 }
 
+// UpdateGroup 更新群聊信息
+func (h *ConversationHandler) UpdateGroup(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	var req UpdateGroupRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	err = conversations.UpdateGroupInfo(c.Request.Context(), conversationID, uid, req.Name, req.Avatar)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "group updated"})
+}
+
+// CreateGroup 创建群聊
+func (h *ConversationHandler) CreateGroup(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	var req CreateGroupRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	// 转换成员 ID
+	var memberIDs []uuid.UUID
+	for _, id := range req.MemberIDs {
+		memberID, err := uuid.Parse(id)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid member id: " + id})
+			return
+		}
+		memberIDs = append(memberIDs, memberID)
+	}
+
+	conv, err := conversations.CreateGroupConversation(c.Request.Context(), uid, req.Name, req.Avatar, memberIDs)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"id":       conv.ID.String(),
+		"type":     conv.Type,
+		"name":     conv.Name,
+		"avatar":   conv.Avatar,
+		"owner_id": conv.OwnerID.String(),
+	})
+}
+
+// GetGroupMembers 获取群成员列表
+func (h *ConversationHandler) GetGroupMembers(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	// 检查是否是群成员
+	isMember, err := conversations.IsGroupMember(c.Request.Context(), conversationID, uid)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	if !isMember {
+		c.JSON(http.StatusForbidden, gin.H{"error": "not a group member"})
+		return
+	}
+
+	members, err := conversations.GetGroupMembers(c.Request.Context(), conversationID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var memberInfos []map[string]interface{}
+	for _, m := range members {
+		memberInfo := map[string]interface{}{
+			"user_id":   m.UserID.String(),
+			"nickname":  m.Nickname,
+			"role":      m.Role,
+			"joined_at": m.JoinedAt.Format("2006-01-02T15:04:05Z"),
+		}
+		if m.Avatar != nil {
+			memberInfo["avatar"] = *m.Avatar
+		}
+		memberInfos = append(memberInfos, memberInfo)
+	}
+
+	c.JSON(http.StatusOK, gin.H{"members": memberInfos})
+}
+
+// AddGroupMembers 添加群成员
+func (h *ConversationHandler) AddGroupMembers(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	var req AddGroupMembersRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	// 转换用户 ID
+	var userIDs []uuid.UUID
+	for _, id := range req.UserIDs {
+		userID, err := uuid.Parse(id)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id: " + id})
+			return
+		}
+		userIDs = append(userIDs, userID)
+	}
+
+	err = conversations.AddGroupMembers(c.Request.Context(), conversationID, uid, userIDs)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "members added"})
+}
+
+// RemoveGroupMember 移除群成员
+func (h *ConversationHandler) RemoveGroupMember(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	targetUserID, err := uuid.Parse(c.Param("user_id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
+		return
+	}
+
+	err = conversations.RemoveGroupMember(c.Request.Context(), conversationID, uid, targetUserID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "member removed"})
+}
+
+// QuitGroup 退出群聊
+func (h *ConversationHandler) QuitGroup(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	err = conversations.QuitGroup(c.Request.Context(), conversationID, uid)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "quit group successfully"})
+}
+
+// DissolveGroup 解散群聊
+func (h *ConversationHandler) DissolveGroup(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+	uid, _ := uuid.Parse(userID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	err = conversations.DissolveGroup(c.Request.Context(), conversationID, uid)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "group dissolved"})
+}
+
 type CreateConversationRequest struct {
 	Type           string   `json:"type" binding:"required,oneof=direct group"`
 	ParticipantIDs []string `json:"participant_ids" binding:"required,min=1"`
+}
+
+type CreateGroupRequest struct {
+	Name      string   `json:"name"`
+	Avatar    string   `json:"avatar"`
+	MemberIDs []string `json:"member_ids" binding:"required,min=1"`
+}
+
+type UpdateGroupRequest struct {
+	Name   string `json:"name"`
+	Avatar string `json:"avatar"`
+}
+
+type AddGroupMembersRequest struct {
+	UserIDs []string `json:"user_ids" binding:"required,min=1"`
 }
 
 // List 获取用户的会话列表

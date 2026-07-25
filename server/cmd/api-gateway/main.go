@@ -134,6 +134,7 @@ func main() {
 			convGroup.DELETE("/:id/members/:user_id", convHandler.RemoveGroupMember) // 移除成员
 			convGroup.POST("/:id/quit", convHandler.QuitGroup)                   // 退出群聊
 			convGroup.POST("/:id/dissolve", convHandler.DissolveGroup)           // 解散群聊
+			convGroup.PUT("/:id", convHandler.UpdateGroup)                // 更新群聊信息
 		}
 
 		// 分身路由

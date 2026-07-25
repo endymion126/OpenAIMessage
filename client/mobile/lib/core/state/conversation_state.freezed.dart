@@ -135,7 +135,9 @@ class __$$ConversationListStateImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ConversationListStateImpl implements _ConversationListState {
+class _$ConversationListStateImpl
+    with DiagnosticableTreeMixin
+    implements _ConversationListState {
   const _$ConversationListStateImpl(
       {final List<Conversation> conversations = const [],
       this.isLoading = false,
@@ -162,8 +164,19 @@ class _$ConversationListStateImpl implements _ConversationListState {
   final String? error;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'ConversationListState(conversations: $conversations, isLoading: $isLoading, hasMore: $hasMore, error: $error)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'ConversationListState'))
+      ..add(DiagnosticsProperty('conversations', conversations))
+      ..add(DiagnosticsProperty('isLoading', isLoading))
+      ..add(DiagnosticsProperty('hasMore', hasMore))
+      ..add(DiagnosticsProperty('error', error));
   }
 
   @override

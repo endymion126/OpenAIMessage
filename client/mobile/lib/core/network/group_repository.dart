@@ -37,7 +37,7 @@ class GroupRepository {
   }
 
   /// 移除群成员
-  Future<void> removeGroupMember(String conversationId, String userId) async {
+  Future<void> removeChatMember(String conversationId, String userId) async {
     await _apiClient.delete('/v1/conversations/$conversationId/members/$userId');
   }
 
@@ -50,9 +50,20 @@ class GroupRepository {
   Future<void> dissolveGroup(String conversationId) async {
     await _apiClient.delete('/v1/conversations/$conversationId');
   }
+
+  /// 更新群聊信息
+  Future<void> updateGroup({
+    required String conversationId,
+    String? name,
+    String? avatar,
+  }) async {
+    await _apiClient.patch('/v1/conversations/$conversationId', data: {
+      if (name != null) 'name': name,
+      if (avatar != null) 'avatar': avatar,
+    });
+  }
 }
 
-/// Provider
 final groupRepositoryProvider = Provider<GroupRepository>((ref) {
-  return GroupRepository(ref.watch(apiClientProvider));
+  return GroupRepository(ref.read(apiClientProvider));
 });

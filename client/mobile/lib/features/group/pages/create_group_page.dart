@@ -129,7 +129,7 @@ class _CreateGroupPageState extends ConsumerState<CreateGroupPage> {
                         itemCount: friends.length,
                         itemBuilder: (context, index) {
                           final friend = friends[index];
-                          final isSelected = _selectedFriends.contains(friend.id);
+                          final isSelected = _selectedFriends.contains(friend.friendId);
 
                           return Container(
                             margin: const EdgeInsets.only(bottom: 8),
@@ -158,9 +158,9 @@ class _CreateGroupPageState extends ConsumerState<CreateGroupPage> {
                                 onChanged: (value) {
                                   setState(() {
                                     if (value == true) {
-                                      _selectedFriends.add(friend.id);
+                                      _selectedFriends.add(friend.friendId);
                                     } else {
-                                      _selectedFriends.remove(friend.id);
+                                      _selectedFriends.remove(friend.friendId);
                                     }
                                   });
                                 },
@@ -168,9 +168,9 @@ class _CreateGroupPageState extends ConsumerState<CreateGroupPage> {
                               onTap: () {
                                 setState(() {
                                   if (isSelected) {
-                                    _selectedFriends.remove(friend.id);
+                                    _selectedFriends.remove(friend.friendId);
                                   } else {
-                                    _selectedFriends.add(friend.id);
+                                    _selectedFriends.add(friend.friendId);
                                   }
                                 });
                               },

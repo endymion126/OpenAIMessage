@@ -76,6 +76,16 @@ type Conversation struct {
 	UpdatedAt   time.Time  `json:"updated_at" db:"updated_at"`
 }
 
+// ConversationParticipant 会话参与者模型
+type ConversationParticipant struct {
+	ConversationID uuid.UUID  `json:"conversation_id" db:"conversation_id"`
+	UserID         uuid.UUID  `json:"user_id" db:"user_id"`
+	Role           string     `json:"role" db:"role"`
+	JoinedAt       time.Time  `json:"joined_at" db:"joined_at"`
+	Nickname       string     `json:"nickname" db:"nickname"` // 用户昵称（JOIN 查询）
+	Avatar         *string    `json:"avatar" db:"avatar"`     // 用户头像（JOIN 查询）
+}
+
 // Message 消息模型
 type Message struct {
 	ID             uuid.UUID  `json:"id" db:"id"`
