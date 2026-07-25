@@ -121,11 +121,19 @@ func main() {
 			convGroup.GET("", convHandler.List)
 			convGroup.POST("", convHandler.Create)
 			convGroup.POST("/direct", convHandler.GetOrCreateDirect)
+			convGroup.POST("/group", convHandler.CreateGroup) // 创建群聊
 			convGroup.GET("/:id", convHandler.Get)
 			convGroup.POST("/:id/messages", msgHandler.Send)
 			convGroup.GET("/:id/messages", msgHandler.List)
 			convGroup.POST("/:id/hosting", convHandler.UpdateHosting)
 			convGroup.GET("/:id/briefing", convHandler.GetBriefing)
+			
+			// 群聊相关
+			convGroup.GET("/:id/members", convHandler.GetGroupMembers)           // 获取成员列表
+			convGroup.POST("/:id/members", convHandler.AddGroupMembers)          // 添加成员
+			convGroup.DELETE("/:id/members/:user_id", convHandler.RemoveGroupMember) // 移除成员
+			convGroup.POST("/:id/quit", convHandler.QuitGroup)                   // 退出群聊
+			convGroup.POST("/:id/dissolve", convHandler.DissolveGroup)           // 解散群聊
 		}
 
 		// 分身路由

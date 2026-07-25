@@ -21,6 +21,7 @@ Conversation _$ConversationFromJson(Map<String, dynamic> json) => Conversation(
       updatedAt: json['updated_at'] == null
           ? null
           : DateTime.parse(json['updated_at'] as String),
+      memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
       isPinned: json['is_pinned'] as bool? ?? false,
       isMuted: json['is_muted'] as bool? ?? false,
       hostingAgentId: json['host_agent_id'] as String?,
@@ -39,6 +40,7 @@ Map<String, dynamic> _$ConversationToJson(Conversation instance) =>
       'last_message_time': instance.lastMessageTime?.toIso8601String(),
       'unread': instance.unreadCount,
       'updated_at': instance.updatedAt?.toIso8601String(),
+      'member_count': instance.memberCount,
       'is_pinned': instance.isPinned,
       'is_muted': instance.isMuted,
       'host_agent_id': instance.hostingAgentId,

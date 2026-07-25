@@ -18,6 +18,7 @@ import '../../features/settings/pages/settings_page.dart';
 import '../../features/friends/pages/add_friend_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/friends_list_page.dart';
+import '../../features/group/pages/create_group_page.dart';
 import '../state/auth_state.dart';
 
 /// 路由配置
@@ -117,6 +118,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/chat/:id',
         name: 'chat',
         builder: (context, state) => ChatPage(conversationId: state.pathParameters['id']!),
+      ),
+      
+      // 创建群聊
+      GoRoute(
+        path: '/group/create',
+        name: 'group-create',
+        builder: (context, state) => const CreateGroupPage(),
       ),
       
       // 好友相关路由

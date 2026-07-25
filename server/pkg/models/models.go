@@ -69,6 +69,9 @@ type Conversation struct {
 	Mode        string     `json:"mode" db:"mode"`
 	HostAgentID *uuid.UUID `json:"host_agent_id,omitempty" db:"host_agent_id"`
 	State       *JSONB     `json:"state,omitempty" db:"state"`
+	Name        string     `json:"name,omitempty" db:"name"`           // 群名称
+	Avatar      string     `json:"avatar,omitempty" db:"avatar"`       // 群头像
+	OwnerID     *uuid.UUID `json:"owner_id,omitempty" db:"owner_id"`   // 群主ID
 	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at" db:"updated_at"`
 }

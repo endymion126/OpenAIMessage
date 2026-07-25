@@ -126,7 +126,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   context.push('/friends/add');
                   break;
                 case 'create_group':
-                  // TODO: 创建群聊
+                  context.push('/group/create');
                   break;
                 case 'contacts':
                   context.push('/friends');
@@ -399,20 +399,45 @@ class _HomePageState extends ConsumerState<HomePage> {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: _getAvatarColor(conversation.id),
+                    color: conversation.type == 'group' 
+                        ? const Color(0xFF6B8EE8)  // 群聊使用蓝色
+                        : _getAvatarColor(conversation.id),
                     borderRadius: BorderRadius.circular(26),
                   ),
                   child: Center(
-                    child: Text(
-                      conversation.displayName.isNotEmpty ? conversation.displayName[0] : '群',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                    child: conversation.type == 'group'
+                        ? const Icon(Icons.group, color: Colors.white, size: 28)
+                        : Text(
+                            conversation.displayName.isNotEmpty ? conversation.displayName[0] : '群',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  ),
+                ),
+                // 群聊成员数
+                if (conversation.type == 'group' && conversation.memberCount > 0)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE88B6B),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${conversation.memberCount}',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 // 托管标识
                 if (conversation.isHosted)
                   Positioned(

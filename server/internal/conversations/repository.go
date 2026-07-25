@@ -133,6 +133,7 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			m.last_created_at,
 			COUNT(CASE WHEN msg.seq > cp.last_read_seq THEN 1 END) as unread_count,
 			CASE 
+				WHEN c.type = 'group' THEN c.name
 				WHEN c.type = 'direct' THEN (
 					SELECT u.nickname 
 					FROM conversation_participants cp2
@@ -143,6 +144,7 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 				ELSE NULL
 			END as name,
 			CASE 
+				WHEN c.type = 'group' THEN c.avatar
 				WHEN c.type = 'direct' THEN (
 					SELECT u.avatar 
 					FROM conversation_participants cp2
@@ -151,7 +153,15 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 					LIMIT 1
 				)
 				ELSE NULL
-			END as avatar
+			END as avatar,
+			CASE
+				WHEN c.type = 'group' THEN (
+					SELECT COUNT(*) 
+					FROM conversation_participants cp3 
+					WHERE cp3.conversation_id = c.id
+				)
+				ELSE 0
+			END as member_count
 		FROM conversations c
 		JOIN conversation_participants cp ON c.id = cp.conversation_id AND cp.user_id = $1
 		LEFT JOIN LATERAL (
@@ -165,7 +175,7 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			LIMIT 1
 		) m ON true
 		LEFT JOIN messages msg ON c.id = msg.conversation_id
-		GROUP BY c.id, c.type, c.mode, c.updated_at, m.last_content, m.last_created_at
+		GROUP BY c.id, c.type, c.mode, c.updated_at, m.last_content, m.last_created_at, c.name, c.avatar
 		ORDER BY COALESCE(m.last_created_at, c.created_at) DESC
 		LIMIT $2 OFFSET $3
 	`
@@ -185,8 +195,9 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			lastCreatedAt         *time.Time
 			unreadCount           int64
 			name, avatar          *string
+			memberCount           int64
 		)
-		err := rows.Scan(&id, &convType, &mode, &updatedAt, &lastMessage, &lastCreatedAt, &unreadCount, &name, &avatar)
+		err := rows.Scan(&id, &convType, &mode, &updatedAt, &lastMessage, &lastCreatedAt, &unreadCount, &name, &avatar, &memberCount)
 		if err != nil {
 			return nil, err
 		}
@@ -198,6 +209,7 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			"updated_at":   updatedAt,
 			"last_message": lastMessage,
 			"unread":       unreadCount,
+			"member_count": memberCount,
 		}
 		if name != nil {
 			conv["name"] = *name
