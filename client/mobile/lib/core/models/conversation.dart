@@ -27,6 +27,9 @@ class Conversation {
   @JsonKey(name: 'member_count')
   final int memberCount;  // 群聊成员数量
   
+  @JsonKey(name: 'owner_id')
+  final String? ownerId;  // 群主ID
+  
   @JsonKey(name: 'is_pinned')
   final bool isPinned;
   
@@ -51,6 +54,7 @@ class Conversation {
     this.unreadCount = 0,
     this.updatedAt,  // 改为可空
     this.memberCount = 0,  // 群聊成员数量
+    this.ownerId,  // 群主ID
     this.isPinned = false,
     this.isMuted = false,
     this.hostingAgentId,
@@ -95,6 +99,7 @@ class Conversation {
     int? unreadCount,
     DateTime? updatedAt,
     int? memberCount,
+    String? ownerId,
     bool? isPinned,
     bool? isMuted,
     String? hostingAgentId,
@@ -112,6 +117,7 @@ class Conversation {
       unreadCount: unreadCount ?? this.unreadCount,
       updatedAt: updatedAt ?? this.updatedAt,
       memberCount: memberCount ?? this.memberCount,
+      ownerId: ownerId ?? this.ownerId,
       isPinned: isPinned ?? this.isPinned,
       isMuted: isMuted ?? this.isMuted,
       hostingAgentId: hostingAgentId ?? this.hostingAgentId,

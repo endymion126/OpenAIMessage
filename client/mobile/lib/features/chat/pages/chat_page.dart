@@ -198,7 +198,10 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             )),
           ),
           const SizedBox(width: 9),
-          const Icon(Icons.more_horiz, color: AppColors.warmInk, size: 20),
+          GestureDetector(
+            onTap: () => _showGroupOptions(context),
+            child: const Icon(Icons.more_horiz, color: AppColors.warmInk, size: 20),
+          ),
         ],
       ),
     );
@@ -297,6 +300,66 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
 
   void _deleteMessage(Message msg) {
     ref.read(messagesProvider(widget.conversationId).notifier).deleteMessage(msg.id);
+  }
+
+  void _showGroupOptions(BuildContext context) {
+    // 获取会话信息判断是否是群聊
+    final conversationState = ref.read(conversationListProvider);
+    final conversation = conversationState.conversations.firstWhere(
+      (c) => c.id == widget.conversationId,
+      orElse: () => throw Exception('会话不存在'),
+    );
+
+    final isGroup = conversation.type == 'group';
+    final authState = ref.read(authStateProvider);
+    final currentUserId = authState is AuthAuthenticated ? authState.user.id : '';
+    final isOwner = conversation.ownerId == currentUserId;
+
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isGroup) ...[
+              ListTile(
+                leading: const Icon(Icons.settings),
+                title: const Text('群聊设置'),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/group/${widget.conversationId}/settings?name=${conversation.name ?? ''}&isOwner=$isOwner');
+                },
+              ),
+              if (isOwner)
+                ListTile(
+                  leading: const Icon(Icons.person_add),
+                  title: const Text('添加成员'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showAddMembersDialog(context);
+                  },
+                ),
+            ] else ...[
+              ListTile(
+                leading: const Icon(Icons.info),
+                title: const Text('查看资料'),
+                onTap: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddMembersDialog(BuildContext context) {
+    // 跳转到添加成员页面（复用创建群聊的选择好友页面）
+    // TODO: 实现添加成员页面
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('添加成员功能开发中')),
+    );
   }
 
   Widget _buildTopicBar() {
