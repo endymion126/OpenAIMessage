@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/models/friend_request.dart';
-import '../../../core/state/friend_request_state.dart';
+import '../../../features/friends/providers/friend_provider.dart';
+import '../../../features/friends/models/friendship.dart';
 
 /// 好友请求页面
 class FriendRequestPage extends ConsumerStatefulWidget {
@@ -18,13 +18,14 @@ class _FriendRequestPageState extends ConsumerState<FriendRequestPage> {
     super.initState();
     // 刷新好友请求列表
     Future.microtask(() {
-      ref.read(friendRequestProvider.notifier).refresh();
+      ref.read(friendProvider.notifier).loadRequests();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final requestsAsync = ref.watch(friendRequestProvider);
+    final friendState = ref.watch(friendProvider);
+    final requests = friendState.requests;
 
     return Scaffold(
       appBar: AppBar(
@@ -33,27 +34,17 @@ class _FriendRequestPageState extends ConsumerState<FriendRequestPage> {
         foregroundColor: Colors.black,
         elevation: 0.5,
       ),
-      body: requestsAsync.when(
-        data: (requests) {
-          if (requests.isEmpty) {
-            return const Center(
-              child: Text('暂无好友请求'),
-            );
-          }
-
-          return ListView.builder(
-            itemCount: requests.length,
-            itemBuilder: (context, index) {
-              final request = requests[index];
-              return _FriendRequestItem(request: request);
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Text('加载失败: $error'),
-        ),
-      ),
+      body: friendState.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : requests.isEmpty
+              ? const Center(child: Text('暂无好友请求'))
+              : ListView.builder(
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    final request = requests[index];
+                    return _FriendRequestItem(request: request);
+                  },
+                ),
     );
   }
 }
@@ -120,7 +111,7 @@ class _FriendRequestItem extends ConsumerWidget {
                 onTap: () async {
                   try {
                     await ref
-                        .read(friendRequestProvider.notifier)
+                        .read(friendProvider.notifier)
                         .acceptRequest(request.id);
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -153,7 +144,7 @@ class _FriendRequestItem extends ConsumerWidget {
                 onTap: () async {
                   try {
                     await ref
-                        .read(friendRequestProvider.notifier)
+                        .read(friendProvider.notifier)
                         .rejectRequest(request.id);
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
