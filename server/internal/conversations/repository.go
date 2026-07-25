@@ -161,7 +161,8 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 					WHERE cp3.conversation_id = c.id
 				)
 				ELSE 0
-			END as member_count
+			END as member_count,
+			c.owner_id
 		FROM conversations c
 		JOIN conversation_participants cp ON c.id = cp.conversation_id AND cp.user_id = $1
 		LEFT JOIN LATERAL (
@@ -175,7 +176,7 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			LIMIT 1
 		) m ON true
 		LEFT JOIN messages msg ON c.id = msg.conversation_id
-		GROUP BY c.id, c.type, c.mode, c.updated_at, m.last_content, m.last_created_at, c.name, c.avatar
+		GROUP BY c.id, c.type, c.mode, c.updated_at, m.last_content, m.last_created_at, c.name, c.avatar, c.owner_id
 		ORDER BY COALESCE(m.last_created_at, c.created_at) DESC
 		LIMIT $2 OFFSET $3
 	`
@@ -196,8 +197,9 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 			unreadCount           int64
 			name, avatar          *string
 			memberCount           int64
+			ownerID               *string
 		)
-		err := rows.Scan(&id, &convType, &mode, &updatedAt, &lastMessage, &lastCreatedAt, &unreadCount, &name, &avatar, &memberCount)
+		err := rows.Scan(&id, &convType, &mode, &updatedAt, &lastMessage, &lastCreatedAt, &unreadCount, &name, &avatar, &memberCount, &ownerID)
 		if err != nil {
 			return nil, err
 		}
@@ -219,6 +221,9 @@ func ListUserConversations(ctx context.Context, userID uuid.UUID, limit, offset 
 		}
 		if lastCreatedAt != nil {
 			conv["last_message_time"] = lastCreatedAt
+		}
+		if ownerID != nil {
+			conv["owner_id"] = *ownerID
 		}
 		conversations = append(conversations, conv)
 	}
