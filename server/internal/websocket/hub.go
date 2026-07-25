@@ -569,6 +569,7 @@ func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessag
 	// 获取会话信息（用于群聊通知）
 	var conversationType string
 	var groupName string
+	var senderAvatar string
 	if h.hub.db != nil {
 		err := h.hub.db.QueryRow(ctx, `
 			SELECT type, name FROM conversations WHERE id = $1
@@ -576,6 +577,14 @@ func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessag
 		if err != nil {
 			conversationType = "direct"
 			groupName = ""
+		}
+		
+		// 查询发送者头像
+		err = h.hub.db.QueryRow(ctx, `
+			SELECT avatar FROM users WHERE id = $1
+		`, userID).Scan(&senderAvatar)
+		if err != nil {
+			senderAvatar = ""
 		}
 	}
 
@@ -589,6 +598,7 @@ func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessag
 		"sender_type":       senderType,
 		"sender_uid":        userID.String(),
 		"sender_name":       senderName,
+		"sender_avatar":     senderAvatar,       // 添加发送者头像
 		"body":              body,
 		"content":           body["content"],
 		"created_at":        dbMsg.CreatedAt.Format(time.RFC3339),

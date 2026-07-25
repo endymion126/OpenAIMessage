@@ -18,6 +18,12 @@ class Message {
   @JsonKey(name: 'sender_uid')
   final String? senderUid;
   
+  @JsonKey(name: 'sender_name')
+  final String? senderName;  // 新增：发送者昵称
+  
+  @JsonKey(name: 'sender_avatar')
+  final String? senderAvatar;  // 新增：发送者头像
+  
   @JsonKey(name: 'agent_id')
   final String? agentId;
   
@@ -37,6 +43,8 @@ class Message {
     required this.seq,
     required this.senderType,
     this.senderUid,
+    this.senderName,    // 新增
+    this.senderAvatar,  // 新增
     this.agentId,
     required this.body,
     required this.createdAt,
@@ -65,6 +73,8 @@ class Message {
         seq: msg.seq,
         senderType: msg.senderType,
         senderUid: msg.senderUid,
+        senderName: json['sender_name'] as String?,    // 新增
+        senderAvatar: json['sender_avatar'] as String?,  // 新增
         agentId: msg.agentId,
         body: msg.body,
         createdAt: msg.createdAt,

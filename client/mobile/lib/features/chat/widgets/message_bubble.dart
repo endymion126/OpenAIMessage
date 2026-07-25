@@ -12,6 +12,7 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final Message? replyTo;
+  final bool isGroup;  // 新增：是否是群聊
 
   const MessageBubble({
     super.key,
@@ -21,6 +22,7 @@ class MessageBubble extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.replyTo,
+    this.isGroup = false,  // 默认不是群聊
   });
 
   @override
@@ -58,8 +60,9 @@ class MessageBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,  // 改为 start，适应昵称
         children: [
+          // 头像
           Container(
             width: 34,
             height: 34,
@@ -67,15 +70,18 @@ class MessageBubble extends StatelessWidget {
               color: AppColors.pine,
               borderRadius: BorderRadius.circular(17),
             ),
-            child: Center(
-              child: Text(
-                message.senderType == 'agent' ? 'AI' : '友',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: message.senderAvatar != null && message.senderAvatar!.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: message.senderAvatar!,
+                      width: 34,
+                      height: 34,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => _buildDefaultAvatar(),
+                      errorWidget: (context, url, error) => _buildDefaultAvatar(),
+                    )
+                  : _buildDefaultAvatar(),
             ),
           ),
           const SizedBox(width: 9),
@@ -84,37 +90,72 @@ class MessageBubble extends StatelessWidget {
       ),
     );
   }
+  
+  /// 构建默认头像
+  Widget _buildDefaultAvatar() {
+    return Center(
+      child: Text(
+        message.senderName != null && message.senderName!.isNotEmpty
+            ? message.senderName![0]  // 显示昵称首字
+            : (message.senderType == 'agent' ? 'AI' : '友'),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
 
   Widget _buildMessageContent({required bool isMe}) {
     return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: 280,
-        ),
-        padding: _getPadding(),
-        decoration: BoxDecoration(
-          color: isMe ? null : AppColors.cream,
-          gradient: isMe
-              ? LinearGradient(
-                  colors: [
-                    AppColors.cinnabar.withOpacity(0.15),
-                    AppColors.cinnabar.withOpacity(0.08)
-                  ],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 引用消息
-            if (replyTo != null) _buildReplyPreview(),
-            // 消息内容
-            _buildBody(),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          // 群聊时显示发送者昵称
+          if (!isMe && isGroup && message.senderName != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                message.senderName!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.ink2,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          // 消息气泡
+          Container(
+            constraints: BoxConstraints(
+              maxWidth: 280,
+            ),
+            padding: _getPadding(),
+            decoration: BoxDecoration(
+              color: isMe ? null : AppColors.cream,
+              gradient: isMe
+                  ? LinearGradient(
+                      colors: [
+                        AppColors.cinnabar.withOpacity(0.15),
+                        AppColors.cinnabar.withOpacity(0.08)
+                      ],
+                    )
+                  : null,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 引用消息
+                if (replyTo != null) _buildReplyPreview(),
+                // 消息内容
+                _buildBody(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

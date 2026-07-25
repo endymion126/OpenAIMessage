@@ -238,6 +238,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         return MessageBubble(
           message: msg,
           currentUserId: currentUserId,
+          isGroup: _isGroup(),  // 新增：判断是否是群聊
           onRetry: msg.status == MessageStatus.failed 
               ? () => _retryMessage(msg) 
               : null,
@@ -246,6 +247,14 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       },
       ),
     );
+  }
+  
+  /// 判断是否是群聊
+  bool _isGroup() {
+    final conversationState = ref.read(conversationListProvider);
+    final conversations = conversationState.conversations;
+    final conv = conversations.where((c) => c.id == widget.conversationId).firstOrNull;
+    return conv?.type == 'group';
   }
 
   void _retryMessage(Message msg) {

@@ -78,15 +78,18 @@ func GetMessagesByConversation(ctx context.Context, conversationID uuid.UUID, li
 	return messages, nil
 }
 
-// GetMessagesWithReadStatus 获取会话消息列表（包含已读状态）
+// GetMessagesWithReadStatus 获取会话消息列表（包含已读状态和发送者信息）
 func GetMessagesWithReadStatus(ctx context.Context, conversationID uuid.UUID, limit, offset int) ([]map[string]interface{}, error) {
-	// 简化查询，先返回基本消息，已读状态暂时返回空数组
+	// 查询消息并关联发送者信息
 	query := `
 		SELECT 
-			id, conversation_id, seq, sender_type, sender_uid, agent_id, body, ai_meta, created_at
-		FROM messages
-		WHERE conversation_id = $1
-		ORDER BY seq DESC
+			m.id, m.conversation_id, m.seq, m.sender_type, m.sender_uid, m.agent_id, m.body, m.ai_meta, m.created_at,
+			u.nickname as sender_name,
+			u.avatar as sender_avatar
+		FROM messages m
+		LEFT JOIN users u ON m.sender_uid = u.id
+		WHERE m.conversation_id = $1
+		ORDER BY m.seq DESC
 		LIMIT $2 OFFSET $3
 	`
 
@@ -107,9 +110,12 @@ func GetMessagesWithReadStatus(ctx context.Context, conversationID uuid.UUID, li
 			body           models.JSONB
 			aiMeta         *models.JSONB
 			createdAt      time.Time
+			senderName     *string  // 新增
+			senderAvatar   *string  // 新增
 		)
 		err := rows.Scan(
 			&id, &convID, &seq, &senderType, &senderUID, &agentID, &body, &aiMeta, &createdAt,
+			&senderName, &senderAvatar,  // 新增
 		)
 		if err != nil {
 			return nil, err
@@ -121,11 +127,13 @@ func GetMessagesWithReadStatus(ctx context.Context, conversationID uuid.UUID, li
 			"seq":             seq,
 			"sender_type":     senderType,
 			"sender_uid":      senderUID,
+			"sender_name":     senderName,     // 新增
+			"sender_avatar":   senderAvatar,   // 新增
 			"agent_id":        agentID,
 			"body":            body,
 			"ai_meta":         aiMeta,
-			"created_at":      createdAt.Format(time.RFC3339), // 返回 ISO 格式
-			"read_by":         []interface{}{}, // 暂时返回空数组
+			"created_at":      createdAt.Format(time.RFC3339),
+			"read_by":         []interface{}{},
 		}
 		messages = append(messages, msg)
 	}
