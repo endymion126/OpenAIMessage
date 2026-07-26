@@ -472,10 +472,11 @@ func (h *WebSocketHandler) handleMessage(client *Client, data []byte) {
 
 func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessage) {
 	var msg struct {
-		ConversationID string `json:"conversation_id"`
-		Content        string `json:"content"`
-		ClientMsgID    string `json:"client_msg_id"`
-		SenderType     string `json:"sender_type"`
+		ConversationID string          `json:"conversation_id"`
+		Content        string          `json:"content"`
+		Body           json.RawMessage `json:"body"` // 支持图片、视频等消息体
+		ClientMsgID    string          `json:"client_msg_id"`
+		SenderType     string          `json:"sender_type"`
 	}
 
 	if err := json.Unmarshal(data, &msg); err != nil {
@@ -531,11 +532,27 @@ func (h *WebSocketHandler) handleChatMessage(client *Client, data json.RawMessag
 	if senderType == "" {
 		senderType = "human"
 	}
-
-	body := models.JSONB{
-		"type":    "text",
-		"content": msg.Content,
-	}
+	// 构建消息体
+		var body models.JSONB
+		if len(msg.Body) > 0 {
+			// 使用前端发送的 body（图片、视频等）
+			var bodyMap map[string]interface{}
+			if err := json.Unmarshal(msg.Body, &bodyMap); err == nil {
+				body = models.JSONB(bodyMap)
+			} else {
+				// 解析失败，使用文本内容
+				body = models.JSONB{
+					"type":    "text",
+					"content": msg.Content,
+				}
+			}
+		} else {
+			// 默认文本消息
+			body = models.JSONB{
+				"type":    "text",
+				"content": msg.Content,
+			}
+		}
 
 	// 保存消息到数据库
 	dbMsg, err := messages.CreateMessage(
