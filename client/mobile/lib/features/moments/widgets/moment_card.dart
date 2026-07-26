@@ -368,28 +368,27 @@ class _MomentCardState extends State<MomentCard> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Column(
+      child: Wrap(
+        runSpacing: 8,
+        spacing: 16,
         children: comments.map((comment) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: comment.nickname ?? '用户',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.cinnabar,
-                    ),
+          return RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: comment.nickname ?? '用户',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.cinnabar,
                   ),
-                  const TextSpan(text: '：'),
-                  TextSpan(
-                    text: comment.content ?? '',
-                    style: const TextStyle(fontSize: 13, color: AppColors.warmInk),
-                  ),
-                ],
-              ),
+                ),
+                const TextSpan(text: '：'),
+                TextSpan(
+                  text: comment.content ?? '',
+                  style: const TextStyle(fontSize: 13, color: AppColors.warmInk),
+                ),
+              ],
             ),
           );
         }).toList(),
