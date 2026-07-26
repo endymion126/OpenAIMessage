@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../shared/theme/app_theme.dart';
 import '../../../core/models/moment.dart';
+import '../../chat/widgets/video_player_page.dart';
 import 'dart:ui';
 
 class MomentCard extends StatefulWidget {
@@ -197,41 +198,51 @@ class _MomentCardState extends State<MomentCard> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: media.type == MediaType.video
-            ? Stack(
-                alignment: Alignment.center,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: media.thumbnail ?? media.url,
-                    width: 250,
-                    height: 150,
-                    fit: BoxFit.cover,
-                  ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(20),
+            ? GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => VideoPlayerPage(videoUrl: media.url),
                     ),
-                    child: const Icon(Icons.play_arrow, color: Colors.white),
-                  ),
-                  if (media.duration != null)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '${media.duration}s',
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                  );
+                },
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: media.thumbnail ?? media.url,
+                      width: 250,
+                      height: 150,
+                      fit: BoxFit.cover,
+                    ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(Icons.play_arrow, color: Colors.white),
+                    ),
+                    if (media.duration != null)
+                      Positioned(
+                        bottom: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            '${media.duration}s',
+                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               )
             : CachedNetworkImage(
                 imageUrl: media.url,

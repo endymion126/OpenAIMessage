@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../core/state/moments_state.dart';
-import '../../../core/state/auth_state.dart';
 import '../../../core/models/moment.dart';
+import '../../../core/services/video_thumbnail_service.dart';
+import '../../../core/state/auth_state.dart';
 import '../../../core/providers/dio_provider.dart';
 
 /// 发布动态页面
@@ -149,11 +149,19 @@ class _CreateMomentPageState extends ConsumerState<CreateMomentPage> {
 
       if (response.statusCode == 200) {
         final data = response.data;
+        
+        // 获取视频时长
+        int? duration;
+        if (isVideo) {
+          final videoInfo = await VideoThumbnailService.getVideoInfo(file.path);
+          duration = videoInfo?.duration;
+        }
+        
         mediaList.add(MomentMedia(
           type: isVideo ? MediaType.video : MediaType.image,
           url: data['url'],
-          thumbnail: data['thumbnail'],
-          duration: isVideo ? (data['metadata']?['duration'] as int?) : null,
+          thumbnail: data['thumbnail'] ?? (isVideo ? data['url'] : null),
+          duration: duration ?? (isVideo ? (data['metadata']?['duration'] as int?) : null),
         ));
       }
     }

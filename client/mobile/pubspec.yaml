@@ -46,7 +46,7 @@ dependencies:
   # 多媒体
   image_picker: ^1.0.7
   flutter_image_compress: ^2.1.0
-  video_player: ^2.8.2
+  video_player: ^2.8.2                        # 视频缩略图提取
   media_kit: ^1.1.10                             # 视频播放器（软件解码）
   media_kit_video: ^1.2.4                        # 视频播放器 UI 组件
   media_kit_libs_video: ^1.0.4                   # 视频播放器原生库
