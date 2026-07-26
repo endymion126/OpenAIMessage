@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/widgets/components.dart';
 import '../../../shared/theme/app_theme.dart' hide AppColors;
@@ -453,6 +454,21 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           const SizedBox(width: 10),
           _buildRoundButton(Icons.emoji_emotions_outlined),
           const SizedBox(width: 10),
+          // 图片按钮
+          GestureDetector(
+            onTap: _showImagePicker,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                border: Border.all(color: AppColors.line),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(Icons.image, color: AppColors.warmInk, size: 19),
+            ),
+          ),
+          const SizedBox(width: 10),
           GestureDetector(
             onTap: _sendMessage,
             child: Container(
@@ -496,16 +512,45 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     
       ref.read(messagesProvider(widget.conversationId).notifier).sendMessage(content, currentUserId);
       _messageController.clear();
+  }
+  
+  /// 显示图片选择器
+  void _showImagePicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('从相册选择'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('拍照'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendImage(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  /// 选择并发送图片
+  Future<void> _pickAndSendImage(ImageSource source) async {
+    // TODO: 实现图片上传逻辑
+    // 1. 调用 ImageUploadService.pickCompressAndUpload()
+    // 2. 获取上传结果
+    // 3. 发送图片消息
     
-    // 滚动到底部
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+    debugPrint('📷 选择图片: $source');
   }
 }
