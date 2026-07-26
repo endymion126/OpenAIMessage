@@ -98,6 +98,13 @@ func main() {
 	providerHandler := handlers.NewProviderHandler()
 	momentHandler := handlers.NewMomentHandler()
 	wsHandler := websocket.NewWebSocketHandler(hub)
+	
+	// 创建存储服务
+	store, err := handlers.SetupStorage()
+	if err != nil {
+		logger.Fatal("Failed to setup storage", zap.Error(err))
+	}
+	uploadHandler := handlers.NewUploadHandler(store, logger)
 	aiConfigHandler := handlers.NewAIConfigHandler(ai_configs.NewRepository())
 	friendHandler := handlers.NewFriendHandler(hub)
 
@@ -217,11 +224,26 @@ func main() {
 			friendGroup.DELETE("/:id", friendHandler.DeleteFriendship)
 		}
 
+		// 文件上传路由
+		uploadGroup := v1.Group("/upload")
+		uploadGroup.Use(authService.Middleware())
+		{
+			uploadGroup.POST("", uploadHandler.Upload)
+		}
+
 		// 会话管理路由（补充）
 		convGroup.DELETE("/:id", convHandler.Delete)
 
 		// 用量路由
 		v1.GET("/usage/summary", authService.Middleware(), getUsage)
+	}
+
+	// 静态文件服务（上传的文件）
+	storageType := viper.GetString("storage.type")
+	if storageType == "local" {
+		uploadDir := viper.GetString("storage.local.dir")
+		router.Static("/uploads", uploadDir)
+		logger.Info("Serving static files", zap.String("path", uploadDir))
 	}
 
 	// WebSocket 路由
@@ -286,6 +308,11 @@ func initConfig() error {
 	viper.SetDefault("jwt.secret_key", "change-me-in-production")
 	viper.SetDefault("jwt.access_expiry", "15m")
 	viper.SetDefault("jwt.refresh_expiry", "168h")
+	
+	// 存储配置默认值
+	viper.SetDefault("storage.type", "local")
+	viper.SetDefault("storage.local.dir", "./uploads")
+	viper.SetDefault("storage.local.url_prefix", "http://localhost:8080/uploads")
 
 	return viper.ReadInConfig()
 }
