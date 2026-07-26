@@ -3,6 +3,7 @@ import 'package:photo_view/photo_view.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../core/models/message.dart';
+import 'video_player_page.dart';
 
 /// 消息气泡组件
 class MessageBubble extends StatelessWidget {
@@ -227,15 +228,78 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget _buildVideoMessage() {
-    return Container(
-      width: 200,
-      height: 150,
-      decoration: BoxDecoration(
-        color: AppColors.paper2,
-        borderRadius: BorderRadius.circular(12),
+    final url = message.body.url;
+    final thumbnail = message.body.thumbnail;
+    
+    if (url == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Builder(
+      builder: (context) => GestureDetector(
+        onTap: () => _showVideoPlayer(context, url),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: thumbnail != null
+                  ? CachedNetworkImage(
+                      imageUrl: thumbnail,
+                      width: 200,
+                      height: 150,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        width: 200,
+                        height: 150,
+                        color: AppColors.paper2,
+                        child: const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        width: 200,
+                        height: 150,
+                        color: AppColors.paper2,
+                        child: const Icon(Icons.video_library, color: AppColors.ink3),
+                      ),
+                    )
+                  : Container(
+                      width: 200,
+                      height: 150,
+                      color: AppColors.paper2,
+                      child: const Icon(Icons.video_library, color: AppColors.ink3),
+                    ),
+            ),
+            // 播放按钮
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: const Icon(
+                Icons.play_arrow,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
+          ],
+        ),
       ),
-      child: const Center(
-        child: Icon(Icons.play_circle_outline, size: 48, color: AppColors.warmInk),
+    );
+  }
+  
+  /// 显示视频播放器
+  void _showVideoPlayer(BuildContext context, String url) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VideoPlayerPage(
+          videoUrl: url,
+          thumbnailUrl: message.body.thumbnail,
+        ),
       ),
     );
   }

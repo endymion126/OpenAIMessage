@@ -438,7 +438,8 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       decoration: const BoxDecoration(color: AppColors.paper2),
       child: Row(
         children: [
-          _buildRoundButton(Icons.mic),
+          // 加号按钮（多媒体功能）
+          _buildAddButton(),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -455,23 +456,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             ),
           ),
           const SizedBox(width: 10),
-          _buildRoundButton(Icons.emoji_emotions_outlined),
-          const SizedBox(width: 10),
-          // 图片按钮
-          GestureDetector(
-            onTap: _showImagePicker,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                border: Border.all(color: AppColors.line),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(Icons.image, color: AppColors.warmInk, size: 19),
-            ),
-          ),
-          const SizedBox(width: 10),
+          // 发送按钮
           GestureDetector(
             onTap: _sendMessage,
             child: Container(
@@ -489,6 +474,69 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             ),
           ),
         ],
+      ),
+    );
+  }
+  
+  /// 加号按钮（多媒体功能）
+  Widget _buildAddButton() {
+    return GestureDetector(
+      onTap: _showMediaMenu,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Icon(Icons.add, color: AppColors.warmInk, size: 22),
+      ),
+    );
+  }
+  
+  /// 显示多媒体菜单
+  void _showMediaMenu() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('拍照'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('从相册选择图片'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam),
+              title: const Text('录制视频'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendVideo(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.video_library),
+              title: const Text('从相册选择视频'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndSendVideo(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -515,6 +563,108 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     
       ref.read(messagesProvider(widget.conversationId).notifier).sendMessage(content, currentUserId);
       _messageController.clear();
+  }
+  
+  /// 选择并发送视频
+  Future<void> _pickAndSendVideo(ImageSource source) async {
+    try {
+      debugPrint('🎥 开始选择视频: $source');
+      
+      // 1. 选择视频
+      final picker = ImagePicker();
+      final XFile? video = await picker.pickVideo(
+        source: source,
+        maxDuration: const Duration(minutes: 5), // 限制5分钟
+      );
+      
+      if (video == null) {
+        debugPrint('⚠️ 用户取消选择视频');
+        return;
+      }
+      
+      debugPrint('🎥 视频选择成功: ${video.path}');
+      
+      // 2. 显示上传进度
+      // TODO: 添加上传进度指示器
+      
+      // 3. 上传视频到服务器
+      final authState = ref.read(authStateProvider);
+      final token = authState is AuthAuthenticated ? authState.accessToken : null;
+      
+      if (token == null) {
+        debugPrint('❌ 未找到认证 token');
+        return;
+      }
+      
+      final dio = ref.read(dioProvider);
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(video.path),
+        'type': 'video',
+        'conversation_id': widget.conversationId,
+      });
+      
+      final response = await dio.post(
+        '/v1/upload',
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+      
+      if (response.statusCode != 200) {
+        debugPrint('❌ 视频上传失败: ${response.statusCode}');
+        return;
+      }
+      
+      final data = response.data;
+      final videoUrl = data['url'] as String;
+      final thumbnail = data['thumbnail'] as String?;
+      final metadata = data['metadata'] as Map<String, dynamic>?;
+      
+      debugPrint('✅ 视频上传成功: $videoUrl');
+      
+      // 4. 发送视频消息
+      final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+      
+      // 创建视频消息
+      final clientMsgId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
+      final currentMessages = ref.read(messagesProvider(widget.conversationId)).value ?? [];
+      
+      final optimisticMessage = Message(
+        id: clientMsgId,
+        conversationId: widget.conversationId,
+        seq: currentMessages.isNotEmpty ? currentMessages.last.seq + 1 : 1,
+        senderType: 'human',
+        senderUid: currentUserId,
+        body: MessageBody(
+          type: 'video',
+          content: null,
+          url: videoUrl,
+          thumbnail: thumbnail,
+          metadata: metadata,
+        ),
+        createdAt: DateTime.now(),
+        status: MessageStatus.sending,
+      );
+      
+      // 添加临时消息
+      ref.read(messagesProvider(widget.conversationId).notifier).addOptimisticMessage(optimisticMessage);
+      
+      // 发送 WebSocket 消息
+      WebSocketManager.instance.sendVideoMessage(
+        conversationId: widget.conversationId,
+        videoUrl: videoUrl,
+        thumbnail: thumbnail,
+        metadata: metadata,
+        clientMsgId: clientMsgId,
+      );
+      
+    } catch (e) {
+      debugPrint('❌ 视频处理失败: $e');
+      // TODO: 显示错误提示
+    }
   }
   
   /// 显示图片选择器

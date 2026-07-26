@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:media_kit/media_kit.dart'; // 视频播放器
 
 import 'core/router/app_router.dart';
 import 'core/providers/websocket_provider.dart';
@@ -14,6 +15,9 @@ import 'shared/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // 初始化 media_kit
+  MediaKit.ensureInitialized();
   
   // 加载环境变量
   await dotenv.load(fileName: '.env');

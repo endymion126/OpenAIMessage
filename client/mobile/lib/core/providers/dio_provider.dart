@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../state/auth_state.dart';
 
 /// Dio 客户端 Provider
 final dioProvider = Provider<Dio>((ref) {
@@ -16,6 +17,18 @@ final dioProvider = Provider<Dio>((ref) {
     request: true,
     responseBody: true,
     error: true,
+  ));
+  
+  // 添加 401 拦截器
+  dio.interceptors.add(InterceptorsWrapper(
+    onError: (error, handler) {
+      if (error.response?.statusCode == 401) {
+        // Token 过期，清除认证状态
+        print('⚠️ 收到 401 响应，清除认证状态');
+        ref.read(authStateProvider.notifier).logout();
+      }
+      handler.next(error);
+    },
   ));
   
   return dio;

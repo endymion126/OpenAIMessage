@@ -76,6 +76,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final userJson = prefs.getString('user');
       
       if (accessToken != null && userJson != null) {
+        // 检查 token 是否过期
+        if (_isTokenExpired(accessToken)) {
+          print('⚠️ Token 已过期，清除认证状态');
+          await logout();
+          return;
+        }
+        
         final user = User.fromJson(
           Map<String, dynamic>.from(jsonDecode(userJson)),
         );
@@ -95,6 +102,30 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
     } catch (e) {
       state = const AuthUnauthenticated();
+    }
+  }
+  
+  /// 检查 token 是否过期
+  bool _isTokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+      
+      // 解码 payload
+      final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final data = Map<String, dynamic>.from(jsonDecode(payload));
+      
+      final exp = data['exp'] as int?;
+      if (exp == null) return true;
+      
+      final expTime = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+      final now = DateTime.now();
+      
+      // 提前 5 分钟判定为过期，避免边界情况
+      return now.isAfter(expTime.subtract(const Duration(minutes: 5)));
+    } catch (e) {
+      print('❌ Token 解析失败: $e');
+      return true;
     }
   }
   

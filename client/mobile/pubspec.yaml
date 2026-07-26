@@ -47,6 +47,9 @@ dependencies:
   image_picker: ^1.0.7
   flutter_image_compress: ^2.1.0
   video_player: ^2.8.2
+  media_kit: ^1.1.10                             # 视频播放器（软件解码）
+  media_kit_video: ^1.2.4                        # 视频播放器 UI 组件
+  media_kit_libs_video: ^1.0.4                   # 视频播放器原生库
   flutter_sound: ^9.0.0
   photo_view: ^0.14.0
   path_provider: ^2.1.2
