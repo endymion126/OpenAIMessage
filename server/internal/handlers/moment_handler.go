@@ -157,7 +157,12 @@ func (h *MomentHandler) CreateInteraction(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, gin.H{
 		"id":         i.ID.String(),
+		"moment_id":  i.MomentID.String(),
+		"actor_uid":  i.ActorUID.String(),
+		"actor_type": i.ActorType,
+		"agent_id":   i.AgentID,
 		"kind":       i.Kind,
+		"content":    i.Content,
 		"created_at": i.CreatedAt,
 	})
 }
