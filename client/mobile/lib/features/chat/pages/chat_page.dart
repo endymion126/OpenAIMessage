@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:async';
 
 import '../../../shared/widgets/components.dart';
 import '../../../shared/theme/app_theme.dart' hide AppColors;
@@ -12,6 +15,7 @@ import '../../../core/state/auth_state.dart';
 import '../../../core/models/message.dart';
 import '../../../core/network/websocket_manager.dart';
 import '../../../core/providers/dio_provider.dart';
+import '../../../core/services/audio_recorder_service.dart';
 import '../widgets/message_bubble.dart';
 
 /// 聊天页面
@@ -30,6 +34,14 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   bool _isLoadingMore = false;
   bool _initialScrollDone = false;
   double _lastKeyboardHeight = 0;
+  
+  // 录音相关状态
+  bool _isVoiceMode = false;
+  bool _isRecording = false;
+  bool _willCancel = false;
+  String? _currentRecordingPath;
+  Timer? _recordingTimer;
+  int _recordingDuration = 0;
 
   @override
   void initState() {
@@ -279,7 +291,17 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ImagePreviewPage(imageUrl: url),
+        builder: (context) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            iconTheme: const IconThemeData(color: Colors.white),
+          ),
+          body: PhotoView(
+            imageProvider: CachedNetworkImageProvider(url),
+          ),
+        ),
       ),
     );
   }
@@ -441,39 +463,92 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           // 加号按钮（多媒体功能）
           _buildAddButton(),
           const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: _messageController,
-              decoration: InputDecoration(
-                hintText: '说点什么…',
-                filled: true,
-                fillColor: AppColors.card,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColors.line),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // 发送按钮
+          // 语音/文字切换按钮
           GestureDetector(
-            onTap: _sendMessage,
+            onTap: () => setState(() => _isVoiceMode = !_isVoiceMode),
             child: Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.cinnabar, AppColors.persimmon],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: AppColors.card,
+                border: Border.all(color: AppColors.line),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(Icons.send, color: Color(0xFFFFF8F0), size: 17),
+              child: Icon(
+                _isVoiceMode ? Icons.keyboard : Icons.mic,
+                color: AppColors.warmInk,
+                size: 20,
+              ),
             ),
           ),
+          const SizedBox(width: 10),
+          // 语音模式：长按录音按钮；文字模式：输入框
+          _isVoiceMode ? _buildVoiceRecordButton() : Expanded(child: _buildTextInput()),
+          const SizedBox(width: 10),
+          // 发送按钮（仅文字模式显示）
+          if (!_isVoiceMode)
+            GestureDetector(
+              onTap: _sendMessage,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.cinnabar, AppColors.persimmon],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(Icons.send, color: Color(0xFFFFF8F0), size: 17),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+  
+  /// 文本输入框
+  Widget _buildTextInput() {
+    return TextField(
+      controller: _messageController,
+      decoration: InputDecoration(
+        hintText: '说点什么…',
+        filled: true,
+        fillColor: AppColors.card,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+      ),
+    );
+  }
+  
+  /// 语音录音按钮
+  Widget _buildVoiceRecordButton() {
+    return Expanded(
+      child: GestureDetector(
+        onLongPressStart: _startRecording,
+        onLongPressEnd: _stopRecording,
+        onLongPressMoveUpdate: _onRecordingMove,
+        child: Container(
+          height: 40,
+          decoration: BoxDecoration(
+            color: _isRecording ? AppColors.cinnabar : AppColors.card,
+            border: Border.all(color: AppColors.line),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            _isRecording 
+                ? (_willCancel ? '松开取消' : '松开发送')
+                : '按住说话',
+            style: TextStyle(
+              color: _isRecording ? Colors.white : AppColors.warmInk,
+              fontSize: 14,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -664,6 +739,159 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
     } catch (e) {
       debugPrint('❌ 视频处理失败: $e');
       // TODO: 显示错误提示
+    }
+  }
+  
+  /// 开始录音
+  Future<void> _startRecording(LongPressStartDetails details) async {
+    debugPrint('🎤 开始录音');
+    
+    final path = await AudioRecorderService.instance.startRecording();
+    if (path == null) {
+      debugPrint('❌ 录音启动失败');
+      return;
+    }
+    
+    setState(() {
+      _isRecording = true;
+      _willCancel = false;
+      _currentRecordingPath = path;
+      _recordingDuration = 0;
+    });
+    
+    // 启动计时器
+    _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() {
+        _recordingDuration++;
+      });
+      
+      // 最长60秒
+      if (_recordingDuration >= 60) {
+        _stopRecording(LongPressEndDetails());
+      }
+    });
+  }
+  
+  /// 停止录音
+  Future<void> _stopRecording(LongPressEndDetails details) async {
+    if (!_isRecording) return;
+    
+    debugPrint('🎤 停止录音');
+    
+    _recordingTimer?.cancel();
+    _recordingTimer = null;
+    
+    final path = await AudioRecorderService.instance.stopRecording();
+    setState(() {
+      _isRecording = false;
+    });
+    
+    // 如果要取消，直接返回
+    if (_willCancel) {
+      debugPrint('🗑️ 取消发送录音');
+      setState(() {
+        _willCancel = false;
+      });
+      return;
+    }
+    
+    // 录音时长小于1秒，不发送
+    if (_recordingDuration < 1) {
+      debugPrint('⚠️ 录音时长过短');
+      return;
+    }
+    
+    if (path != null) {
+      debugPrint('✅ 录音完成: $path, 时长: ${_recordingDuration}秒');
+      await _uploadAndSendAudio(path, _recordingDuration);
+    }
+  }
+  
+  /// 录音移动检测（上滑取消）
+  void _onRecordingMove(LongPressMoveUpdateDetails details) {
+    // 上滑超过100像素取消
+    final willCancel = details.localOffsetFromOrigin.dy < -100;
+    if (willCancel != _willCancel) {
+      setState(() {
+        _willCancel = willCancel;
+      });
+    }
+  }
+  
+  /// 上传并发送音频消息
+  Future<void> _uploadAndSendAudio(String path, int duration) async {
+    try {
+      debugPrint('📤 开始上传音频: $path');
+      
+      final authState = ref.read(authStateProvider);
+      final token = authState is AuthAuthenticated ? authState.accessToken : null;
+      
+      if (token == null) {
+        debugPrint('❌ 未找到认证 token');
+        return;
+      }
+      
+      final dio = ref.read(dioProvider);
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(path),
+        'type': 'audio',
+        'conversation_id': widget.conversationId,
+      });
+      
+      final response = await dio.post(
+        '/v1/upload',
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+      
+      if (response.statusCode != 200) {
+        debugPrint('❌ 音频上传失败: ${response.statusCode}');
+        return;
+      }
+      
+      final data = response.data;
+      final audioUrl = data['url'] as String;
+      
+      debugPrint('✅ 音频上传成功: $audioUrl');
+      
+      // 发送音频消息
+      final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+      final clientMsgId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
+      final currentMessages = ref.read(messagesProvider(widget.conversationId)).value ?? [];
+      
+      final optimisticMessage = Message(
+        id: clientMsgId,
+        conversationId: widget.conversationId,
+        seq: currentMessages.isNotEmpty ? currentMessages.last.seq + 1 : 1,
+        senderType: 'human',
+        senderUid: currentUserId,
+        body: MessageBody(
+          type: 'audio',
+          content: null,
+          url: audioUrl,
+          metadata: {
+            'duration': duration,
+          },
+        ),
+        createdAt: DateTime.now(),
+        status: MessageStatus.sending,
+      );
+      
+      ref.read(messagesProvider(widget.conversationId).notifier).addOptimisticMessage(optimisticMessage);
+      
+      WebSocketManager.instance.sendAudioMessage(
+        conversationId: widget.conversationId,
+        audioUrl: audioUrl,
+        duration: duration,
+        clientMsgId: clientMsgId,
+      );
+      
+    } catch (e) {
+      debugPrint('❌ 音频上传失败: $e');
     }
   }
   

@@ -185,6 +185,32 @@ class WebSocketManager {
     });
   }
   
+  /// 发送音频消息
+  void sendAudioMessage({
+    required String conversationId,
+    required String audioUrl,
+    int? duration,
+    Map<String, dynamic>? metadata,
+    String? clientMsgId,
+  }) {
+    send({
+      'type': 'message',
+      'data': {
+        'conversation_id': conversationId,
+        'body': {
+          'type': 'audio',
+          'url': audioUrl,
+          'metadata': {
+            ...?metadata,
+            'duration': duration,
+          },
+        },
+        'client_msg_id': clientMsgId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'sender_type': 'human',
+      },
+    });
+  }
+  
   /// 发送已读回执
   void sendReadReceipt({
     required String conversationId,
