@@ -76,6 +76,8 @@ class Interaction {
   final InteractionKind kind;
   final String? content; // 评论内容
   final DateTime createdAt;
+  final String? nickname; // 评论者昵称
+  final String? avatar; // 评论者头像
   
   const Interaction({
     required this.id,
@@ -86,6 +88,8 @@ class Interaction {
     required this.kind,
     this.content,
     required this.createdAt,
+    this.nickname,
+    this.avatar,
   });
   
   factory Interaction.fromJson(Map<String, dynamic> json) {
@@ -98,6 +102,8 @@ class Interaction {
       kind: json['kind'] == 'comment' ? InteractionKind.comment : InteractionKind.like,
       content: json['content'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
+      nickname: json['user']?['nickname'] as String? ?? json['nickname'] as String?,
+      avatar: json['user']?['avatar'] as String? ?? json['avatar'] as String?,
     );
   }
   
@@ -164,6 +170,28 @@ class Moment {
   });
   
   factory Moment.fromJson(Map<String, dynamic> json) {
+    // 解析互动列表
+    List<Interaction>? interactions;
+    if (json['likes_list'] != null || json['comments_list'] != null) {
+      interactions = [];
+      if (json['likes_list'] != null) {
+        interactions.addAll(
+          (json['likes_list'] as List<dynamic>)
+              .map((i) => Interaction.fromJson(i as Map<String, dynamic>))
+        );
+      }
+      if (json['comments_list'] != null) {
+        interactions.addAll(
+          (json['comments_list'] as List<dynamic>)
+              .map((i) => Interaction.fromJson(i as Map<String, dynamic>))
+        );
+      }
+    } else if (json['interactions'] != null) {
+      interactions = (json['interactions'] as List<dynamic>)
+          .map((i) => Interaction.fromJson(i as Map<String, dynamic>))
+          .toList();
+    }
+
     return Moment(
       id: json['id'] as String,
       userId: json['user_id'] as String,
@@ -177,9 +205,7 @@ class Moment {
           : null,
       likes: json['likes'] as int? ?? 0,
       comments: json['comments'] as int? ?? 0,
-      interactions: (json['interactions'] as List<dynamic>?)
-          ?.map((i) => Interaction.fromJson(i as Map<String, dynamic>))
-          .toList(),
+      interactions: interactions,
     );
   }
   

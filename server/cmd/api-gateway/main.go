@@ -208,6 +208,7 @@ func main() {
 			momentGroup.POST("", momentHandler.Create)
 			momentGroup.GET("/drafts", momentHandler.ListDrafts)
 			momentGroup.POST("/:id/interactions", momentHandler.CreateInteraction)
+			momentGroup.DELETE("/:id/interactions/:iid", momentHandler.DeleteInteraction)
 		}
 
 		// 好友路由

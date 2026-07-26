@@ -346,7 +346,7 @@ class _MomentCardState extends State<MomentCard> {
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              likes.map((l) => l.actorUid).join(', '), // TODO: 显示昵称
+              likes.map((l) => l.nickname ?? '用户').join(', '),
               style: const TextStyle(fontSize: 13, color: AppColors.warmInk),
             ),
           ),
@@ -375,9 +375,9 @@ class _MomentCardState extends State<MomentCard> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 评论者昵称（TODO: 显示真实昵称）
+                // 评论者昵称
                 Text(
-                  '用户${comment.actorUid.substring(0, 4)}',
+                  comment.nickname ?? '用户',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

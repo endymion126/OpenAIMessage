@@ -167,6 +167,38 @@ func (h *MomentHandler) CreateInteraction(c *gin.Context) {
 	})
 }
 
+// DeleteInteraction 删除互动（取消点赞/删除评论）
+func (h *MomentHandler) DeleteInteraction(c *gin.Context) {
+	userID := auth.GetUserID(c)
+	if userID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	momentID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid moment id"})
+		return
+	}
+
+	interactionID, err := uuid.Parse(c.Param("iid"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid interaction id"})
+		return
+	}
+
+	uid, _ := uuid.Parse(userID)
+
+	// TODO: 验证是否是自己的互动
+	err = moments.DeleteInteraction(c.Request.Context(), momentID, interactionID, uid)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
 // ListDrafts 获取草稿列表
 func (h *MomentHandler) ListDrafts(c *gin.Context) {
 	// TODO: 实现真正的草稿列表

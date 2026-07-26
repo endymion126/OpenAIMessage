@@ -130,6 +130,23 @@ func ListMoments(ctx context.Context, userID uuid.UUID, limit, offset int) ([]ma
 		moments = []map[string]interface{}{}
 	}
 
+	// 为每个动态获取互动列表（点赞和评论）
+	for i, moment := range moments {
+		momentID := uuid.MustParse(moment["id"].(string))
+		
+		// 获取点赞列表
+		likes, err := ListInteractionsWithUser(ctx, momentID, "like")
+		if err == nil {
+			moments[i]["likes_list"] = likes
+		}
+		
+		// 获取评论列表
+		comments, err := ListInteractionsWithUser(ctx, momentID, "comment")
+		if err == nil {
+			moments[i]["comments_list"] = comments
+		}
+	}
+
 	return moments, nil
 }
 
@@ -191,6 +208,83 @@ func ListInteractions(ctx context.Context, momentID uuid.UUID, kind string) ([]I
 	}
 
 	return interactions, nil
+}
+
+// ListInteractionsWithUser 获取动态的互动列表（包含用户信息）
+func ListInteractionsWithUser(ctx context.Context, momentID uuid.UUID, kind string) ([]map[string]interface{}, error) {
+	query := `
+		SELECT 
+			i.id, i.moment_id, i.actor_uid, i.actor_type, i.agent_id, i.kind, i.content, i.created_at,
+			u.nickname, u.avatar
+		FROM interactions i
+		JOIN users u ON i.actor_uid = u.id
+		WHERE i.moment_id = $1 AND i.kind = $2
+		ORDER BY i.created_at ASC
+	`
+
+	rows, err := database.Pool.Query(ctx, query, momentID, kind)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var interactions []map[string]interface{}
+	for rows.Next() {
+		var (
+			id, momentID, actorUID, actorType, kind string
+			agentID                                 *uuid.UUID
+			content                                 *string
+			createdAt                               time.Time
+			nickname, avatar                        string
+		)
+		err := rows.Scan(
+			&id, &momentID, &actorUID, &actorType, &agentID, &kind, &content, &createdAt,
+			&nickname, &avatar,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		interactions = append(interactions, map[string]interface{}{
+			"id":         id,
+			"moment_id":  momentID,
+			"actor_uid":  actorUID,
+			"actor_type": actorType,
+			"agent_id":   agentID,
+			"kind":       kind,
+			"content":    content,
+			"created_at": createdAt,
+			"user": map[string]string{
+				"nickname": nickname,
+				"avatar":   avatar,
+			},
+		})
+	}
+
+	if interactions == nil {
+		interactions = []map[string]interface{}{}
+	}
+
+	return interactions, nil
+}
+
+// DeleteInteraction 删除互动
+func DeleteInteraction(ctx context.Context, momentID, interactionID, actorUID uuid.UUID) error {
+	query := `
+		DELETE FROM interactions
+		WHERE id = $1 AND moment_id = $2 AND actor_uid = $3
+	`
+	
+	result, err := database.Pool.Exec(ctx, query, interactionID, momentID, actorUID)
+	if err != nil {
+		return err
+	}
+	
+	if result.RowsAffected() == 0 {
+		return errors.New("interaction not found")
+	}
+	
+	return nil
 }
 
 // Moment 模型定义
