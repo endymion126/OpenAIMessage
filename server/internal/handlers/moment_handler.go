@@ -100,7 +100,11 @@ func (h *MomentHandler) Create(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, gin.H{
 		"id":         m.ID.String(),
+		"user_id":    m.UserID.String(),
 		"origin":     m.Origin,
+		"content":    m.Content,
+		"media_ids":  m.MediaIDs,
+		"visibility": m.Visibility,
 		"created_at": m.CreatedAt,
 	})
 }

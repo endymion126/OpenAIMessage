@@ -125,6 +125,11 @@ func ListMoments(ctx context.Context, userID uuid.UUID, limit, offset int) ([]ma
 		})
 	}
 
+	// 确保返回空数组而不是 nil
+	if moments == nil {
+		moments = []map[string]interface{}{}
+	}
+
 	return moments, nil
 }
 

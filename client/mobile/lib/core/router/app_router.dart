@@ -13,6 +13,7 @@ import '../../features/chat/pages/chat_page.dart';
 import '../../features/agents/pages/agents_page.dart';
 import '../../features/agents/pages/agent_edit_page.dart';
 import '../../features/moments/pages/moments_page.dart';
+import '../../features/moments/pages/create_moment_page.dart';
 import '../../features/relationships/pages/health_page.dart';
 import '../../features/settings/pages/settings_page.dart';
 import '../../features/friends/pages/add_friend_page.dart';
@@ -94,6 +95,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/moments',
             name: 'moments',
             builder: (context, state) => const MomentsPage(),
+            routes: [
+              GoRoute(
+                path: 'create',
+                name: 'create-moment',
+                builder: (context, state) => const CreateMomentPage(),
+              ),
+            ],
           ),
           GoRoute(
             path: '/agents',
@@ -174,51 +182,57 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
     
     // 重定向逻辑
-    redirect: (context, state) {
-      final isAuthenticated = authState is AuthAuthenticated;
-      final hasCompletedOnboarding = authState is AuthAuthenticated 
-          ? authState.hasCompletedOnboarding 
-          : false;
+        redirect: (context, state) {
+          // 如果是初始状态或加载中，不执行重定向
+          if (authState is AuthInitial || authState is AuthLoading) {
+            print('⏳ 认证状态加载中，暂不重定向');
+            return null;
+          }
       
-      final currentPath = state.matchedLocation;
-      print('🔄 路由重定向检测: path=$currentPath, authenticated=$isAuthenticated, onboarding=$hasCompletedOnboarding');
+          final isAuthenticated = authState is AuthAuthenticated;
+          final hasCompletedOnboarding = authState is AuthAuthenticated 
+              ? authState.hasCompletedOnboarding 
+              : false;
       
-      final isOnWelcome = currentPath == '/welcome';
-      final isOnLogin = currentPath == '/login';
-      final isOnCreateAgent = currentPath == '/create-agent';
-      final isOnByok = currentPath == '/byok-config';
-      final isOnAddProvider = currentPath == '/add-provider';
-      final isOnConfigSuccess = currentPath == '/config-success';
+          final currentPath = state.matchedLocation;
+          print('🔄 路由重定向检测: path=$currentPath, authenticated=$isAuthenticated, onboarding=$hasCompletedOnboarding');
       
-      // 未登录时，重定向到欢迎页
-      if (!isAuthenticated && !isOnWelcome && !isOnLogin) {
-        print('↩️ 未登录，重定向到 /welcome');
-        return '/welcome';
-      }
+          final isOnWelcome = currentPath == '/welcome';
+          final isOnLogin = currentPath == '/login';
+          final isOnCreateAgent = currentPath == '/create-agent';
+          final isOnByok = currentPath == '/byok-config';
+          final isOnAddProvider = currentPath == '/add-provider';
+          final isOnConfigSuccess = currentPath == '/config-success';
       
-      // 已登录但未完成引导，允许访问引导相关页面
-      if (isAuthenticated && !hasCompletedOnboarding && 
-          !isOnCreateAgent && !isOnByok && !isOnAddProvider && !isOnConfigSuccess) {
-        print('↩️ 已登录未完成引导，重定向到 /create-agent');
-        return '/create-agent';
-      }
+          // 未登录时，重定向到欢迎页
+          if (!isAuthenticated && !isOnWelcome && !isOnLogin) {
+            print('↩️ 未登录，重定向到 /welcome');
+            return '/welcome';
+          }
       
-      // 已登录且已完成引导，允许访问创建分身相关页面
-      if (isAuthenticated && hasCompletedOnboarding &&
-          (isOnWelcome || isOnLogin)) {
-        print('↩️ 已登录已完成引导，重定向到 /home');
-        return '/home';
-      }
+          // 已登录但未完成引导，允许访问引导相关页面
+          if (isAuthenticated && !hasCompletedOnboarding &&
+              !isOnCreateAgent && !isOnByok && !isOnAddProvider && !isOnConfigSuccess) {
+            print('↩️ 已登录未完成引导，重定向到 /create-agent');
+            return '/create-agent';
+          }
       
-      // 未登录用户在引导页面，重定向到欢迎页
-      if (!isAuthenticated && (isOnCreateAgent || isOnByok || isOnAddProvider || isOnConfigSuccess)) {
-        print('↩️ 未登录用户在引导页，重定向到 /welcome');
-        return '/welcome';
-      }
+          // 已登录且已完成引导，允许访问创建分身相关页面
+          if (isAuthenticated && hasCompletedOnboarding &&
+              (isOnWelcome || isOnLogin)) {
+            print('↩️ 已登录已完成引导，重定向到 /home');
+            return '/home';
+          }
       
-      print('✅ 无需重定向');
-      return null;
-    },
+          // 未登录用户在引导页面，重定向到欢迎页
+          if (!isAuthenticated && (isOnCreateAgent || isOnByok || isOnAddProvider || isOnConfigSuccess)) {
+            print('↩️ 未登录用户在引导页，重定向到 /welcome');
+            return '/welcome';
+          }
+      
+          print('✅ 无需重定向');
+          return null;
+        },
     
     // 错误处理
     errorBuilder: (context, state) => Scaffold(

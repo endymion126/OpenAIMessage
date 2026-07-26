@@ -12,7 +12,19 @@ final dioProvider = Provider<Dio>((ref) {
     // 不要设置全局 Content-Type，让 Dio 根据请求类型自动设置
   ));
   
-  // 添加拦截器（日志）
+  // 添加认证拦截器（自动添加 Authorization header）
+  dio.interceptors.add(InterceptorsWrapper(
+    onRequest: (options, handler) {
+      // 从 authState 获取 token
+      final authState = ref.read(authStateProvider);
+      if (authState is AuthAuthenticated) {
+        options.headers['Authorization'] = 'Bearer ${authState.accessToken}';
+      }
+      handler.next(options);
+    },
+  ));
+  
+  // 添加日志拦截器
   dio.interceptors.add(LogInterceptor(
     request: true,
     responseBody: true,

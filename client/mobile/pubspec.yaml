@@ -50,6 +50,7 @@ dependencies:
   media_kit: ^1.1.10                             # 视频播放器（软件解码）
   media_kit_video: ^1.2.4                        # 视频播放器 UI 组件
   media_kit_libs_video: ^1.0.4                   # 视频播放器原生库
+  timeago: ^3.6.0                                # 时间格式化
   flutter_sound: ^9.0.0
   photo_view: ^0.14.0
   path_provider: ^2.1.2
