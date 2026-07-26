@@ -133,11 +133,15 @@ class _MomentsPageState extends ConsumerState<MomentsPage> {
         }
 
         final moment = state.moments[index];
-        return MomentCard(
-          moment: moment,
-          currentUserId: currentUserId,
-          onLike: () => _handleLike(moment, currentUserId),
-          onComment: (content) => _handleComment(moment.id, content),
+        final isLiked = moment.isLikedBy(currentUserId ?? '');
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 22),
+          child: MomentCard(
+            moment: moment,
+            isLiked: isLiked,
+            onLike: () => _handleLike(moment, currentUserId),
+            onComment: () {}, // TODO: 实现评论功能
+          ),
         );
       },
     );
