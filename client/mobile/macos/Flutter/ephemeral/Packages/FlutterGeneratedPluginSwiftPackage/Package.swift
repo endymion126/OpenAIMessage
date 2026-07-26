@@ -17,6 +17,7 @@ let package = Package(
     dependencies: [
         .package(name: "connectivity_plus", path: "../.packages/connectivity_plus-6.1.5"),
         .package(name: "file_selector_macos", path: "../.packages/file_selector_macos-0.9.5"),
+        .package(name: "flutter_image_compress_macos", path: "../.packages/flutter_image_compress_macos-1.1.0"),
         .package(name: "shared_preferences_foundation", path: "../.packages/shared_preferences_foundation-2.5.6"),
         .package(name: "sqflite_darwin", path: "../.packages/sqflite_darwin-2.4.3+1"),
         .package(name: "sqlite3_flutter_libs", path: "../.packages/sqlite3_flutter_libs-0.5.42"),
@@ -29,6 +30,7 @@ let package = Package(
             dependencies: [
                 .product(name: "connectivity-plus", package: "connectivity_plus"),
                 .product(name: "file-selector-macos", package: "file_selector_macos"),
+                .product(name: "flutter-image-compress-macos", package: "flutter_image_compress_macos"),
                 .product(name: "shared-preferences-foundation", package: "shared_preferences_foundation"),
                 .product(name: "sqflite-darwin", package: "sqflite_darwin"),
                 .product(name: "sqlite3-flutter-libs", package: "sqlite3_flutter_libs"),

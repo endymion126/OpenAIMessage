@@ -16,6 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "connectivity_plus", path: "../.packages/connectivity_plus-6.1.5"),
+        .package(name: "flutter_image_compress_common", path: "../.packages/flutter_image_compress_common-1.1.1"),
         .package(name: "image_picker_ios", path: "../.packages/image_picker_ios-0.8.13+6"),
         .package(name: "permission_handler_apple", path: "../.packages/permission_handler_apple-9.4.10"),
         .package(name: "shared_preferences_foundation", path: "../.packages/shared_preferences_foundation-2.5.6"),
@@ -29,6 +30,7 @@ let package = Package(
             name: "FlutterGeneratedPluginSwiftPackage",
             dependencies: [
                 .product(name: "connectivity-plus", package: "connectivity_plus"),
+                .product(name: "flutter-image-compress-common", package: "flutter_image_compress_common"),
                 .product(name: "image-picker-ios", package: "image_picker_ios"),
                 .product(name: "permission-handler-apple", package: "permission_handler_apple"),
                 .product(name: "shared-preferences-foundation", package: "shared_preferences_foundation"),
