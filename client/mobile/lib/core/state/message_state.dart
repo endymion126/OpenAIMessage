@@ -149,6 +149,14 @@ class MessagesNotifier extends StateNotifier<AsyncValue<List<Message>>> {
     }
   }
   
+  /// 添加乐观更新消息（用于图片等媒体消息）
+  void addOptimisticMessage(Message message) {
+    final currentMessages = state.value ?? [];
+    final updatedMessages = [...currentMessages, message];
+    updatedMessages.sort((a, b) => a.seq.compareTo(b.seq));
+    state = AsyncValue.data(updatedMessages);
+  }
+  
   /// 确认消息发送成功，替换临时消息
   void _confirmMessage(String? clientMsgId, String? serverMsgId, int? seq) {
     if (clientMsgId == null || serverMsgId == null) return;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:dio/dio.dart';
 
 import '../../../shared/widgets/components.dart';
 import '../../../shared/theme/app_theme.dart' hide AppColors;
@@ -9,6 +10,8 @@ import '../../../core/state/message_state.dart';
 import '../../../core/state/conversation_state.dart';
 import '../../../core/state/auth_state.dart';
 import '../../../core/models/message.dart';
+import '../../../core/network/websocket_manager.dart';
+import '../../../core/providers/dio_provider.dart';
 import '../widgets/message_bubble.dart';
 
 /// 聊天页面
@@ -546,11 +549,90 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   
   /// 选择并发送图片
   Future<void> _pickAndSendImage(ImageSource source) async {
-    // TODO: 实现图片上传逻辑
-    // 1. 调用 ImageUploadService.pickCompressAndUpload()
-    // 2. 获取上传结果
-    // 3. 发送图片消息
-    
-    debugPrint('📷 选择图片: $source');
+    try {
+      debugPrint('📷 开始选择图片: $source');
+      
+      // 1. 选择图片
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      
+      if (image == null) {
+        debugPrint('⚠️ 用户取消选择图片');
+        return;
+      }
+      
+      debugPrint('📷 图片选择成功: ${image.path}');
+      
+      // 2. 显示上传进度
+      // TODO: 添加上传进度指示器
+      
+      // 3. 上传图片到服务器
+      final dio = ref.read(dioProvider);
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(image.path),
+        'type': 'image',
+        'conversation_id': widget.conversationId,
+      });
+      
+      final response = await dio.post('/v1/upload', data: formData);
+      
+      if (response.statusCode != 200) {
+        debugPrint('❌ 图片上传失败: ${response.statusCode}');
+        return;
+      }
+      
+      final data = response.data;
+      final imageUrl = data['url'] as String;
+      final thumbnail = data['thumbnail'] as String?;
+      final metadata = data['metadata'] as Map<String, dynamic>?;
+      
+      debugPrint('✅ 图片上传成功: $imageUrl');
+      
+      // 4. 发送图片消息
+      final authState = ref.read(authStateProvider);
+      final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+      
+      // 创建图片消息
+      final clientMsgId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
+      final currentMessages = ref.read(messagesProvider(widget.conversationId)).value ?? [];
+      
+      final optimisticMessage = Message(
+        id: clientMsgId,
+        conversationId: widget.conversationId,
+        seq: currentMessages.isNotEmpty ? currentMessages.last.seq + 1 : 1,
+        senderType: 'human',
+        senderUid: currentUserId,
+        body: MessageBody(
+          type: 'image',
+          content: null,
+          url: imageUrl,
+          thumbnail: thumbnail,
+          metadata: metadata,
+        ),
+        createdAt: DateTime.now(),
+        status: MessageStatus.sending,
+      );
+      
+      // 添加临时消息
+      ref.read(messagesProvider(widget.conversationId).notifier).addOptimisticMessage(optimisticMessage);
+      
+      // 发送 WebSocket 消息
+      WebSocketManager.instance.sendImageMessage(
+        conversationId: widget.conversationId,
+        imageUrl: imageUrl,
+        thumbnail: thumbnail,
+        metadata: metadata,
+        clientMsgId: clientMsgId,
+      );
+      
+    } catch (e) {
+      debugPrint('❌ 图片处理失败: $e');
+      // TODO: 显示错误提示
+    }
   }
 }

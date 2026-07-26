@@ -137,6 +137,30 @@ class WebSocketManager {
     });
   }
   
+  /// 发送图片消息
+  void sendImageMessage({
+    required String conversationId,
+    required String imageUrl,
+    String? thumbnail,
+    Map<String, dynamic>? metadata,
+    String? clientMsgId,
+  }) {
+    send({
+      'type': 'message',
+      'data': {
+        'conversation_id': conversationId,
+        'body': {
+          'type': 'image',
+          'url': imageUrl,
+          'thumbnail': thumbnail,
+          'metadata': metadata,
+        },
+        'client_msg_id': clientMsgId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'sender_type': 'human',
+      },
+    });
+  }
+  
   /// 发送已读回执
   void sendReadReceipt({
     required String conversationId,
