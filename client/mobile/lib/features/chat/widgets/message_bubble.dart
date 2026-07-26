@@ -332,6 +332,63 @@ class MessageBubble extends StatelessWidget {
   }
 
   void _showImagePreview(String url) {
-    // 这个方法需要在聊天页面中实现导航
+    // 使用 Navigator 跳转到图片预览页面
+    // 需要在使用 MessageBubble 的地方传入 context
+    // 这里提供回调方式
+    if (onTap != null) {
+      onTap!();
+    }
+  }
+}
+
+/// 图片预览页面
+class ImagePreviewPage extends StatefulWidget {
+  final String imageUrl;
+  final String? thumbnailUrl;
+
+  const ImagePreviewPage({
+    super.key,
+    required this.imageUrl,
+    this.thumbnailUrl,
+  });
+
+  @override
+  State<ImagePreviewPage> createState() => _ImagePreviewPageState();
+}
+
+class _ImagePreviewPageState extends State<ImagePreviewPage> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: GestureDetector(
+        onTap: () => Navigator.of(context).pop(),
+        child: Center(
+          child: PhotoView(
+            imageProvider: CachedNetworkImageProvider(widget.imageUrl),
+            backgroundDecoration: const BoxDecoration(color: Colors.black),
+            minScale: PhotoViewComputedScale.contained,
+            maxScale: PhotoViewComputedScale.covered * 2,
+            initialScale: PhotoViewComputedScale.contained,
+            loadingBuilder: (context, event) => Center(
+              child: CircularProgressIndicator(
+                value: event?.expectedTotalBytes != null
+                    ? event!.cumulativeBytesLoaded / event.expectedTotalBytes!
+                    : null,
+                color: Colors.white,
+              ),
+            ),
+            errorBuilder: (context, error, stackTrace) => const Center(
+              child: Icon(Icons.broken_image, color: Colors.white, size: 48),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

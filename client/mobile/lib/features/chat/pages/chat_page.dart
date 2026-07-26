@@ -242,6 +242,9 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           onRetry: msg.status == MessageStatus.failed 
               ? () => _retryMessage(msg) 
               : null,
+          onTap: msg.body.type == 'image' && msg.body.url != null
+              ? () => _showImagePreview(context, msg.body.url!)
+              : null,
           onLongPress: () => _showMessageOptions(context, msg),
         );
       },
@@ -265,6 +268,16 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   void _retryMessage(Message msg) {
     // 重新发送消息
     ref.read(messagesProvider(widget.conversationId).notifier).retryMessage(msg.id);
+  }
+
+  /// 显示图片预览
+  void _showImagePreview(BuildContext context, String url) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ImagePreviewPage(imageUrl: url),
+      ),
+    );
   }
 
   void _showMessageOptions(BuildContext context, Message msg) {
