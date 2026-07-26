@@ -87,13 +87,23 @@ class _MomentCardState extends State<MomentCard> {
             // 时间和互动按钮
             _buildInteractionBar(isLiked),
             
-            // 点赞列表
-            if (widget.moment.likes > 0)
-              _buildLikesList(),
-            
-            // 评论列表
-            if (_hasComments())
-              _buildCommentsList(),
+            // 评论框（点赞 + 评论）
+            if (widget.moment.likes > 0 || _hasComments())
+              Container(
+                margin: const EdgeInsets.only(top: 9),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFCF8F0), // cream 奶油色
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (widget.moment.likes > 0) _buildLikesList(),
+                    if (_hasComments()) _buildCommentsList(),
+                  ],
+                ),
+              ),
             
             // 评论输入框
             if (_showCommentInput)
@@ -338,16 +348,22 @@ class _MomentCardState extends State<MomentCard> {
 
     if (likes.isEmpty) return const SizedBox.shrink();
 
+    // 点赞列表：显示前几个名字 + 总数
+    final displayNames = likes.take(3).map((l) => l.nickname ?? '用户').toList();
+    final remaining = likes.length - displayNames.length;
+    final likeText = remaining > 0 
+        ? '${displayNames.join('、')} 等 ${likes.length} 人'
+        : displayNames.join('、');
+
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Row(
         children: [
-          const Icon(Icons.favorite, size: 14, color: AppColors.cinnabar),
-          const SizedBox(width: 4),
+          const Text('♥ ', style: TextStyle(fontSize: 12, color: Color(0xFF6A4830))),
           Expanded(
             child: Text(
-              likes.map((l) => l.nickname ?? '用户').join(', '),
-              style: const TextStyle(fontSize: 13, color: AppColors.warmInk),
+              likeText,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF6A4830), fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -366,33 +382,34 @@ class _MomentCardState extends State<MomentCard> {
 
     if (comments.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Wrap(
-        runSpacing: 8,
-        spacing: 16,
-        children: comments.map((comment) {
-          return RichText(
+    return Column(
+      children: comments.map((comment) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: RichText(
             text: TextSpan(
               children: [
                 TextSpan(
                   text: comment.nickname ?? '用户',
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.cinnabar,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6A4830),
                   ),
                 ),
-                const TextSpan(text: '：'),
+                const TextSpan(
+                  text: '：',
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF5C4030)),
+                ),
                 TextSpan(
                   text: comment.content ?? '',
-                  style: const TextStyle(fontSize: 13, color: AppColors.warmInk),
+                  style: const TextStyle(fontSize: 12.5, color: Color(0xFF5C4030)),
                 ),
               ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 
