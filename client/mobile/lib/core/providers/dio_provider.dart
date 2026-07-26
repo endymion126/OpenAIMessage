@@ -8,9 +8,7 @@ final dioProvider = Provider<Dio>((ref) {
     baseUrl: dotenv.env['API_BASE_URL'] ?? 'http://localhost:8080',
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    // 不要设置全局 Content-Type，让 Dio 根据请求类型自动设置
   ));
   
   // 添加拦截器（日志）
