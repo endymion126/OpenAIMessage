@@ -34,10 +34,10 @@ func main() {
 		nickname string
 		avatar   string
 	}{
-		{user1ID, "18621273061", "小明", "https://api.dicebear.com/7.x/avataaars/svg?seed=xiaoming"},
-		{user2ID, "13800138000", "小红", "https://api.dicebear.com/7.x/avataaars/svg?seed=xiaohong"},
-		{user3ID, "13900139000", "小李", "https://api.dicebear.com/7.x/avataaars/svg?seed=xiaoli"},
-		{user4ID, "13700137000", "小王", "https://api.dicebear.com/7.x/avataaars/svg?seed=xiaowang"},
+		{user1ID, "18621273061", "小明", "https://api.dicebear.com/7.x/avataaars/png?seed=xiaoming"},
+		{user2ID, "13800138000", "小红", "https://api.dicebear.com/7.x/avataaars/png?seed=xiaohong"},
+		{user3ID, "13900139000", "小李", "https://api.dicebear.com/7.x/avataaars/png?seed=xiaoli"},
+		{user4ID, "13700137000", "小王", "https://api.dicebear.com/7.x/avataaars/png?seed=xiaowang"},
 	}
 
 	for _, u := range users {
