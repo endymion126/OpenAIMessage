@@ -572,6 +572,14 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       // TODO: 添加上传进度指示器
       
       // 3. 上传图片到服务器
+      final authState = ref.read(authStateProvider);
+      final token = authState is AuthAuthenticated ? authState.accessToken : null;
+      
+      if (token == null) {
+        debugPrint('❌ 未找到认证 token');
+        return;
+      }
+      
       final dio = ref.read(dioProvider);
       final formData = FormData.fromMap({
         'file': await MultipartFile.fromFile(image.path),
@@ -579,7 +587,15 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         'conversation_id': widget.conversationId,
       });
       
-      final response = await dio.post('/v1/upload', data: formData);
+      final response = await dio.post(
+        '/v1/upload',
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        ),
+      );
       
       if (response.statusCode != 200) {
         debugPrint('❌ 图片上传失败: ${response.statusCode}');
@@ -594,7 +610,6 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       debugPrint('✅ 图片上传成功: $imageUrl');
       
       // 4. 发送图片消息
-      final authState = ref.read(authStateProvider);
       final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
       
       // 创建图片消息
