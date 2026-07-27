@@ -13,10 +13,14 @@ import '../../../core/state/message_state.dart';
 import '../../../core/state/conversation_state.dart';
 import '../../../core/state/auth_state.dart';
 import '../../../core/models/message.dart';
+import '../../../core/models/conversation.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/conversation_repository.dart';
 import '../../../core/network/websocket_manager.dart';
 import '../../../core/providers/dio_provider.dart';
 import '../../../core/services/audio_recorder_service.dart';
 import '../widgets/message_bubble.dart';
+import '../widgets/pending_confirmation_banner.dart';
 
 /// 聊天页面
 class ChatPage extends ConsumerStatefulWidget {
@@ -149,6 +153,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         child: Column(
           children: [
             _buildNavbar(context),
+            PendingConfirmationBanner(conversationId: widget.conversationId),
             Expanded(
               child: messagesAsync.when(
                 data: (messages) => _buildMessageList(messages, currentUserId),
@@ -165,6 +170,34 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   }
 
   Widget _buildNavbar(BuildContext context) {
+    // 从会话列表中获取当前会话的托管状态
+    final convState = ref.watch(conversationListProvider);
+    final conv = convState.conversations
+        .where((c) => c.id == widget.conversationId)
+        .firstOrNull;
+
+    final isHosted = conv?.isHosted ?? false;
+    final isPaused = conv?.needsTakeover ?? false;
+
+    // 根据托管状态显示不同文本和颜色
+    String hostingLabel;
+    Color hostingColor;
+    String statusText;
+
+    if (isHosted) {
+      hostingLabel = '托管中';
+      hostingColor = const Color(0xFF4CAF50); // 绿色
+      statusText = 'AI 托管中';
+    } else if (isPaused) {
+      hostingLabel = '已暂停';
+      hostingColor = const Color(0xFFE88B6B); // 珊瑚红
+      statusText = '托管已暂停';
+    } else {
+      hostingLabel = '开启托管';
+      hostingColor = const Color(0xFFD4944A); // 琥珀色
+      statusText = '本人模式中';
+    }
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
       decoration: const BoxDecoration(
@@ -186,32 +219,35 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             child: const Icon(Icons.chevron_left, color: AppColors.warmInk, size: 24),
           ),
           const SizedBox(width: 9),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('聊天', style: TextStyle(
+                const Text('聊天', style: TextStyle(
                   fontFamily: 'NotoSerifSC',
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                   color: AppColors.warmInk,
                 )),
-                SizedBox(height: 2),
-                Text('本人模式中', style: TextStyle(fontSize: 12, color: AppColors.ink3)),
+                const SizedBox(height: 2),
+                Text(statusText, style: TextStyle(fontSize: 12, color: AppColors.ink3)),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.amber.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(999),
+          GestureDetector(
+            onTap: () => _showHostingDialog(context, conv),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: hostingColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(hostingLabel, style: TextStyle(
+                fontSize: 12,
+                color: hostingColor,
+                fontWeight: FontWeight.w500,
+              )),
             ),
-            child: const Text('开启托管', style: TextStyle(
-              fontSize: 12,
-              color: AppColors.amber,
-              fontWeight: FontWeight.w500,
-            )),
           ),
           const SizedBox(width: 9),
           GestureDetector(
@@ -219,6 +255,22 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             child: const Icon(Icons.more_horiz, color: AppColors.warmInk, size: 20),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 显示托管设置对话框
+  void _showHostingDialog(BuildContext context, Conversation? conv) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => _HostingSheet(
+        conversationId: widget.conversationId,
+        currentMode: conv?.mode ?? 'human',
+        currentAgentId: conv?.hostingAgentId,
       ),
     );
   }
@@ -1027,5 +1079,180 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       debugPrint('❌ 图片处理失败: $e');
       // TODO: 显示错误提示
     }
+  }
+}
+
+/// 托管设置底部弹窗
+class _HostingSheet extends ConsumerStatefulWidget {
+  final String conversationId;
+  final String currentMode;
+  final String? currentAgentId;
+
+  const _HostingSheet({
+    required this.conversationId,
+    required this.currentMode,
+    this.currentAgentId,
+  });
+
+  @override
+  ConsumerState<_HostingSheet> createState() => _HostingSheetState();
+}
+
+class _HostingSheetState extends ConsumerState<_HostingSheet> {
+  List<Map<String, dynamic>> _agents = [];
+  String? _selectedAgentId;
+  bool _isLoading = true;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAgentId = widget.currentAgentId;
+    _loadAgents();
+  }
+
+  Future<void> _loadAgents() async {
+    try {
+      final dio = ref.read(apiClientProvider);
+      final response = await dio.get('/v1/agents');
+      final data = response.data['data'] as List? ?? [];
+      setState(() {
+        _agents = List<Map<String, dynamic>>.from(data);
+        // 如果当前有选中的 agent，保持选中
+        if (_selectedAgentId == null && _agents.isNotEmpty) {
+          _selectedAgentId = _agents.first['id'] as String?;
+        }
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载分身失败: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _setMode(String mode, {String? agentId}) async {
+    setState(() => _isSaving = true);
+    try {
+      final repo = ref.read(conversationRepositoryProvider);
+      await repo.updateHosting(
+        widget.conversationId,
+        mode: mode,
+        hostAgentId: agentId,
+      );
+
+      // 更新本地会话状态
+      ref.read(conversationListProvider.notifier).updateHosting(
+        widget.conversationId,
+        mode,
+        agentId,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(
+            mode == 'hosted' ? '已开启 AI 托管' :
+            mode == 'paused' ? '托管已暂停' : '已切换为本人模式',
+          )),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('操作失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 标题
+          const Text('托管设置', style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          )),
+          const SizedBox(height: 8),
+          const Text(
+            '选择一个 AI 分身替你回复消息',
+            style: TextStyle(fontSize: 14, color: Colors.grey),
+          ),
+          const SizedBox(height: 20),
+
+          // 分身列表
+          if (_isLoading)
+            const Center(child: Padding(
+              padding: EdgeInsets.all(20),
+              child: CircularProgressIndicator(),
+            ))
+          else if (_agents.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Text('暂无分身，请先创建一个分身'),
+            )
+          else
+            ..._agents.map((agent) => RadioListTile<String>(
+              value: agent['id'] as String,
+              groupValue: _selectedAgentId,
+              title: Text(agent['name'] as String? ?? '未命名分身'),
+              subtitle: Text(
+                agent['default_autonomy'] as String? ?? 'L2',
+                style: const TextStyle(fontSize: 12),
+              ),
+              onChanged: (value) {
+                setState(() => _selectedAgentId = value);
+              },
+            )),
+
+          const SizedBox(height: 20),
+
+          // 操作按钮
+          Row(
+            children: [
+              // 关闭托管
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _isSaving ? null : () => _setMode('human'),
+                  child: const Text('本人回复'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // 开启托管
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _isSaving || _selectedAgentId == null
+                      ? null
+                      : () => _setMode('hosted', agentId: _selectedAgentId),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFE88B6B),
+                    foregroundColor: Colors.white,
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text('开启托管'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
   }
 }

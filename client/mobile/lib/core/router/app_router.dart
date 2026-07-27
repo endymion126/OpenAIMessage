@@ -10,6 +10,7 @@ import '../../features/onboarding/pages/add_provider_page.dart';
 import '../../features/onboarding/pages/config_success_page.dart';
 import '../../features/chat/pages/home_page.dart';
 import '../../features/chat/pages/chat_page.dart';
+import '../../features/chat/pages/pending_confirmation_page.dart';
 import '../../features/agents/pages/agents_page.dart';
 import '../../features/agents/pages/agent_edit_page.dart';
 import '../../features/moments/pages/moments_page.dart';
@@ -128,6 +129,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/chat/:id',
         name: 'chat',
         builder: (context, state) => ChatPage(conversationId: state.pathParameters['id']!),
+      ),
+      
+      // 待确认消息页面
+      GoRoute(
+        path: '/pending-confirmations/:conversationId',
+        name: 'pending-confirmations',
+        builder: (context, state) => PendingConfirmationPage(
+          conversationId: state.pathParameters['conversationId']!,
+        ),
       ),
       
       // 创建群聊

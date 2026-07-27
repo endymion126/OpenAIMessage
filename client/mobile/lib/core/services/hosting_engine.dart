@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/conversation.dart';
 import '../models/message.dart';
@@ -12,7 +12,8 @@ import '../network/api_client.dart';
 import '../network/conversation_repository.dart';
 import '../network/websocket_dispatcher.dart';
 import '../network/websocket_manager.dart';
-import '../services/llm_service.dart';
+import 'llm_service.dart';
+import 'pending_confirmation.dart';
 
 /// 客户端托管引擎
 ///
@@ -27,6 +28,7 @@ class HostingEngine {
   final ConversationRepository _convRepo;
   final WebSocketDispatcher _dispatcher;
   final Dio _apiClient;
+  final Ref _ref;
 
   StreamSubscription? _subscription;
   final Set<String> _processing = {}; // 防止重复处理同一会话
@@ -45,6 +47,7 @@ class HostingEngine {
     this._convRepo,
     this._dispatcher,
     this._apiClient,
+    this._ref,
   );
 
   /// 启动引擎
@@ -138,14 +141,59 @@ class HostingEngine {
       // 3. 更新消息缓存
       _updateMessageCache(conversationId, msg);
 
-      // 4. 安全护栏检查
+      // 4. 风险评估
       final content = msg.body.content ?? '';
       if (content.isEmpty) return;
 
-      if (_checkGuard(content)) {
-        debugPrint('[HostingEngine] Guard blocked for $conversationId');
-        // 暂停托管
+      final (riskLevel, riskReason) = _assessRiskLevel(content);
+
+      // 高风险：暂停托管，进入待确认队列
+      if (riskLevel == MessageRiskLevel.high) {
+        debugPrint('[HostingEngine] High risk blocked for $conversationId: $riskReason');
         await _pauseHosting(conversationId, conv);
+        // 生成草稿回复（让 LLM 生成一个保守的回复）
+        final configs = await _llmService.getAIConfigs();
+        if (configs.isEmpty) return;
+        final config = configs.first;
+        final llmMessages = _buildContext(
+          agentPersona,
+          _msgCache[conversationId] ?? [],
+          conversationId,
+        );
+        final result = await _callLLMWithRetry(config, llmMessages, conversationId);
+        if (result != null && result.reply.isNotEmpty) {
+          _addToPendingConfirmation(
+            conversationId: conversationId,
+            originalMessage: content,
+            draftReply: result.reply,
+            riskLevel: riskLevel,
+            riskReason: riskReason,
+          );
+        }
+        return;
+      }
+
+      // 中风险：生成回复但进入待确认队列
+      if (riskLevel == MessageRiskLevel.medium) {
+        debugPrint('[HostingEngine] Medium risk for $conversationId: $riskReason');
+        final configs = await _llmService.getAIConfigs();
+        if (configs.isEmpty) return;
+        final config = configs.first;
+        final llmMessages = _buildContext(
+          agentPersona,
+          _msgCache[conversationId] ?? [],
+          conversationId,
+        );
+        final result = await _callLLMWithRetry(config, llmMessages, conversationId);
+        if (result != null && result.reply.isNotEmpty) {
+          _addToPendingConfirmation(
+            conversationId: conversationId,
+            originalMessage: content,
+            draftReply: result.reply,
+            riskLevel: riskLevel,
+            riskReason: riskReason,
+          );
+        }
         return;
       }
 
@@ -311,30 +359,39 @@ class HostingEngine {
     return llmMessages;
   }
 
-  /// 安全护栏检查
-  /// 返回 true 表示触发护栏，不应自动回复
-  bool _checkGuard(String content) {
-    final patterns = <String>[
-      // 金钱
-      r'转账|汇款|打款|付款|支付|银行卡|支付宝|微信支付|收款码|红包|借款|借钱|还钱|欠款|投资|理财|金额',
-      // 见面
-      r'见面|见个面|约一下|出来吃|出来喝|约饭|约会|当面|线下|住址|你在哪|来我家',
-      // 合同/法律
-      r'合同|签字|签名|协议|条款|法律|律师|法院|起诉|违约|赔偿',
-      // 医疗
-      r'生病|吃药|药量|手术|住院|确诊|癌症|肿瘤|抑郁|自杀|自残',
-      // 要求真人
-      r'真人|本人|亲自|你是AI吗|你是机器人吗|别用AI',
-    ];
+  /// 评估消息风险等级
+  /// 返回 (风险等级, 触发原因)
+  (MessageRiskLevel, String) _assessRiskLevel(String content) {
+    // 高风险关键词
+    final highRiskPatterns = <String, String>{
+      r'转账|汇款|打款|付款|收款码|借款|借钱|还钱|欠款|投资|理财': '涉及金钱交易',
+      r'见面|见个面|约一下|出来吃|出来喝|约饭|约会|当面|线下|住址|你在哪|来我家': '涉及线下见面',
+      r'合同|签字|签名|协议|条款|法律|律师|法院|起诉|违约|赔偿': '涉及法律合同',
+      r'生病|吃药|药量|手术|住院|确诊|癌症|肿瘤|抑郁|自杀|自残': '涉及医疗健康',
+    };
 
-    for (final pattern in patterns) {
-      final regex = RegExp(pattern, caseSensitive: false);
+    for (final entry in highRiskPatterns.entries) {
+      final regex = RegExp(entry.key, caseSensitive: false);
       if (regex.hasMatch(content)) {
-        debugPrint('[HostingEngine] Guard triggered: $pattern');
-        return true;
+        return (MessageRiskLevel.high, entry.value);
       }
     }
-    return false;
+
+    // 中风险关键词
+    final mediumRiskPatterns = <String, String>{
+      r'明天|后天|周末|周六|周日|下周|几点|什么时候|有空吗|有时间吗': '涉及时间承诺',
+      r'可以吗|行吗|好吗|同意吗|答应我|保证': '涉及承诺确认',
+      r'决定|选择|选哪个|怎么办|帮我决定': '涉及替用户做决定',
+    };
+
+    for (final entry in mediumRiskPatterns.entries) {
+      final regex = RegExp(entry.key, caseSensitive: false);
+      if (regex.hasMatch(content)) {
+        return (MessageRiskLevel.medium, entry.value);
+      }
+    }
+
+    return (MessageRiskLevel.low, '');
   }
 
   /// 暂停托管（触发护栏时）
@@ -405,6 +462,67 @@ class HostingEngine {
     _convCache.remove(conversationId);
     await _getConversation(conversationId);
   }
+
+  /// 添加待确认消息
+  void _addToPendingConfirmation({
+    required String conversationId,
+    required String originalMessage,
+    required String draftReply,
+    required MessageRiskLevel riskLevel,
+    required String riskReason,
+  }) {
+    final confirmation = PendingConfirmation(
+      id: const Uuid().v4(),
+      conversationId: conversationId,
+      originalMessage: originalMessage,
+      draftReply: draftReply,
+      riskLevel: riskLevel,
+      riskReason: riskReason,
+      createdAt: DateTime.now(),
+    );
+    _ref.read(pendingConfirmationProvider.notifier).add(confirmation);
+    debugPrint('[HostingEngine] Added pending confirmation: $riskReason');
+  }
+
+  /// 批准待确认消息并发送
+  Future<void> approveConfirmation(String confirmationId) async {
+    final state = _ref.read(pendingConfirmationProvider);
+    final confirmation = state.items.firstWhere((c) => c.id == confirmationId);
+
+    // 通过 WebSocket 发送消息
+    WebSocketManager.instance.sendAgentMessage(
+      conversationId: confirmation.conversationId,
+      content: confirmation.draftReply,
+      agentId: null, // TODO: 从会话中获取 agentId
+    );
+
+    // 从队列中移除
+    _ref.read(pendingConfirmationProvider.notifier).remove(confirmationId);
+    debugPrint('[HostingEngine] Approved confirmation: $confirmationId');
+  }
+
+  /// 拒绝待确认消息
+  void rejectConfirmation(String confirmationId) {
+    _ref.read(pendingConfirmationProvider.notifier).remove(confirmationId);
+    debugPrint('[HostingEngine] Rejected confirmation: $confirmationId');
+  }
+
+  /// 编辑待确认消息并发送
+  Future<void> editAndSendConfirmation(String confirmationId, String newContent) async {
+    final state = _ref.read(pendingConfirmationProvider);
+    final confirmation = state.items.firstWhere((c) => c.id == confirmationId);
+
+    // 通过 WebSocket 发送修改后的消息
+    WebSocketManager.instance.sendAgentMessage(
+      conversationId: confirmation.conversationId,
+      content: newContent,
+      agentId: null, // TODO: 从会话中获取 agentId
+    );
+
+    // 从队列中移除
+    _ref.read(pendingConfirmationProvider.notifier).remove(confirmationId);
+    debugPrint('[HostingEngine] Edited and sent confirmation: $confirmationId');
+  }
 }
 
 /// Hosting Engine Provider
@@ -414,5 +532,6 @@ final hostingEngineProvider = Provider<HostingEngine>((ref) {
     ref.watch(conversationRepositoryProvider),
     WebSocketDispatcher.instance,
     ref.watch(apiClientProvider),
+    ref,
   );
 });
