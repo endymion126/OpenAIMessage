@@ -7,6 +7,7 @@ import '../../../shared/widgets/components.dart';
 import '../../../core/state/auth_state.dart';
 import '../../../core/state/conversation_state.dart';
 import '../../../core/models/conversation.dart';
+import '../../../core/services/pending_confirmation.dart';
 
 /// 会话列表页面
 /// 设计稿：04-home.html
@@ -43,6 +44,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final conversationState = ref.watch(conversationListProvider);
     final authState = ref.watch(authStateProvider);
+    final pendingState = ref.watch(pendingConfirmationProvider);
     final user = authState is AuthAuthenticated ? authState.user : null;
     
     return Scaffold(
@@ -58,7 +60,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             
             // 会话列表
             Expanded(
-              child: _buildConversationList(conversationState),
+              child: _buildConversationList(conversationState, pendingState),
             ),
           ],
         ),
@@ -316,7 +318,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildConversationList(ConversationListState state) {
+  Widget _buildConversationList(ConversationListState state, PendingConfirmationState pendingState) {
     if (state.isLoading && state.conversations.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(),
@@ -345,7 +347,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         itemCount: conversations.length,
         itemBuilder: (context, index) {
           final conversation = conversations[index];
-          return _buildConversationItem(conversation);
+          final pendingCount = pendingState.countForConversation(conversation.id);
+          return _buildConversationItem(conversation, pendingCount);
         },
       ),
     );
@@ -374,7 +377,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildConversationItem(Conversation conversation) {
+  Widget _buildConversationItem(Conversation conversation, int pendingCount) {
     final lastMessageTime = conversation.lastMessageTime != null
         ? DateFormat('HH:mm').format(conversation.lastMessageTime!)
         : '';
@@ -480,6 +483,25 @@ class _HomePageState extends ConsumerState<HomePage> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      // 待确认标识
+                      if (pendingCount > 0)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE88B6B).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '需要你接管',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Color(0xFFE88B6B),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      // 托管标识
                       if (conversation.isHosted && conversation.hostingAgentName != null)
                         Container(
                           margin: const EdgeInsets.only(left: 8),
@@ -499,15 +521,49 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    conversation.lastMessage ?? '',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: const Color(0xFF999999),
+                  // 会话总结或最后消息
+                  if (conversation.summary != null && conversation.summary!.isNotEmpty)
+                    Row(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(right: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6B8EE8).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'AI 摘要',
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: Color(0xFF6B8EE8),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            conversation.summary!,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF666666),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      conversation.lastMessage ?? '',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: const Color(0xFF999999),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ],
               ),
             ),

@@ -41,6 +41,9 @@ class Conversation {
   
   @JsonKey(name: 'host_agent_name')
   final String? hostingAgentName;
+  
+  @JsonKey(name: 'summary')
+  final String? summary;
 
   Conversation({
     required this.id,
@@ -52,13 +55,14 @@ class Conversation {
     this.lastMessage,
     this.lastMessageTime,
     this.unreadCount = 0,
-    this.updatedAt,  // 改为可空
-    this.memberCount = 0,  // 群聊成员数量
-    this.ownerId,  // 群主ID
+    this.updatedAt,
+    this.memberCount = 0,
+    this.ownerId,
     this.isPinned = false,
     this.isMuted = false,
     this.hostingAgentId,
     this.hostingAgentName,
+    this.summary,
   });
 
   factory Conversation.fromJson(Map<String, dynamic> json) {
@@ -104,6 +108,7 @@ class Conversation {
     bool? isMuted,
     String? hostingAgentId,
     String? hostingAgentName,
+    String? summary,
   }) {
     return Conversation(
       id: id ?? this.id,
@@ -122,6 +127,7 @@ class Conversation {
       isMuted: isMuted ?? this.isMuted,
       hostingAgentId: hostingAgentId ?? this.hostingAgentId,
       hostingAgentName: hostingAgentName ?? this.hostingAgentName,
+      summary: summary ?? this.summary,
     );
   }
 }

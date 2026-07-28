@@ -19,8 +19,10 @@ import '../../../core/network/conversation_repository.dart';
 import '../../../core/network/websocket_manager.dart';
 import '../../../core/providers/dio_provider.dart';
 import '../../../core/services/audio_recorder_service.dart';
+import '../../../core/services/hosting_engine.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/pending_confirmation_banner.dart';
+import '../widgets/hosting_summary_banner.dart';
 
 /// 聊天页面
 class ChatPage extends ConsumerStatefulWidget {
@@ -72,6 +74,12 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         // 清除本地会话列表的未读计数
         ref.read(conversationListProvider.notifier).clearUnread(widget.conversationId);
       }
+    });
+    
+    // 主动生成会话摘要（如果有足够消息）
+    Future.microtask(() async {
+      final engine = ref.read(hostingEngineProvider);
+      await engine.generateSummaryIfNeeded(widget.conversationId);
     });
   }
 
@@ -154,6 +162,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           children: [
             _buildNavbar(context),
             PendingConfirmationBanner(conversationId: widget.conversationId),
+            HostingSummaryBanner(conversationId: widget.conversationId),
             Expanded(
               child: messagesAsync.when(
                 data: (messages) => _buildMessageList(messages, currentUserId),

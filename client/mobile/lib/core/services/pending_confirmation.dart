@@ -11,10 +11,10 @@ enum MessageRiskLevel {
 class PendingConfirmation {
   final String id;
   final String conversationId;
-  final String originalMessage; // 对方发来的消息
-  final String draftReply;      // AI 生成的草稿回复
+  final String originalMessage;
+  final String draftReply;
   final MessageRiskLevel riskLevel;
-  final String riskReason;      // 触发原因
+  final String riskReason;
   final DateTime createdAt;
 
   PendingConfirmation({
@@ -48,6 +48,17 @@ class PendingConfirmation {
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
+}
+
+/// 回复风险评估结果
+class ReplyRiskAssessment {
+  final bool containsCommitment;
+  final List<String> riskyPhrases;
+
+  ReplyRiskAssessment({
+    required this.containsCommitment,
+    required this.riskyPhrases,
+  });
 }
 
 /// 待确认消息状态管理

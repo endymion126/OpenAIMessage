@@ -93,99 +93,170 @@ class HostingEngine {
     }
   }
 
+  /// 获取会话摘要
+  String? getSummary(String conversationId) {
+    final summary = _summaryCache[conversationId];
+    final msgCount = _msgCache[conversationId]?.length ?? 0;
+    debugPrint('[HostingEngine] getSummary: conversationId=$conversationId, summary=${summary != null ? "${summary.length} chars" : "null"}, msgCount=$msgCount');
+    return summary;
+  }
+
+  /// 主动生成会话摘要（用户进入会话时调用）
+  Future<void> generateSummaryIfNeeded(String conversationId) async {
+    // 如果已有摘要，不重复生成
+    if (_summaryCache[conversationId] != null) {
+      debugPrint('[HostingEngine] Summary already exists for $conversationId');
+      return;
+    }
+
+    // 检查消息数量
+    final messages = _msgCache[conversationId] ?? [];
+    if (messages.isEmpty) {
+      debugPrint('[HostingEngine] No messages in cache for $conversationId');
+      return;
+    }
+
+    // 如果消息数量超过 5 条，生成摘要
+    if (messages.length >= 5) {
+      debugPrint('[HostingEngine] Generating summary for $conversationId (${messages.length} messages)');
+      await _generateSummary(conversationId, messages);
+    } else {
+      debugPrint('[HostingEngine] Not enough messages to generate summary (${messages.length} < 5)');
+    }
+  }
+
   /// WebSocket 事件处理
   void _onWebSocketEvent(WsMessageEvent event) {
-    if (event.type != WsMessageType.message) return;
+    debugPrint('[HostingEngine] 📨 WebSocket event received: type=${event.type}');
+    
+    if (event.type != WsMessageType.message) {
+      debugPrint('[HostingEngine] ⏭️ Not a message event, skipping');
+      return;
+    }
 
     final data = event.data;
     final conversationId = event.conversationId;
-    if (conversationId == null) return;
+    if (conversationId == null) {
+      debugPrint('[HostingEngine] ⚠️ No conversationId in event');
+      return;
+    }
+
+    debugPrint('[HostingEngine] 📋 Processing message for conversation: $conversationId');
 
     // 解析消息
     final msg = Message.fromJson(data);
+    debugPrint('[HostingEngine] 📝 Message parsed: senderType=${msg.senderType}, senderUid=${msg.senderUid}');
 
     // 只处理对方发来的消息（sender_type=human 且不是当前用户）
     final currentUserId = WebSocketManager.instance.currentUserId;
-    if (msg.senderType != 'human') return;
-    if (msg.senderUid == currentUserId) return;
+    debugPrint('[HostingEngine] 👤 Current userId: $currentUserId');
+    
+    if (msg.senderType != 'human') {
+      debugPrint('[HostingEngine] ⏭️ Not a human message (senderType=${msg.senderType}), skipping');
+      return;
+    }
+    if (msg.senderUid == currentUserId) {
+      debugPrint('[HostingEngine] ⏭️ Own message, skipping');
+      return;
+    }
 
     // 防止重复处理
-    if (_processing.contains(conversationId)) return;
+    if (_processing.contains(conversationId)) {
+      debugPrint('[HostingEngine] ⏭️ Already processing this conversation, skipping');
+      return;
+    }
 
+    debugPrint('[HostingEngine] ✅ Starting to handle incoming message');
     _handleIncomingMessage(conversationId, msg);
   }
 
   /// 处理收到的消息
   Future<void> _handleIncomingMessage(String conversationId, Message msg) async {
+    debugPrint('[HostingEngine] 🔍 Step 1: Adding conversation to processing set');
     _processing.add(conversationId);
 
     try {
       // 1. 获取会话信息，检查是否处于托管模式
+      debugPrint('[HostingEngine] 🔍 Step 2: Getting conversation info for $conversationId');
       final conv = await _getConversation(conversationId);
-      if (conv == null || conv.mode != 'hosted') {
-        return; // 非托管模式
+      if (conv == null) {
+        debugPrint('[HostingEngine] ❌ Conversation is null, aborting');
+        return;
+      }
+      debugPrint('[HostingEngine] ✅ Conversation found: mode=${conv.mode}, hostingAgentId=${conv.hostingAgentId}');
+      
+      if (conv.mode != 'hosted') {
+        debugPrint('[HostingEngine] ⏭️ Conversation not in hosted mode (mode=${conv.mode}), aborting');
+        return;
       }
 
       if (conv.hostingAgentId == null || conv.hostingAgentId!.isEmpty) {
-        debugPrint('[HostingEngine] Conversation $conversationId is hosted but no agent');
+        debugPrint('[HostingEngine] ⚠️ Conversation $conversationId is hosted but no agent assigned');
         return;
       }
 
       // 2. 获取 Agent 人设
+      debugPrint('[HostingEngine] 🔍 Step 3: Getting agent persona for agentId=${conv.hostingAgentId}');
       final agentPersona = await _getAgentPersona(conv.hostingAgentId!);
       if (agentPersona == null) {
-        debugPrint('[HostingEngine] Agent ${conv.hostingAgentId} not found');
+        debugPrint('[HostingEngine] ❌ Agent ${conv.hostingAgentId} not found, aborting');
         return;
       }
+      debugPrint('[HostingEngine] ✅ Agent persona loaded: ${agentPersona.length} chars');
 
       // 3. 更新消息缓存
+      debugPrint('[HostingEngine] 🔍 Step 4: Updating message cache');
       _updateMessageCache(conversationId, msg);
+      debugPrint('[HostingEngine] ✅ Message cache updated: ${_msgCache[conversationId]?.length ?? 0} messages');
 
       // 4. 风险评估
       final content = msg.body.content ?? '';
-      if (content.isEmpty) return;
-
-      final (riskLevel, riskReason) = _assessRiskLevel(content);
-
-      // 高风险：暂停托管，进入待确认队列
-      if (riskLevel == MessageRiskLevel.high) {
-        debugPrint('[HostingEngine] High risk blocked for $conversationId: $riskReason');
-        await _pauseHosting(conversationId, conv);
-        // 生成草稿回复（让 LLM 生成一个保守的回复）
-        final configs = await _llmService.getAIConfigs();
-        if (configs.isEmpty) return;
-        final config = configs.first;
-        final llmMessages = _buildContext(
-          agentPersona,
-          _msgCache[conversationId] ?? [],
-          conversationId,
-        );
-        final result = await _callLLMWithRetry(config, llmMessages, conversationId);
-        if (result != null && result.reply.isNotEmpty) {
-          _addToPendingConfirmation(
-            conversationId: conversationId,
-            originalMessage: content,
-            draftReply: result.reply,
-            riskLevel: riskLevel,
-            riskReason: riskReason,
-          );
-        }
+      debugPrint('[HostingEngine] 🔍 Step 5: Message content: "${content.substring(0, content.length > 50 ? 50 : content.length)}..."');
+      
+      if (content.isEmpty) {
+        debugPrint('[HostingEngine] ⏭️ Empty message content, aborting');
         return;
       }
 
-      // 中风险：生成回复但进入待确认队列
-      if (riskLevel == MessageRiskLevel.medium) {
-        debugPrint('[HostingEngine] Medium risk for $conversationId: $riskReason');
+      debugPrint('[HostingEngine] 🔍 Step 6: Assessing risk level');
+      final (riskLevel, riskReason) = _assessRiskLevel(content);
+      debugPrint('[HostingEngine] ✅ Risk assessment: level=$riskLevel, reason="$riskReason"');
+
+      // 高风险：暂停托管，进入待确认队列
+      if (riskLevel == MessageRiskLevel.high) {
+        debugPrint('[HostingEngine] 🚨 HIGH RISK detected: $riskReason');
+        debugPrint('[HostingEngine] 🔍 Step 7a: Pausing hosting');
+        await _pauseHosting(conversationId, conv);
+        
+        // 生成草稿回复（让 LLM 生成一个保守的回复）
+        debugPrint('[HostingEngine] 🔍 Step 7b: Getting AI configs');
         final configs = await _llmService.getAIConfigs();
-        if (configs.isEmpty) return;
+        if (configs.isEmpty) {
+          debugPrint('[HostingEngine] ❌ No AI configs available');
+          return;
+        }
         final config = configs.first;
+        debugPrint('[HostingEngine] ✅ AI config found: provider=${config.providerId}, model=${config.chatModel}');
+        
+        debugPrint('[HostingEngine] 🔍 Step 7c: Building LLM context');
         final llmMessages = _buildContext(
           agentPersona,
           _msgCache[conversationId] ?? [],
           conversationId,
+          riskLevel: riskLevel,
         );
+        debugPrint('[HostingEngine] ✅ LLM context built: ${llmMessages.length} messages');
+        
+        debugPrint('[HostingEngine] 🔍 Step 7d: Calling LLM with retry');
         final result = await _callLLMWithRetry(config, llmMessages, conversationId);
-        if (result != null && result.reply.isNotEmpty) {
+        if (result == null) {
+          debugPrint('[HostingEngine] ❌ LLM call failed');
+          return;
+        }
+        debugPrint('[HostingEngine] ✅ LLM replied: ${result.reply.length} chars');
+        
+        if (result.reply.isNotEmpty) {
+          debugPrint('[HostingEngine] 🔍 Step 7e: Adding to pending confirmation queue');
           _addToPendingConfirmation(
             conversationId: conversationId,
             originalMessage: content,
@@ -193,44 +264,78 @@ class HostingEngine {
             riskLevel: riskLevel,
             riskReason: riskReason,
           );
+          debugPrint('[HostingEngine] ✅ Added to pending queue');
         }
         return;
       }
 
       // 5. 获取 AI 配置
+      debugPrint('[HostingEngine] 🔍 Step 7: Getting AI configs');
       final configs = await _llmService.getAIConfigs();
       if (configs.isEmpty) {
-        debugPrint('[HostingEngine] No AI config available');
+        debugPrint('[HostingEngine] ❌ No AI config available');
         return;
       }
       final config = configs.first;
+      debugPrint('[HostingEngine] ✅ AI config: provider=${config.providerId}, model=${config.chatModel}');
 
-      // 6. 组装上下文
+      // 6. 组装上下文（中风险传入 riskLevel，让 AI 表达"需要确认"）
+      debugPrint('[HostingEngine] 🔍 Step 8: Building LLM context');
       final llmMessages = _buildContext(
         agentPersona,
         _msgCache[conversationId] ?? [],
         conversationId,
+        riskLevel: riskLevel,
       );
+      debugPrint('[HostingEngine] ✅ LLM context: ${llmMessages.length} messages');
 
       // 7. 调用 LLM（带重试机制）
+      debugPrint('[HostingEngine] 🔍 Step 9: Calling LLM');
       final result = await _callLLMWithRetry(config, llmMessages, conversationId);
 
       if (result == null || result.reply.isEmpty) {
-        debugPrint('[HostingEngine] LLM returned empty reply or failed after retries');
+        debugPrint('[HostingEngine] ❌ LLM returned empty reply or failed after retries');
         return;
       }
+      debugPrint('[HostingEngine] ✅ LLM reply: "${result.reply.substring(0, result.reply.length > 50 ? 50 : result.reply.length)}..."');
 
-      // 8. 通过 WebSocket 发送 Agent 回复
+      // 8. 回复风险评估（P1：检查 AI 是否替用户做了承诺）
+      if (riskLevel == MessageRiskLevel.low) {
+        debugPrint('[HostingEngine] 🔍 Step 10: Assessing reply risk');
+        final replyRisk = _assessReplyRisk(result.reply);
+        if (replyRisk.containsCommitment) {
+          debugPrint('[HostingEngine] 🚨 Reply contains commitment: ${replyRisk.riskyPhrases.join(", ")}');
+          // 升级为高风险，进入待确认队列
+          debugPrint('[HostingEngine] 🔍 Step 10a: Upgrading to high risk and pausing');
+          await _pauseHosting(conversationId, conv);
+          debugPrint('[HostingEngine] 🔍 Step 10b: Adding to pending confirmation');
+          _addToPendingConfirmation(
+            conversationId: conversationId,
+            originalMessage: content,
+            draftReply: result.reply,
+            riskLevel: MessageRiskLevel.high,
+            riskReason: 'AI回复包含承诺性内容: ${replyRisk.riskyPhrases.join(", ")}',
+          );
+          debugPrint('[HostingEngine] ✅ Added to pending queue');
+          return;
+        }
+        debugPrint('[HostingEngine] ✅ Reply risk assessment passed');
+      }
+
+      // 9. 通过 WebSocket 发送 Agent 回复
+      debugPrint('[HostingEngine] 🔍 Step 11: Sending agent reply via WebSocket');
       WebSocketManager.instance.sendAgentMessage(
         conversationId: conversationId,
         content: result.reply,
         agentId: conv.hostingAgentId,
       );
 
-      debugPrint('[HostingEngine] Agent replied to $conversationId');
-    } catch (e) {
-      debugPrint('[HostingEngine] Error: $e');
+      debugPrint('[HostingEngine] ✅ Agent replied to $conversationId');
+    } catch (e, stackTrace) {
+      debugPrint('[HostingEngine] ❌ Error in _handleIncomingMessage: $e');
+      debugPrint('[HostingEngine] 📚 Stack trace: $stackTrace');
     } finally {
+      debugPrint('[HostingEngine] 🔍 Step 12: Removing conversation from processing set');
       _processing.remove(conversationId);
     }
   }
@@ -324,8 +429,9 @@ class HostingEngine {
   List<LLMMessage> _buildContext(
     String agentPersona,
     List<Message> messages,
-    String conversationId,
-  ) {
+    String conversationId, {
+    MessageRiskLevel? riskLevel,
+  }) {
     final llmMessages = <LLMMessage>[];
 
     // System prompt
@@ -334,7 +440,16 @@ class HostingEngine {
       systemPrompt = '你是用户的AI分身，负责替用户回复消息。请用自然、友好的语气回复，模仿用户的说话风格。';
     }
     systemPrompt +=
-        '\n\n你正在替用户与对方聊天。规则：\n1. 直接回复，以用户本人的口吻说出一段话\n2. 禁止提供多个选项/风格供对方选择\n3. 禁止使用"如果你...可以..."这类模板句式\n4. 禁止暴露自己是AI或托管身份\n5. 回复要像真人发消息一样简短自然，一句话到两三句话即可';
+        '\n\n你正在替用户与对方聊天。规则：\n1. 直接回复，以用户本人的口吻说出一段话\n2. 禁止提供多个选项/风格供对方选择\n3. 禁止使用"如果你...可以..."这类模板句式\n4. 禁止暴露自己是AI或托管身份\n5. 回复要像真人发消息一样简短自然，一句话到两三句话即可\n6. 禁止替用户做任何决定（答应邀约、承诺时间、同意请求等），遇到需要决定的场景要表达"需要确认"';
+
+    // 中风险：指示 AI 表达"需要确认"
+    if (riskLevel == MessageRiskLevel.medium) {
+      systemPrompt +=
+          '\n\n注意：对方的消息涉及时间承诺、邀约或非紧急决定。你不要直接答应或拒绝，而是表达"需要确认"的态度。'
+          '\n示例：\n- 对方："周六一起吃饭？" → 回复："周六啊，我得看看安排，回头告诉你"'
+          '\n- 对方："明天有空吗？" → 回复："明天还不确定，我确认一下跟你说"'
+          '\n- 对方："帮我选一个？" → 回复："这个我得想想，回头给你建议"';
+    }
 
     // 如果有历史摘要，追加到 system prompt
     final summary = _summaryCache[conversationId];
@@ -394,6 +509,53 @@ class HostingEngine {
     return (MessageRiskLevel.low, '');
   }
 
+  /// 评估回复风险（检查 AI 是否替用户做了承诺）
+  ReplyRiskAssessment _assessReplyRisk(String reply) {
+    final riskyPhrases = <String>[];
+
+    // 承诺性表达（明确答应）
+    final commitmentPatterns = [
+      r'好的[，,。]|没问题|可以[，,。]|行[，,。]|好吧|那就这样',
+      r'我(明天|后天|周六|周日|周末|下周)',  // 时间承诺
+      r'(决定|确定|肯定)(了|的)',
+      r'(答应|同意|接受)(了|你)',
+      r'(转|打|汇)(账|款|钱)',
+    ];
+
+    for (final pattern in commitmentPatterns) {
+      final regex = RegExp(pattern, caseSensitive: false);
+      if (regex.hasMatch(reply)) {
+        riskyPhrases.add(regex.firstMatch(reply)!.group(0)!);
+      }
+    }
+
+    // 排除"需要确认"类表达（这些不是承诺）
+    final nonCommitmentPatterns = [
+      r'(看看|考虑|确认|确定一下|回头|再说)',
+      r'(不确定|还不确定|可能|也许)',
+      r'(我得|我需要|让我)',
+    ];
+
+    bool isNonCommitment = false;
+    for (final pattern in nonCommitmentPatterns) {
+      final regex = RegExp(pattern, caseSensitive: false);
+      if (regex.hasMatch(reply)) {
+        isNonCommitment = true;
+        break;
+      }
+    }
+
+    // 如果包含"需要确认"类表达，即使有承诺词汇也不视为风险
+    if (isNonCommitment) {
+      return ReplyRiskAssessment(containsCommitment: false, riskyPhrases: []);
+    }
+
+    return ReplyRiskAssessment(
+      containsCommitment: riskyPhrases.isNotEmpty,
+      riskyPhrases: riskyPhrases,
+    );
+  }
+
   /// 暂停托管（触发护栏时）
   Future<void> _pauseHosting(String conversationId, Conversation conv) async {
     try {
@@ -407,6 +569,28 @@ class HostingEngine {
       debugPrint('[HostingEngine] Hosting paused for $conversationId');
     } catch (e) {
       debugPrint('[HostingEngine] Failed to pause hosting: $e');
+    }
+  }
+
+  /// 恢复托管（用户跳过待确认消息时）
+  Future<void> resumeHosting(String conversationId) async {
+    try {
+      final conv = _convCache[conversationId];
+      if (conv == null) {
+        debugPrint('[HostingEngine] No cached conversation for $conversationId');
+        return;
+      }
+      
+      await _convRepo.updateHosting(
+        conversationId,
+        mode: 'hosted',
+        hostAgentId: conv.hostingAgentId,
+      );
+      // 更新缓存
+      _convCache[conversationId] = conv.copyWith(mode: 'hosted');
+      debugPrint('[HostingEngine] Hosting resumed for $conversationId');
+    } catch (e) {
+      debugPrint('[HostingEngine] Failed to resume hosting: $e');
     }
   }
 
