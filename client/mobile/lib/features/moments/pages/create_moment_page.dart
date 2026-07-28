@@ -32,6 +32,18 @@ class _CreateMomentPageState extends ConsumerState<CreateMomentPage> {
   }
 
   Future<void> _pickImages() async {
+    // 检查是否已有视频
+    final hasVideo = _selectedMedia.any((f) => 
+      f.path.endsWith('.mp4') || f.path.endsWith('.mov') || f.path.endsWith('.avi'));
+    
+    if (hasVideo) {
+      // 提示用户需要先删除视频
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('图片和视频不能同时发布，请先删除视频')),
+      );
+      return;
+    }
+    
     if (_selectedMedia.length >= 9) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('最多只能选择9张图片')),

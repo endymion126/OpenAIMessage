@@ -42,6 +42,12 @@ func (s *OSSStorage) UploadWithThumbnail(ctx context.Context, key string, reader
 	return "", "", fmt.Errorf("OSS storage not implemented yet")
 }
 
+// UploadVideoWithMetadata 上传视频并生成缩略图，返回视频元数据（待实现）
+func (s *OSSStorage) UploadVideoWithMetadata(ctx context.Context, key string, reader io.Reader, size int64, contentType string) (string, string, map[string]interface{}, error) {
+	// TODO: 实现 OSS 上传
+	return "", "", nil, fmt.Errorf("OSS storage not implemented yet")
+}
+
 // Delete 删除文件（待实现）
 func (s *OSSStorage) Delete(ctx context.Context, key string) error {
 	// TODO: 实现 OSS 删除

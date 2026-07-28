@@ -80,7 +80,18 @@ func (h *UploadHandler) Upload(c *gin.Context) {
 
 	// 上传文件
 	var fileURL, thumbURL string
-	if req.Type == "image" || req.Type == "video" {
+	var metadata map[string]interface{}
+	
+	if req.Type == "video" {
+		// 视频：使用带元数据的上传方法
+		fileURL, thumbURL, metadata, err = h.storage.UploadVideoWithMetadata(
+			context.Background(),
+			key,
+			file,
+			req.File.Size,
+			contentType,
+		)
+	} else if req.Type == "image" {
 		fileURL, thumbURL, err = h.storage.UploadWithThumbnail(
 			context.Background(),
 			key,
@@ -108,11 +119,15 @@ func (h *UploadHandler) Upload(c *gin.Context) {
 	response := UploadResponse{
 		URL:       fileURL,
 		Thumbnail: thumbURL,
-		Metadata: map[string]interface{}{
-			"size":   req.File.Size,
-			"format": getFormat(contentType),
-		},
 	}
+
+	// 合并元数据
+	if metadata == nil {
+		metadata = map[string]interface{}{}
+	}
+	metadata["size"] = req.File.Size
+	metadata["format"] = getFormat(contentType)
+	response.Metadata = metadata
 
 	h.logger.Info("File uploaded successfully",
 		zap.String("key", key),

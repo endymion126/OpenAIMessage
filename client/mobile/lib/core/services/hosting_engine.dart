@@ -12,6 +12,7 @@ import '../network/api_client.dart';
 import '../network/conversation_repository.dart';
 import '../network/websocket_dispatcher.dart';
 import '../network/websocket_manager.dart';
+import '../state/escalation_state.dart';
 import 'llm_service.dart';
 import 'pending_confirmation.dart';
 
@@ -265,6 +266,16 @@ class HostingEngine {
             riskReason: riskReason,
           );
           debugPrint('[HostingEngine] ✅ Added to pending queue');
+          
+          // 触发接管请求
+          debugPrint('[HostingEngine] 🔍 Step 7f: Triggering escalation');
+          _triggerEscalation(
+            conversationId: conversationId,
+            type: EscalationType.guardrail,
+            reason: riskReason,
+            lastPeerMessage: content,
+          );
+          debugPrint('[HostingEngine] ✅ Escalation triggered');
         }
         return;
       }
@@ -706,6 +717,81 @@ class HostingEngine {
     // 从队列中移除
     _ref.read(pendingConfirmationProvider.notifier).remove(confirmationId);
     debugPrint('[HostingEngine] Edited and sent confirmation: $confirmationId');
+  }
+
+  /// 触发接管请求
+  void _triggerEscalation({
+    required String conversationId,
+    required EscalationType type,
+    required String reason,
+    String? lastPeerMessage,
+    List<SuggestedReply> suggestions = const [],
+    EmotionAnalysis? emotionAnalysis,
+  }) {
+    final escalation = EscalationState(
+      conversationId: conversationId,
+      type: type,
+      reason: reason,
+      lastPeerMessage: lastPeerMessage,
+      suggestions: suggestions,
+      emotionAnalysis: emotionAnalysis,
+      createdAt: DateTime.now(),
+    );
+
+    _ref.read(escalationProvider.notifier).trigger(escalation);
+    debugPrint('[HostingEngine] Escalation triggered: type=$type, reason=$reason');
+  }
+
+  /// 用户选择接管对话
+  Future<void> takeOverEscalation() async {
+    final escalation = _ref.read(escalationProvider);
+    if (escalation == null) return;
+
+    // 暂停托管，切换为人工模式
+    final conv = _convCache[escalation.conversationId];
+    if (conv != null) {
+      await _convRepo.updateHosting(
+        escalation.conversationId,
+        mode: 'human',
+        hostAgentId: conv.hostingAgentId,
+      );
+      _convCache[escalation.conversationId] = conv.copyWith(mode: 'human');
+    }
+
+    // 清除接管请求
+    _ref.read(escalationProvider.notifier).clear();
+    debugPrint('[HostingEngine] User took over conversation: ${escalation.conversationId}');
+  }
+
+  /// 用户选择继续让 AI 回复
+  Future<void> continueEscalation() async {
+    final escalation = _ref.read(escalationProvider);
+    if (escalation == null) return;
+
+    // 恢复托管模式
+    final conv = _convCache[escalation.conversationId];
+    if (conv != null) {
+      await _convRepo.updateHosting(
+        escalation.conversationId,
+        mode: 'hosted',
+        hostAgentId: conv.hostingAgentId,
+      );
+      _convCache[escalation.conversationId] = conv.copyWith(mode: 'hosted');
+    }
+
+    // 清除接管请求
+    _ref.read(escalationProvider.notifier).clear();
+    debugPrint('[HostingEngine] User continued AI hosting: ${escalation.conversationId}');
+  }
+
+  /// 用户选择稍后处理
+  void laterEscalation() {
+    final escalation = _ref.read(escalationProvider);
+    if (escalation == null) return;
+
+    // 保持暂停状态，只清除接管请求
+    _ref.read(escalationProvider.notifier).clear();
+    debugPrint('[HostingEngine] User chose to handle later: ${escalation.conversationId}');
   }
 }
 

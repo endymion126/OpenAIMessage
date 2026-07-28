@@ -7,6 +7,11 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Config 应用配置
+type Config struct {
+	Storage StorageConfig `yaml:"storage"`
+}
+
 // StorageConfig 存储配置
 type StorageConfig struct {
 	Type  string      `yaml:"type"`  // local 或 oss

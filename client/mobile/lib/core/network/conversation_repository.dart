@@ -97,6 +97,22 @@ class ConversationRepository {
   Future<void> deleteConversation(String id) async {
     await _apiClient.delete('/v1/conversations/$id');
   }
+
+  /// 更新托管设置
+  /// [mode] human / hosted / paused
+  /// [hostAgentId] 托管 Agent ID（mode=hosted 时必传）
+  Future<void> updateHosting(String id, {
+    required String mode,
+    String? hostAgentId,
+  }) async {
+    await _apiClient.post(
+      '/v1/conversations/$id/hosting',
+      data: {
+        'mode': mode,
+        if (hostAgentId != null) 'host_agent_id': hostAgentId,
+      },
+    );
+  }
 }
 
 /// Provider

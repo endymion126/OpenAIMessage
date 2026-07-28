@@ -13,6 +13,9 @@ type Storage interface {
 	// UploadWithThumbnail 上传文件并生成缩略图（图片/视频）
 	UploadWithThumbnail(ctx context.Context, key string, reader io.Reader, size int64, contentType string) (fileURL, thumbURL string, err error)
 	
+	// UploadVideoWithMetadata 上传视频并生成缩略图，返回视频元数据
+	UploadVideoWithMetadata(ctx context.Context, key string, reader io.Reader, size int64, contentType string) (fileURL, thumbURL string, metadata map[string]interface{}, err error)
+	
 	// Delete 删除文件
 	Delete(ctx context.Context, key string) error
 	

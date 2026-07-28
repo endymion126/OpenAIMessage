@@ -139,8 +139,9 @@ class _MomentsPageState extends ConsumerState<MomentsPage> {
           child: MomentCard(
             moment: moment,
             isLiked: isLiked,
+            currentUserId: currentUserId,
             onLike: () => _handleLike(moment, currentUserId),
-            onComment: () {}, // TODO: 实现评论功能
+            onComment: (content) => _handleComment(moment.id, content),
           ),
         );
       },

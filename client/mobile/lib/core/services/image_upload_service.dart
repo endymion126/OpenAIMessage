@@ -72,8 +72,6 @@ class ImageUploadService {
         file.absolute.path,
         targetPath,
         quality: quality,
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
         format: CompressFormat.jpeg,
       );
 
@@ -170,8 +168,8 @@ class ImageUploadService {
       final compressed = await compressImage(
         file,
         quality: imageQuality,
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
+        maxWidth: maxWidth.toInt(),
+        maxHeight: maxHeight.toInt(),
       );
       if (compressed != null) {
         file = compressed;
@@ -200,8 +198,6 @@ class ImageUploadService {
         file.absolute.path,
         targetPath,
         quality: 85,
-        maxWidth: size,
-        maxHeight: size,
         format: CompressFormat.jpeg,
       );
 

@@ -9,8 +9,9 @@ import 'dart:ui';
 class MomentCard extends StatefulWidget {
   final Moment moment;
   final VoidCallback? onLike;
-  final VoidCallback? onComment;
+  final Function(String content)? onComment;
   final bool isLiked;
+  final String? currentUserId;
 
   const MomentCard({
     super.key,
@@ -18,6 +19,7 @@ class MomentCard extends StatefulWidget {
     this.onLike,
     this.onComment,
     this.isLiked = false,
+    this.currentUserId,
   });
 
   @override
@@ -210,11 +212,16 @@ class _MomentCardState extends State<MomentCard> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    CachedNetworkImage(
-                      imageUrl: media.thumbnail ?? media.url,
-                      width: 250,
-                      height: 150,
-                      fit: BoxFit.cover,
+                    // 9:16 比例缩略图
+                    AspectRatio(
+                      aspectRatio: 9 / 16,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: media.thumbnail ?? media.url,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
                     Container(
                       width: 40,
@@ -318,7 +325,13 @@ class _MomentCardState extends State<MomentCard> {
 
     if (likes.isEmpty) return const SizedBox.shrink();
 
-    final displayNames = likes.take(3).map((l) => l.nickname ?? '用户').toList();
+    final displayNames = likes.take(3).map((l) {
+      // 当前用户显示"我"
+      if (widget.currentUserId != null && l.actorUid == widget.currentUserId) {
+        return '我';
+      }
+      return l.nickname ?? '用户';
+    }).toList();
     final remaining = likes.length - displayNames.length;
     final likeText = remaining > 0 
         ? '${displayNames.join('、')} 等 ${likes.length} 人'
@@ -346,13 +359,17 @@ class _MomentCardState extends State<MomentCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: comments.map((comment) {
+          // 当前用户显示"我"
+          final displayName = comment.actorUid == widget.currentUserId
+              ? '我'
+              : comment.nickname ?? '用户';
           return Padding(
             padding: const EdgeInsets.only(top: 5),
             child: RichText(
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: comment.nickname ?? '用户',
+                    text: displayName,
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
@@ -440,7 +457,7 @@ class _MomentCardState extends State<MomentCard> {
           GestureDetector(
             onTap: () {
               if (_commentController.text.isNotEmpty) {
-                widget.onComment?.call();
+                widget.onComment?.call(_commentController.text);
                 _commentController.clear();
                 setState(() {
                   _showCommentInput = false;

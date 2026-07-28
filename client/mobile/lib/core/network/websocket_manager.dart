@@ -136,6 +136,25 @@ class WebSocketManager {
       },
     });
   }
+
+  /// 发送 Agent 回复消息（托管模式下 AI 分身自动回复）
+  void sendAgentMessage({
+    required String conversationId,
+    required String content,
+    required String? agentId,
+    String? clientMsgId,
+  }) {
+    send({
+      'type': 'message',
+      'data': {
+        'conversation_id': conversationId,
+        'content': content,
+        'client_msg_id': clientMsgId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'sender_type': 'agent',
+        'agent_id': agentId,
+      },
+    });
+  }
   
   /// 发送图片消息
   void sendImageMessage({

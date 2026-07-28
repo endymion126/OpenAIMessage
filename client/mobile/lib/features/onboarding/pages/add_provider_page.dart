@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/services/api_key_service.dart';
 
 /// 添加AI供应商配置页面
 class AddProviderPage extends ConsumerStatefulWidget {
@@ -193,29 +194,34 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
       );
       return;
     }
-    
+
     try {
+      final providerId = _providers[_selectedProvider]['id'] as String;
       final apiClient = ref.read(apiClientProvider);
       await apiClient.post(
         '/v1/users/me/ai-configs',
         data: {
-          'provider_id': _providers[_selectedProvider]['id'],
+          'provider_id': providerId,
           'base_url': _currentBaseUrl,
           'chat_model': _chatModel,
           'vision_model': _visionModel,
           'summary_model': _summaryModel,
         },
       );
-      
-      // TODO: 保存API Key到本地SecureStorage
-      
+
+      // 保存 API Key 到本地安全存储
+      await ref.read(apiKeyServiceProvider).saveApiKey(
+        providerId,
+        _apiKeyController.text,
+      );
+
       if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('配置保存成功')),
-              );
-              // 跳回配置列表页
-              context.pop();
-            }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('配置保存成功')),
+        );
+        // 跳回配置列表页
+        context.pop();
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

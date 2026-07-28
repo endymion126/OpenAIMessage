@@ -102,6 +102,8 @@ class _MessageBubbleState extends State<MessageBubble> {
   }
 
   Widget _buildMessageContent({required bool isMe}) {
+    final isAgent = widget.message.senderType == 'agent';
+
     return Column(
       crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
@@ -114,6 +116,33 @@ class _MessageBubbleState extends State<MessageBubble> {
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.ink3,
+              ),
+            ),
+          ),
+        // AI 分身角标
+        if (isAgent)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE88B6B).withOpacity(0.15),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.smart_toy, size: 10, color: Color(0xFFE88B6B)),
+                  SizedBox(width: 2),
+                  Text(
+                    'AI 分身',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Color(0xFFE88B6B),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -204,35 +233,31 @@ class _MessageBubbleState extends State<MessageBubble> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: thumbnail != null
-                  ? CachedNetworkImage(
-                      imageUrl: thumbnail,
-                      width: 200,
-                      height: 150,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        width: 200,
-                        height: 150,
-                        color: AppColors.paper2,
-                        child: const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
+            // 9:16 比例缩略图
+            AspectRatio(
+              aspectRatio: 9 / 16,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: thumbnail != null
+                    ? CachedNetworkImage(
+                        imageUrl: thumbnail,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: AppColors.paper2,
+                          child: const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
                         ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        width: 200,
-                        height: 150,
+                        errorWidget: (context, url, error) => Container(
+                          color: AppColors.paper2,
+                          child: const Icon(Icons.video_library, color: AppColors.ink3),
+                        ),
+                      )
+                    : Container(
                         color: AppColors.paper2,
                         child: const Icon(Icons.video_library, color: AppColors.ink3),
                       ),
-                    )
-                  : Container(
-                      width: 200,
-                      height: 150,
-                      color: AppColors.paper2,
-                      child: const Icon(Icons.video_library, color: AppColors.ink3),
-                    ),
+              ),
             ),
             Container(
               width: 50,

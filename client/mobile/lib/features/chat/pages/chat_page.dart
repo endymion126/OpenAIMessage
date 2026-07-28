@@ -20,9 +20,13 @@ import '../../../core/network/websocket_manager.dart';
 import '../../../core/providers/dio_provider.dart';
 import '../../../core/services/audio_recorder_service.dart';
 import '../../../core/services/hosting_engine.dart';
+import '../../../core/services/ai_suggest_service.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/pending_confirmation_banner.dart';
 import '../widgets/hosting_summary_banner.dart';
+import '../widgets/ai_suggestion_panel.dart';
+import '../widgets/topic_inspiration_bar.dart';
+import '../widgets/escalation_banner.dart';
 
 /// 聊天页面
 class ChatPage extends ConsumerStatefulWidget {
@@ -48,6 +52,11 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   String? _currentRecordingPath;
   Timer? _recordingTimer;
   int _recordingDuration = 0;
+  
+  // AI 建议相关状态
+  AISuggestResponse? _aiSuggestion;
+  bool _isLoadingSuggestion = false;
+  List<AISuggestTopic> _topics = [];
 
   @override
   void initState() {
@@ -60,6 +69,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       ref.read(messagesProvider(widget.conversationId).notifier).onNewMessage = (_) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _scrollToBottom();
+          _requestAISuggestion(); // 收到新消息时请求 AI 建议
         });
       };
     });
@@ -81,6 +91,78 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       final engine = ref.read(hostingEngineProvider);
       await engine.generateSummaryIfNeeded(widget.conversationId);
     });
+    
+    // 初始加载话题（通过 LLM 生成）
+    Future.microtask(() {
+      _requestAISuggestion();
+    });
+  }
+  
+  /// 请求 AI 建议
+  Future<void> _requestAISuggestion() async {
+    final messages = ref.read(messagesProvider(widget.conversationId)).value;
+    if (messages == null || messages.isEmpty) return;
+    
+    // 获取最后一条对方消息
+    final authState = ref.read(authStateProvider);
+    final currentUserId = authState is AuthAuthenticated ? authState.user.id : null;
+    
+    final lastPeerMessage = messages.lastWhere(
+      (m) => m.senderUid != currentUserId,
+      orElse: () => messages.last,
+    );
+    
+    if (lastPeerMessage.body.content == null || lastPeerMessage.body.content!.isEmpty) return;
+    
+    setState(() {
+      _isLoadingSuggestion = true;
+    });
+    
+    try {
+      final aiSuggestService = ref.read(aiSuggestServiceProvider);
+      final suggestion = await aiSuggestService.getSuggestion(
+        lastMessage: lastPeerMessage.body.content!,
+        history: messages.take(10).toList(),
+      );
+      
+      setState(() {
+        _aiSuggestion = suggestion;
+        _topics = suggestion.topics;
+        _isLoadingSuggestion = false;
+      });
+    } catch (e) {
+      debugPrint('❌ 获取 AI 建议失败: $e');
+      setState(() {
+        _isLoadingSuggestion = false;
+      });
+    }
+  }
+  
+  /// 应用 AI 建议到输入框
+  void _applySuggestion() {
+    if (_aiSuggestion != null) {
+      _messageController.text = _aiSuggestion!.suggestion;
+      setState(() {
+        _aiSuggestion = null;
+      });
+    }
+  }
+  
+  /// 刷新 AI 建议
+  void _refreshSuggestion() {
+    _requestAISuggestion();
+  }
+  
+  /// 关闭 AI 建议
+  void _dismissSuggestion() {
+    setState(() {
+      _aiSuggestion = null;
+    });
+  }
+  
+  /// 点击话题
+  void _onTopicTap(String topic) {
+    _messageController.text = topic;
   }
 
   @override
@@ -170,7 +252,22 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
                 error: (err, stack) => Center(child: Text('Error: $err')),
               ),
             ),
-            _buildTopicBar(),
+            // 接管请求横幅
+            EscalationBanner(conversationId: widget.conversationId),
+            // AI 建议面板
+            if (_aiSuggestion != null || _isLoadingSuggestion)
+              AISuggestionPanel(
+                suggestion: _aiSuggestion,
+                isLoading: _isLoadingSuggestion,
+                onApply: _applySuggestion,
+                onRefresh: _refreshSuggestion,
+                onDismiss: _dismissSuggestion,
+              ),
+            // 话题灵感条
+            TopicInspirationBar(
+              topics: _topics,
+              onTopicTap: _onTopicTap,
+            ),
             _buildInputBar(),
           ],
         ),
@@ -486,6 +583,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
@@ -500,7 +598,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 60,
+            height: 65,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [

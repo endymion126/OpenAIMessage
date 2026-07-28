@@ -5,10 +5,9 @@ import 'package:media_kit/media_kit.dart'; // 视频播放器
 
 import 'core/router/app_router.dart';
 import 'core/providers/websocket_provider.dart';
+import 'core/services/hosting_engine.dart';
 import 'core/services/notification_service.dart';
 import 'core/network/websocket_dispatcher.dart';
-import 'core/network/websocket_manager.dart';
-import 'core/state/auth_state.dart';
 import 'core/state/conversation_state.dart';
 import 'features/friends/providers/friend_provider.dart';
 import 'shared/theme/app_theme.dart';
@@ -81,7 +80,11 @@ class _AIMessageAppState extends ConsumerState<AIMessageApp> {
     
     // 初始化会话列表 Provider（监听新消息）
     ref.watch(conversationListProvider);
-    
+
+    // 启动托管引擎（监听消息并自动触发 AI 回复）
+    final hostingEngine = ref.watch(hostingEngineProvider);
+    hostingEngine.start();
+
     return MaterialApp.router(
       title: 'AIMessage',
       debugShowCheckedModeBanner: false,

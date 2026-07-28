@@ -165,6 +165,17 @@ class ConversationListNotifier extends StateNotifier<ConversationListState> {
     state = state.copyWith(conversations: conversations);
   }
 
+  /// 更新会话托管状态
+  void updateHosting(String conversationId, String mode, String? hostAgentId) {
+    final conversations = state.conversations.map((c) {
+      if (c.id == conversationId) {
+        return c.copyWith(mode: mode, hostingAgentId: hostAgentId);
+      }
+      return c;
+    }).toList();
+    state = state.copyWith(conversations: conversations);
+  }
+
   /// 更新会话最后消息和未读计数
   void updateLastMessage(String conversationId, String lastMessage, DateTime lastMessageTime, {bool incrementUnread = true}) {
     // 检查会话是否存在
