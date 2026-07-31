@@ -8,15 +8,18 @@ import (
 
 // User 用户模型
 type User struct {
-	ID        uuid.UUID `json:"id" db:"id"`
-	Phone     string    `json:"phone" db:"phone"`
-	Email     *string   `json:"email,omitempty" db:"email"`
-	Nickname  string    `json:"nickname" db:"nickname"`
-	Avatar    *string   `json:"avatar,omitempty" db:"avatar"`
-	Bio       *string   `json:"bio,omitempty" db:"bio"`
-	Status    string    `json:"status" db:"status"`
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
-	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
+	ID        uuid.UUID  `json:"id" db:"id"`
+	Phone     string     `json:"phone" db:"phone"`
+	Email     *string    `json:"email,omitempty" db:"email"`
+	Nickname  string     `json:"nickname" db:"nickname"`
+	Avatar    *string    `json:"avatar,omitempty" db:"avatar"`
+	Gender    *string    `json:"gender,omitempty" db:"gender"`
+	Birthday  *string    `json:"birthday,omitempty" db:"birthday"`
+	Bio       *string    `json:"bio,omitempty" db:"bio"`
+	Interests *string    `json:"interests,omitempty" db:"interests"`
+	Status    string     `json:"status" db:"status"`
+	CreatedAt time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at" db:"updated_at"`
 }
 
 // Agent 分身模型

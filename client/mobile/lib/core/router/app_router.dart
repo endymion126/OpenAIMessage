@@ -16,7 +16,9 @@ import '../../features/agents/pages/agent_edit_page.dart';
 import '../../features/moments/pages/moments_page.dart';
 import '../../features/moments/pages/create_moment_page.dart';
 import '../../features/relationships/pages/health_page.dart';
+import '../../features/relationships/pages/calendar_page.dart';
 import '../../features/settings/pages/settings_page.dart';
+import '../../features/settings/pages/edit_profile_page.dart';
 import '../../features/friends/pages/add_friend_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/friends_list_page.dart';
@@ -91,6 +93,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/relationships',
             name: 'relationships',
             builder: (context, state) => const HealthPage(),
+            routes: [
+              GoRoute(
+                path: 'calendar',
+                name: 'calendar',
+                builder: (context, state) => const CalendarPage(),
+              ),
+            ],
           ),
           GoRoute(
             path: '/moments',
@@ -110,11 +119,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AgentsPage(),
           ),
           GoRoute(
-            path: '/settings',
-            name: 'settings',
-            builder: (context, state) => const SettingsPage(),
-          ),
-        ],
+                  path: '/settings',
+                  name: 'settings',
+                  builder: (context, state) => const SettingsPage(),
+                ),
+      
+                // 编辑资料页
+                GoRoute(
+                  path: '/profile/edit',
+                  name: 'edit-profile',
+                  builder: (context, state) => const EditProfilePage(),
+                ),
+                ],
       ),
       
       // 分身编辑页

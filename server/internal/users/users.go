@@ -48,14 +48,14 @@ func CreateUser(ctx context.Context, phone, nickname string) (*models.User, erro
 func GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
 	user := &models.User{}
 	query := `
-		SELECT id, phone, email, nickname, avatar, bio, status, created_at, updated_at
+		SELECT id, phone, email, nickname, avatar, gender, birthday::text, bio, interests::text, status, created_at, updated_at
 		FROM users WHERE id = $1
 	`
 
 	err := database.Pool.QueryRow(ctx, query, id).Scan(
 		&user.ID, &user.Phone, &user.Email, &user.Nickname,
-		&user.Avatar, &user.Bio, &user.Status,
-		&user.CreatedAt, &user.UpdatedAt,
+		&user.Avatar, &user.Gender, &user.Birthday, &user.Bio, &user.Interests,
+		&user.Status, &user.CreatedAt, &user.UpdatedAt,
 	)
 
 	if err != nil {
@@ -72,14 +72,14 @@ func GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
 func GetUserByPhone(ctx context.Context, phone string) (*models.User, error) {
 	user := &models.User{}
 	query := `
-		SELECT id, phone, email, nickname, avatar, bio, status, created_at, updated_at
+		SELECT id, phone, email, nickname, avatar, gender, birthday, bio, status, created_at, updated_at
 		FROM users WHERE phone = $1
 	`
 
 	err := database.Pool.QueryRow(ctx, query, phone).Scan(
 		&user.ID, &user.Phone, &user.Email, &user.Nickname,
-		&user.Avatar, &user.Bio, &user.Status,
-		&user.CreatedAt, &user.UpdatedAt,
+		&user.Avatar, &user.Gender, &user.Birthday, &user.Bio,
+		&user.Status, &user.CreatedAt, &user.UpdatedAt,
 	)
 
 	if err != nil {
@@ -92,11 +92,22 @@ func GetUserByPhone(ctx context.Context, phone string) (*models.User, error) {
 	return user, nil
 }
 
-// UpdateUser update user
-func UpdateUser(ctx context.Context, id uuid.UUID, updates map[string]interface{}) error {
-	// Build dynamic update query
-	// TODO: implement proper update logic
-	return nil
+// UpdateUser update user profile
+func UpdateUserProfile(ctx context.Context, id uuid.UUID, nickname, avatar, gender, birthday, bio, interests string) error {
+	query := `
+		UPDATE users SET
+			nickname = COALESCE(NULLIF($2, ''), nickname),
+			avatar = COALESCE(NULLIF($3, ''), avatar),
+			gender = COALESCE(NULLIF($4, ''), gender),
+			birthday = CASE WHEN $5 = '' THEN birthday ELSE $5::date END,
+			bio = COALESCE(NULLIF($6, ''), bio),
+			interests = CASE WHEN $7 = '[]' THEN interests ELSE $7::jsonb END,
+			updated_at = NOW()
+		WHERE id = $1
+	`
+
+	_, err := database.Pool.Exec(ctx, query, id, nickname, avatar, gender, birthday, bio, interests)
+	return err
 }
 
 // CreateVerificationCode create verification code

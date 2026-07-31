@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 
@@ -40,10 +42,14 @@ type LoginResponse struct {
 }
 
 type UserResponse struct {
-	ID       string `json:"id"`
-	Phone    string `json:"phone"`
-	Nickname string `json:"nickname"`
-	Avatar   string `json:"avatar,omitempty"`
+	ID        string   `json:"id"`
+	Phone     string   `json:"phone"`
+	Nickname  string   `json:"nickname"`
+	Avatar    string   `json:"avatar,omitempty"`
+	Gender    string   `json:"gender,omitempty"`
+	Birthday  string   `json:"birthday,omitempty"`
+	Bio       string   `json:"bio,omitempty"`
+	Interests []string `json:"interests,omitempty"`
 }
 
 // SendCode 发送验证码
@@ -143,24 +149,43 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 // GetMe 获取当前用户信息
 func (h *AuthHandler) GetMe(c *gin.Context) {
 	userID := auth.GetUserID(c)
+	log.Printf("[GetMe] userID from token: %s", userID)
+	
 	if userID == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
 	ctx := c.Request.Context()
-	uid, _ := uuid.Parse(userID)
+	uid, err := uuid.Parse(userID)
+	if err != nil {
+		log.Printf("[GetMe] invalid UUID: %v", err)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
+		return
+	}
+	
 	user, err := users.GetUserByID(ctx, uid)
 	if err != nil {
+		log.Printf("[GetMe] user not found: %v", err)
 		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 		return
 	}
 
+	// 获取interests
+	var interests []string
+	if user.Interests != nil {
+		json.Unmarshal([]byte(*user.Interests), &interests)
+	}
+
 	c.JSON(http.StatusOK, UserResponse{
-		ID:       user.ID.String(),
-		Phone:    user.Phone,
-		Nickname: user.Nickname,
-		Avatar:   stringValue(user.Avatar),
+		ID:        user.ID.String(),
+		Phone:     user.Phone,
+		Nickname:  user.Nickname,
+		Avatar:    stringValue(user.Avatar),
+		Gender:    stringValue(user.Gender),
+		Birthday:  stringValue(user.Birthday),
+		Bio:       stringValue(user.Bio),
+		Interests: interests,
 	})
 }
 
@@ -173,9 +198,12 @@ func (h *AuthHandler) UpdateMe(c *gin.Context) {
 	}
 
 	var updates struct {
-		Nickname string `json:"nickname,omitempty"`
-		Avatar   string `json:"avatar,omitempty"`
-		Bio      string `json:"bio,omitempty"`
+		Nickname  string `json:"nickname,omitempty"`
+		Avatar    string `json:"avatar,omitempty"`
+		Gender    string `json:"gender,omitempty"`
+		Birthday  string `json:"birthday,omitempty"`
+		Bio       string `json:"bio,omitempty"`
+		Interests string `json:"interests,omitempty"` // JSON array string
 	}
 
 	if err := c.ShouldBindJSON(&updates); err != nil {
@@ -183,8 +211,22 @@ func (h *AuthHandler) UpdateMe(c *gin.Context) {
 		return
 	}
 
-	// TODO: 实现更新逻辑
-	c.JSON(http.StatusOK, gin.H{"message": "updated"})
+	// 调试日志
+	c.Writer.Header().Set("X-Debug-UserID", userID)
+	c.Writer.Header().Set("X-Debug-Nickname", updates.Nickname)
+
+	ctx := c.Request.Context()
+	uid, _ := uuid.Parse(userID)
+	
+	// 更新用户信息
+	err := users.UpdateUserProfile(ctx, uid, updates.Nickname, updates.Avatar, updates.Gender, updates.Birthday, updates.Bio, updates.Interests)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update user", "detail": err.Error()})
+		return
+	}
+
+	// 返回成功响应
+	c.JSON(http.StatusOK, gin.H{"message": "updated", "nickname": updates.Nickname})
 }
 
 // Logout 登出
