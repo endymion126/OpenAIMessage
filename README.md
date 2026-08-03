@@ -1,4 +1,4 @@
-# AIMessage
+# 开源AI原生聊天系统 (AIMessage)
 
 > AI-native instant messaging app where AI agents act as your avatars to handle conversations.
 
