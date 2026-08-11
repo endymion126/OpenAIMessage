@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Uploads (user-generated content)
+server/uploads/image/
+server/uploads/thumb/
+server/uploads/video/
+
+# Design assets
+design.zip
