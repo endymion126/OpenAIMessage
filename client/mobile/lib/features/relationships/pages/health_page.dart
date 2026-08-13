@@ -1,34 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_theme.dart';
-import '../../../core/models/social_event.dart';
-import '../../../core/state/social_event_state.dart';
+import '../../../core/models/relationship.dart';
+import '../../../core/state/relationship_state.dart';
+import '../../../core/services/relationship_ai_service.dart';
+import '../../../core/services/llm_service.dart';
 
-/// 社交日历页面
+/// 关系健康页面
 /// 
-/// 设计稿：19-calendar.html
-class CalendarPage extends ConsumerStatefulWidget {
-  const CalendarPage({super.key});
+/// 设计稿：18-health.html
+class HealthPage extends ConsumerStatefulWidget {
+  const HealthPage({super.key});
 
   @override
-  ConsumerState<CalendarPage> createState() => _CalendarPageState();
+  ConsumerState<HealthPage> createState() => _HealthPageState();
 }
 
-class _CalendarPageState extends ConsumerState<CalendarPage> {
-  DateTime _currentMonth = DateTime.now();
+class _HealthPageState extends ConsumerState<HealthPage> {
+  late final RelationshipAIService _aiService;
+  bool _aiServiceInitialized = false;
 
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(socialEventProvider.notifier).load();
+      ref.read(relationshipProvider.notifier).load();
     });
+  }
+
+  void _initAIService() {
+    if (_aiServiceInitialized) return;
+    try {
+      final llmService = ref.read(llmServiceProvider);
+      _aiService = RelationshipAIService(llmService);
+      _aiServiceInitialized = true;
+    } catch (e) {
+      debugPrint('⚠️ [HealthPage] 初始化 AI 服务失败: $e');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final eventState = ref.watch(socialEventProvider);
+    final state = ref.watch(relationshipProvider);
+    _initAIService();
 
     return Scaffold(
       backgroundColor: AppColors.paper,
@@ -37,21 +53,34 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           children: [
             _buildNavbar(),
             Expanded(
-              child: eventState.isLoading
+              child: state.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(color: AppColors.cinnabar),
                     )
                   : RefreshIndicator(
-                      onRefresh: () => ref.read(socialEventProvider.notifier).refresh(),
+                      onRefresh: () => ref.read(relationshipProvider.notifier).refresh(),
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.only(bottom: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildCalendar(eventState),
-                            _buildUpcomingTitle(),
-                            ...eventState.getUpcomingEvents().map((e) => _buildEventCard(e)).toList(),
+                            _buildHeroCard(state),
+                            if (state.needsAttention.isNotEmpty) ...[
+                              _buildSectionTitle('建议本周维护 · ${state.needsAttention.length} 人'),
+                              ...state.needsAttention.take(3).map((r) => _buildRelationshipCard(r)),
+                            ],
+                            if (_aiServiceInitialized && state.needsAttention.isNotEmpty)
+                              _buildAISuggestionCard(state.needsAttention.first),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                              child: Center(
+                                child: Text(
+                                  '分数仅自己可见 · 不做好友排名 · 趋势比绝对分更重要',
+                                  style: TextStyle(fontSize: 10.5, color: AppColors.ink3),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -68,32 +97,35 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: Row(
         children: [
+          const Text(
+            '关系资产',
+            style: TextStyle(
+              fontFamily: 'NotoSerifSC',
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          const Spacer(),
           GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.ink),
-          ),
-          const Expanded(
-            child: Center(
-              child: Text(
-                '社交日历',
-                style: TextStyle(
-                  fontFamily: 'NotoSerifSC',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.ink,
-                ),
+            onTap: () => context.go('/relationships/calendar'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.gold.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(999),
               ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.pine.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: const Text(
-              'AI 自动记录中',
-              style: TextStyle(fontSize: 10, color: Color(0xFF4A6A5A)),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '社交日历',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF7A5E22)),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(Icons.arrow_forward_ios, size: 10, color: Color(0xFF7A5E22)),
+                ],
+              ),
             ),
           ),
         ],
@@ -101,260 +133,178 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
-  Widget _buildCalendar(SocialEventState eventState) {
-    final monthEvents = eventState.getEventsForMonth(_currentMonth);
-
+  Widget _buildHeroCard(RelationshipState state) {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF2D2016),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'RELATIONSHIP PORTFOLIO · 仅自己可见',
+            style: TextStyle(fontSize: 11.5, color: Color(0xFFB9AC9A), letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${state.totalScore}',
+                style: const TextStyle(
+                  fontFamily: 'Fraunces',
+                  fontSize: 46,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFF5EFE4),
+                ),
+              ),
+              const SizedBox(width: 14),
+              if (state.trend.isNotEmpty)
+                Text(
+                  state.trend,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: state.trend.contains('▲') ? const Color(0xFF7BC79F) : 
+                           state.trend.contains('▼') ? const Color(0xFFD97B6C) : 
+                           const Color(0xFFB9AC9A),
+                  ),
+                ),
+              const Spacer(),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.gold,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Center(
+                  child: Text(
+                    '检',
+                    style: TextStyle(
+                      fontFamily: 'NotoSerifSC',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2D2016),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _buildSummaryText(state),
+            style: const TextStyle(fontSize: 12, color: Color(0xFFB9AC9A), height: 1.6),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _buildDistributionItem(state.intimateCount, '🟢 亲密', const Color(0xFF7BC79F)),
+              const SizedBox(width: 7),
+              _buildDistributionItem(state.fadingCount, '🟡 变淡', const Color(0xFFE8C87E)),
+              const SizedBox(width: 7),
+              _buildDistributionItem(state.attentionCount, '🟠 待关注', const Color(0xFFE09A5B)),
+              const SizedBox(width: 7),
+              _buildDistributionItem(state.warningCount, '🔴 预警', const Color(0xFFD97B6C)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _buildSummaryText(RelationshipState state) {
+    final total = state.relationships.length;
+    if (total == 0) return '暂无关系数据，开始聊天吧';
+    
+    final warning = state.warningCount;
+    final attention = state.attentionCount;
+    final fading = state.fadingCount;
+    
+    if (warning == 0 && attention == 0 && fading == 0) {
+      return '你的关系网络整体健康，继续保持！';
+    }
+    
+    final parts = <String>[];
+    if (fading > 0) parts.add('$fading 段关系正在悄悄变淡');
+    if (attention > 0) parts.add('$attention 段需要你的关注');
+    if (warning > 0) parts.add('$warning 段需要紧急维护');
+    
+    return '你的关系网络整体健康。${parts.join('，')}。';
+  }
+
+  Widget _buildDistributionItem(int count, String label, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF5EFE4).withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          children: [
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10, color: Color(0xFFB9AC9A)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: 'NotoSerifSC',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: () {},
+            child: const Text(
+              '体检周报',
+              style: TextStyle(fontSize: 11.5, color: AppColors.cinnabar),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRelationshipCard(Relationship rel) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: AppColors.card,
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        children: [
-          _buildMonthHeader(),
-          const SizedBox(height: 12),
-          _buildWeekDays(),
-          const SizedBox(height: 4),
-          _buildDaysGrid(monthEvents),
-          const SizedBox(height: 11),
-          _buildLegend(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMonthHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          '${_currentMonth.year} 年 ${_currentMonth.month} 月',
-          style: const TextStyle(
-            fontFamily: 'NotoSerifSC',
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
-          ),
-        ),
-        Row(
-          children: [
-            _buildArrowButton(Icons.arrow_back_ios, _previousMonth),
-            const SizedBox(width: 8),
-            _buildArrowButton(Icons.arrow_forward_ios, _nextMonth),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildArrowButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Icon(icon, size: 16, color: AppColors.ink2),
-    );
-  }
-
-  Widget _buildWeekDays() {
-    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
-    return Row(
-      children: weekdays.map((day) {
-        return Expanded(
-          child: Center(
-            child: Text(
-              day,
-              style: const TextStyle(fontSize: 10, color: AppColors.ink3),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildDaysGrid(List<SocialEvent> events) {
-    final daysInMonth = DateTime(_currentMonth.year, _currentMonth.month + 1, 0).day;
-    final firstDayOfMonth = DateTime(_currentMonth.year, _currentMonth.month, 1);
-    final startWeekday = firstDayOfMonth.weekday; // 1=周一, 7=周日
-    
-    final today = DateTime.now();
-    
-    // 计算总格子数（6行）
-    final totalCells = 42;
-    
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7,
-        childAspectRatio: 1,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-      ),
-      itemCount: totalCells,
-      itemBuilder: (context, index) {
-        // 计算日期
-        final day = index - (startWeekday - 1) + 1;
-        
-        if (day < 1 || day > daysInMonth) {
-          String dimDay = '';
-          if (day < 1) {
-            // 上月日期
-            final prevMonth = DateTime(_currentMonth.year, _currentMonth.month, 0);
-            dimDay = '${prevMonth.day + day}';
-          } else {
-            // 下月日期
-            dimDay = '${day - daysInMonth}';
-          }
-          
-          return Center(
-            child: Text(
-              dimDay,
-              style: TextStyle(
-                fontSize: 13.5,
-                color: AppColors.ink3.withValues(alpha: 0.3),
-              ),
-            ),
-          );
-        }
-        
-        final date = DateTime(_currentMonth.year, _currentMonth.month, day);
-        final isToday = date.year == today.year && 
-                        date.month == today.month && 
-                        date.day == today.day;
-        final dayEvents = events.where((e) {
-          return e.eventDate.year == date.year &&
-                 e.eventDate.month == date.month &&
-                 e.eventDate.day == date.day;
-        }).toList();
-        
-        return _buildDayCell(day, isToday, dayEvents);
-      },
-    );
-  }
-
-  Widget _buildDayCell(int day, bool isToday, List<SocialEvent> events) {
-    Color? dotColor;
-    if (events.isNotEmpty) {
-      // 优先级：生日 > 里程碑 > 活动 > 提醒
-      final sortedEvents = List<SocialEvent>.from(events);
-      sortedEvents.sort((a, b) {
-        final order = {
-          SocialEventType.birthday: 0,
-          SocialEventType.milestone: 1,
-          SocialEventType.activity: 2,
-          SocialEventType.reminder: 3,
-        };
-        return order[a.type]!.compareTo(order[b.type]!);
-      });
-      dotColor = sortedEvents.first.type.color;
-    }
-    
-    return Container(
-      decoration: BoxDecoration(
-        color: isToday ? AppColors.ink : null,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$day',
-            style: TextStyle(
-              fontSize: 13.5,
-              color: isToday ? AppColors.paper : AppColors.ink2,
-              fontWeight: events.isNotEmpty ? FontWeight.w600 : null,
-            ),
-          ),
-          if (dotColor != null)
-            Container(
-              width: 5,
-              height: 5,
-              margin: const EdgeInsets.only(top: 2),
-              decoration: BoxDecoration(
-                color: dotColor,
-                borderRadius: BorderRadius.circular(5),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegend() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildLegendItem('生日', const Color(0xFFD97B6C)),
-        const SizedBox(width: 14),
-        _buildLegendItem('重要事项', const Color(0xFFE8A050)),
-        const SizedBox(width: 14),
-        _buildLegendItem('活动', const Color(0xFF7B9B8A)),
-      ],
-    );
-  }
-
-  Widget _buildLegendItem(String label, Color color) {
-    return Row(
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(7),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10.5, color: AppColors.ink2),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUpcomingTitle() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(22, 18, 22, 10),
-      child: Text(
-        '即将到来的日子',
-        style: TextStyle(
-          fontFamily: 'NotoSerifSC',
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: AppColors.ink,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEventCard(SocialEvent event) {
-    final isBirthday = event.type == SocialEventType.birthday;
-    
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: isBirthday 
-            ? const LinearGradient(
-                colors: [Color(0xFFFFF8EC), Color(0xFFFDEFD9)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        color: isBirthday ? null : Colors.white,
-        border: Border.all(
-          color: isBirthday ? AppColors.gold : AppColors.line,
-          width: isBirthday ? 1.5 : 1,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildDateBadge(event),
+          _buildAvatar(rel),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -362,136 +312,271 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        event.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: isBirthday ? const Color(0xFF7A5E22) : AppColors.ink,
-                        ),
+                    Text(
+                      rel.name,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.ink,
                       ),
                     ),
-                    if (event.isAIExtracted)
-                      Container(
-                        margin: const EdgeInsets.only(left: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                        decoration: BoxDecoration(
-                          color: AppColors.pine.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'AI 从对话提取',
-                          style: TextStyle(fontSize: 9.5, color: Color(0xFF4A6A5A)),
-                        ),
-                      ),
+                    const SizedBox(width: 7),
+                    _buildStatusChip(rel.status),
                   ],
                 ),
-                if (event.description != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Text(
-                      event.description!,
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.ink2, height: 1.55),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 5),
-                  child: Text(
-                    '来源：${event.source}',
-                    style: const TextStyle(fontSize: 10, color: AppColors.ink3),
-                  ),
+                const SizedBox(height: 3),
+                Text(
+                  rel.reason,
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.ink2),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          _buildActionButtons(event),
+          const SizedBox(width: 13),
+          _buildGauge(rel),
+          const SizedBox(width: 13),
+          _buildActionButton(rel),
         ],
       ),
     );
   }
 
-  Widget _buildDateBadge(SocialEvent event) {
-    final isBirthday = event.type == SocialEventType.birthday;
+  Widget _buildAvatar(Relationship rel) {
+    final colorStr = rel.avatarColor ?? '0xFF7A4C5B';
+    final color = Color(int.parse(colorStr.startsWith('0x') ? colorStr : '0xFF$colorStr'));
     
     return Container(
-      width: 46,
-      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
-        color: AppColors.paper2,
-        borderRadius: BorderRadius.circular(10),
+        color: color,
+        borderRadius: BorderRadius.circular(22),
       ),
+      child: Center(
+        child: Text(
+          rel.avatarText,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(RelationshipStatus status) {
+    Color bgColor;
+    Color textColor;
+    
+    switch (status) {
+      case RelationshipStatus.warning:
+        bgColor = AppColors.cinnabar.withValues(alpha: 0.15);
+        textColor = AppColors.cinnabar;
+        break;
+      case RelationshipStatus.attention:
+        bgColor = AppColors.gold.withValues(alpha: 0.2);
+        textColor = const Color(0xFF7A5E22);
+        break;
+      case RelationshipStatus.fading:
+        bgColor = AppColors.ink2.withValues(alpha: 0.15);
+        textColor = AppColors.ink2;
+        break;
+      case RelationshipStatus.intimate:
+        bgColor = AppColors.success.withValues(alpha: 0.15);
+        textColor = AppColors.success;
+        break;
+    }
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        '${status.emoji} ${status.label}',
+        style: TextStyle(fontSize: 10, color: textColor),
+      ),
+    );
+  }
+
+  Widget _buildGauge(Relationship rel) {
+    final color = rel.status == RelationshipStatus.warning
+        ? AppColors.cinnabar
+        : rel.status == RelationshipStatus.attention
+            ? const Color(0xFFC98A3B)
+            : AppColors.ink2;
+    
+    final trendText = rel.status == RelationshipStatus.warning
+        ? '下滑中'
+        : rel.status == RelationshipStatus.attention
+            ? '持平'
+            : '缓降';
+    
+    return SizedBox(
+      width: 52,
       child: Column(
         children: [
           Text(
-            '${event.eventDate.day}',
+            '${rel.score}',
             style: TextStyle(
-              fontSize: 19,
+              fontSize: 21,
               fontWeight: FontWeight.w600,
-              color: isBirthday ? AppColors.cinnabar : AppColors.ink,
-              height: 1,
+              color: color,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
+          Container(
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.ink2.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: rel.score / 100,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
           Text(
-            event.getRelativeDateText(),
-            style: const TextStyle(fontSize: 9.5, color: AppColors.ink3),
+            trendText,
+            style: TextStyle(fontSize: 9.5, color: color, letterSpacing: 1),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildActionButtons(SocialEvent event) {
-    if (event.type == SocialEventType.birthday) {
-      return Column(
-        children: [
-          _buildButton('看草稿', isPrimary: true),
-          const SizedBox(height: 7),
-          _buildButton('授权代送', isPrimary: false),
-        ],
-      );
-    } else if (event.type == SocialEventType.activity) {
-      return _buildButton('详情', isPrimary: false, color: AppColors.pine);
-    } else if (event.type == SocialEventType.milestone) {
-      return _buildButton('预览卡片', isPrimary: false, color: AppColors.pine);
-    } else {
-      return _buildButton('改日期', isPrimary: false);
+  Widget _buildActionButton(Relationship rel) {
+    Color bgColor;
+    Color textColor;
+    
+    switch (rel.status) {
+      case RelationshipStatus.warning:
+        bgColor = AppColors.cinnabar;
+        textColor = Colors.white;
+        break;
+      case RelationshipStatus.attention:
+        bgColor = AppColors.gold.withValues(alpha: 0.2);
+        textColor = const Color(0xFF7A5E22);
+        break;
+      default:
+        bgColor = AppColors.ink.withValues(alpha: 0.1);
+        textColor = AppColors.ink2;
     }
-  }
-
-  Widget _buildButton(String text, {required bool isPrimary, Color? color}) {
+    
     return GestureDetector(
-      onTap: () {},
+      onTap: () => context.go('/chat/${rel.conversationId}'),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: isPrimary ? AppColors.cinnabar : (color ?? AppColors.ink).withValues(alpha: 0.1),
+          color: bgColor,
           borderRadius: BorderRadius.circular(999),
-          border: isPrimary ? null : Border.all(color: color ?? AppColors.line),
         ),
         child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 11.5,
-            color: isPrimary ? Colors.white : (color ?? AppColors.ink2),
-            fontWeight: FontWeight.w500,
-          ),
+          rel.suggestion,
+          style: TextStyle(fontSize: 12, color: textColor, fontWeight: FontWeight.w500),
         ),
       ),
     );
   }
 
-  void _previousMonth() {
-    setState(() {
-      _currentMonth = DateTime(_currentMonth.year, _currentMonth.month - 1);
-    });
-  }
-
-  void _nextMonth() {
-    setState(() {
-      _currentMonth = DateTime(_currentMonth.year, _currentMonth.month + 1);
-    });
+  Widget _buildAISuggestionCard(Relationship rel) {
+    return FutureBuilder<String>(
+      future: _aiService.getCachedSuggestionTitle(rel),
+      builder: (context, titleSnapshot) {
+        return FutureBuilder<String>(
+          future: _aiService.getCachedSuggestionContent(rel),
+          builder: (context, contentSnapshot) {
+            final title = titleSnapshot.data ?? '给${rel.name}补一份「迟到的认真」';
+            final content = contentSnapshot.data ?? '分身建议主动问候TA最近的近况，保持关系温度。';
+            
+            return Container(
+              margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: AppColors.gold.withValues(alpha: 0.15),
+                border: Border.all(color: const Color(0xFFE7D5AE)),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.gold,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '议',
+                        style: TextStyle(
+                          fontFamily: 'NotoSerifSC',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2D2016),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontFamily: 'NotoSerifSC',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF7A5E22),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          content,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9A7E3E),
+                            height: 1.65,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  GestureDetector(
+                    onTap: () => context.go('/chat/${rel.conversationId}'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: AppColors.cinnabar,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        '起草',
+                        style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
